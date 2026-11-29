@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fi">
+<html lang="fi" data-christmas-theme="on">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,8 +8,11 @@
   <link rel="shortcut icon" href="images/favicon.svg">
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/christmasTheme.css">
+  <script type="module" src="js/ui/christmasTheme.js"></script>
 </head>
 <body>
+  <div class="christmas-snow" aria-hidden="true" hidden></div>
 
   <!-- Pelaajien asetukset -->
   <div id="setup-container" class="container">
@@ -51,6 +54,11 @@
           </ul>
         </div>
       </div>
+
+      <label class="setup-checkbox" data-christmas-theme-control>
+        <input type="checkbox" data-christmas-theme-toggle>
+        <span>Christmas theme</span>
+      </label>
     </div>
   </div>
 
@@ -189,6 +197,14 @@
       </div>
 
       <div class="modal__body settings-menu">
+        <label class="settings-toggle-row" data-christmas-theme-control>
+          <span class="settings-row-main">
+            <span class="settings-row-icon" aria-hidden="true">&#10052;</span>
+            <span class="settings-toggle-row__text">Christmas theme</span>
+          </span>
+          <input class="settings-switch" type="checkbox" role="switch" data-christmas-theme-toggle>
+        </label>
+
         <section class="settings-section" aria-labelledby="settings-tools-title">
           <h3 id="settings-tools-title"><span aria-hidden="true">&#9673;</span>Tools</h3>
           <div class="settings-tools">
