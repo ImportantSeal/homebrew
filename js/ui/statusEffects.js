@@ -60,7 +60,7 @@ function effectDescription(state, eff) {
       return tgt ? `${tgt} is not allowed to say any names.` : "No names allowed.";
     }
     case EFFECT_TYPES.NO_SWEARING:
-      return "The next player who swears drinks. Click Remove after it triggers.";
+      return "The next player who swears drinks 4. Click Remove after it triggers.";
     case EFFECT_TYPES.NO_PHONE_TOUCH:
       return "Everyone keeps their phone away. The first touch drinks 2.";
     case EFFECT_TYPES.DRINK_BUDDY: {
