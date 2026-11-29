@@ -1,3 +1,4 @@
+import { appendPlayer } from './state.js';
 import { applyPlayerColor, ensurePlayerColor, ensurePlayerColors } from './utils/playerColors.js';
 
 export function initSetup({ state, startGame } = {}) {
@@ -77,16 +78,13 @@ export function initSetup({ state, startGame } = {}) {
   });
 
   function addPlayer() {
-    const name = playerInput.value.trim();
-    if (name && !state.players.some(p => p.name === name)) {
-      const player = { name, inventory: [] };
-      ensurePlayerColor(player, state.players.length, state.players);
-      state.players.push(player);
-      updatePlayerList(state.players.length - 1);
-      playerInput.value = "";
-      playerInput.focus();
-      startGameButton.disabled = state.players.length < MIN_PLAYERS;
-    }
+    const { player } = appendPlayer(state, playerInput.value);
+    if (!player) return;
+
+    updatePlayerList(state.players.length - 1);
+    playerInput.value = "";
+    playerInput.focus();
+    startGameButton.disabled = state.players.length < MIN_PLAYERS;
   }
 
   function updatePlayerList(addedIndex = -1) {

@@ -40,11 +40,7 @@ const makePenaltyCard = (id, name, amount) => Object.freeze({
 //   instruction: "Drink 1. Your turn does not pass; draw new cards.",
 //   action: ACTION_CODES.DRINK_AND_DRAW_AGAIN
 // }
-export const testCard = {
-        name: "Ball Storm",
-        instruction: "Open Plinko and press Drop all to release one ball per player. When all balls land, follow the result next to your name.",
-        plinko: { mode: "ball-storm" }
-      };
+export const testCard = null;
 
 
 

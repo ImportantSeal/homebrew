@@ -172,6 +172,10 @@ export function resetStats(stateObj) {
   markUpdated(stateObj);
 }
 
+export function addPlayerStats(stateObj, playerIndex) {
+  if (ensurePlayerStats(stateObj, playerIndex)) markUpdated(stateObj);
+}
+
 export function removePlayerStats(stateObj, playerIndex) {
   if (!Number.isInteger(playerIndex) || playerIndex < 0) return;
 

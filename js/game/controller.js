@@ -1,8 +1,8 @@
 // homebrew/js/game/controller.js
 
-import { createInitialState, resetStateForNewGame } from '../state.js';
+import { appendPlayer, createInitialState, resetStateForNewGame } from '../state.js';
 import { addHistoryEntry, clearHistoryEntries } from '../cardHistory.js';
-import { resetStats } from '../stats.js';
+import { addPlayerStats, resetStats } from '../stats.js';
 
 import { createBag } from '../utils/random.js';
 import { systemRng } from '../utils/rng.js';
@@ -45,6 +45,7 @@ import {
   bindPenaltyDeckClick,
   bindTurnOrderPlayerClick,
   bindTurnOrderRemoveClick,
+  bindAddPlayerForm,
   bindAudioMuteToggle,
   bindAudioVolumeChange,
   bindBomburToggleChange,
@@ -616,6 +617,7 @@ function setupEventListeners() {
   bindPenaltyDeckClick(onPenaltyDeckClick);
   bindTurnOrderPlayerClick(onTurnOrderPlayerClick);
   bindTurnOrderRemoveClick(onTurnOrderPlayerRemoveClick);
+  bindAddPlayerForm(addPlayerToGame);
   bindAudioMuteToggle(() => {
     const nextMuted = !uiSounds.getMuted();
     uiSounds.setMuted(nextMuted);
@@ -669,6 +671,18 @@ function setupEventListeners() {
     setBomburMuteState(nextMuted);
     saveBomburAudioPrefs({ muted: nextMuted, volume });
   });
+}
+
+function addPlayerToGame(name) {
+  const { player, error } = appendPlayer(state, name);
+  if (error) return error;
+
+  addPlayerStats(state, state.players.length - 1);
+  log(`${player.name} joined the game.`);
+  renderTurnHeader();
+  renderItems();
+  schedulePenaltyDeckSizeSync();
+  return '';
 }
 
 function onTurnOrderPlayerClick(playerBtn) {

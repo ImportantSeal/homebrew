@@ -202,6 +202,32 @@ export function bindTurnOrderRemoveClick(handler) {
   });
 }
 
+export function bindAddPlayerForm(handler) {
+  const details = getEl('turn-add-player');
+  const summary = details?.querySelector('summary');
+  const form = getEl('turn-add-player-form');
+  const input = getEl('turn-player-input');
+  if (!summary || !form || !input) return;
+
+  details.ontoggle = () => {
+    if (details.open) input.focus();
+  };
+  input.oninput = () => input.setCustomValidity('');
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    const error = handler(input.value);
+    if (error) {
+      input.setCustomValidity(error);
+      input.reportValidity();
+      return;
+    }
+
+    input.value = '';
+    details.open = false;
+    summary.focus();
+  };
+}
+
 export function bindAudioMuteToggle(handler) {
   const btn = getEl('audio-mute-toggle');
   if (!btn) return;

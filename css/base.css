@@ -353,6 +353,7 @@ body::before {
 }
 
 #setup-container input[type="text"]:focus,
+.turn-add-player input:focus,
 .dice-controls select:focus,
 .dice-controls input:focus,
 .timer-duration-field input:focus {

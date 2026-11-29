@@ -2,6 +2,7 @@ import { gameData } from './gameData.js';
 import { createMirrorState } from './logic/mirror.js';
 import { createFlowState } from './logic/flowMachine.js';
 import { createObjectCardCycleState } from './logic/objectCardCycle.js';
+import { ensurePlayerColor } from './utils/playerColors.js';
 
 function createEffectSelectionState() {
   return {
@@ -33,6 +34,19 @@ function createPlayerState(player = {}, index = 0) {
   }
 
   return nextPlayer;
+}
+
+export function appendPlayer(state, rawName) {
+  const name = typeof rawName === 'string' ? rawName.trim() : '';
+  if (!name) return { error: 'Enter a player name.' };
+  if (state.players.some((player) => player.name === name)) {
+    return { error: 'A player with this name is already in the game.' };
+  }
+
+  const player = createPlayerState({ name });
+  ensurePlayerColor(player, state.players.length, state.players);
+  state.players.push(player);
+  return { player };
 }
 
 export function createInitialState() {

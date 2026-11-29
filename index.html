@@ -109,6 +109,13 @@
           </div>
 
           <div id="turn-order" class="turn-order"></div>
+          <details id="turn-add-player" class="turn-add-player">
+            <summary class="rules-button">+ Add Player</summary>
+            <form id="turn-add-player-form" class="turn-add-player__form">
+              <input id="turn-player-input" type="text" aria-label="Player name" placeholder="Enter player name" required>
+              <button class="btn btn--primary" type="submit">Add</button>
+            </form>
+          </details>
         </header>
 
         <div class="turn-indicator" id="turn-indicator">Player's Turn</div>
