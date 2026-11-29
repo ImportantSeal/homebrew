@@ -111,6 +111,12 @@ export const gameData = {
         { name: "Which Hand", instruction: "Hide a small object in one hand. Pick a player to guess. Correct: you drink 3. Wrong: they drink 3." },
         { name: "I Bet I Can", instruction: "Claim you can do something. Everyone bets yes or no, then you try. Losers of the bet drink 5." },
         { name: "Prophecy", instruction: "Predict something that will happen in-game before your next turn. If it does, give 5. If not, drink 2." },
+        { name: "Mini Waterfall", instruction: "The player on your right joins you in a waterfall. They start; you can stop only after they stop." },
+        { name: "Reverse Mini Waterfall", instruction: "You and the player on your right start drinking. You may stop anytime, but they can stop only after you." },
+        { name: "Category Duel", instruction: "Pick a player and a category. Take turns naming items. First repeat, miss or long pause drinks 3." },
+        { name: "Neighbor Showdown", instruction: "Your two neighbors play Rock, Paper, Scissors. Guess the winner: correct, give 2; wrong, drink 2. The loser of the match drinks 1." },
+        { name: "Blind Touch", instruction: "Close your eyes while the other players find an object and place it in your hands. Feel it and make one guess. Guess right and give 2; guess wrong and drink 2." },
+        { name: "Mystery Taste", instruction: "Close your eyes while another player picks a drink or snack on the table for you to taste. Identify it and give 2; miss and drink 2." },
 
       ]
     }
@@ -181,6 +187,7 @@ export const gameData = {
         leaderboardTopic: "drinks_taken_max"
       },
       { name: "Cringe Archive", instruction: "Everyone shares one cringe moment." },
+      { name: "Roast Circle", instruction: "Everyone roasts themselves in one sentence. You pick the weakest; they drink 2." },
       { name: "Room Alias", instruction: "Describe an object in the room without saying its name. First correct guess gives 2." },
       { name: "Instant Opinion", instruction: "Name a topic. Everyone instantly gives a one-word opinion. Anyone silent drinks 3." },
       { name: "One's Gotta Go", instruction: "Name 3 things in one category. Everyone points to one to remove. Minority choice drinks 1." },
@@ -362,6 +369,7 @@ export const gameData = {
       },
       { name: "Lucky Seven", instruction: "Roll two d6. Total 7: give 7. Otherwise drink 2." },
       { name: "Dice Duel", instruction: "Pick a player. Both roll a d20. Loser drinks the difference (max 8)." },
+      { name: "Mini Pot (d20)", instruction: "Pick a player. You each put 1–6 drinks in the pot and roll a d20. The lower roll drinks the whole pot. Re-roll ties." },
       { name: "High Roller", instruction: "Everyone rolls a d6. Highest gives 3. Lowest drinks 3. Ties re-roll." },
       {
         name: "Stats Equalizer",
