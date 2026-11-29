@@ -141,8 +141,24 @@ html[data-christmas-theme="on"] {
   --strip: linear-gradient(90deg, #b7b3ea, transparent);
 }
 
+[data-christmas-theme="on"] .card__face {
+  --card-frost: url('../images/christmas-card-frost.png') center / 100% 100% no-repeat;
+}
+
+[data-christmas-theme="on"] .card .card__front {
+  background: var(--card-frost), var(--front-bg);
+}
+
+[data-christmas-theme="on"] .card[data-kind="ditto"] .card__front {
+  background: var(--card-frost), url('../images/ditto.png') center / cover no-repeat;
+}
+
+[data-christmas-theme="on"] .card__back {
+  background: var(--card-frost), url('../images/cardback.png') center / cover no-repeat rgba(10, 14, 28, 0.75);
+}
+
 [data-christmas-theme="on"] .penalty-deck .card__front {
-  background: linear-gradient(150deg, #2b4265, #101b33 70%);
+  background: var(--card-frost), linear-gradient(150deg, #2b4265, #101b33 70%);
 }
 
 /* Keep the faces and shine rounded while the hats extend past the cards. */
