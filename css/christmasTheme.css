@@ -34,6 +34,46 @@ html[data-christmas-theme="on"] {
   border-top-color: rgba(221, 238, 255, 0.42);
 }
 
+[data-christmas-theme="on"] #game-container {
+  --board-snow-height: clamp(0.75rem, 1.65vw, 1.35rem);
+  --board-snow-wrap: 0.78rem;
+  overflow: visible;
+}
+
+[data-christmas-theme="on"] #game-container::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 calc(100% - var(--board-snow-wrap));
+  height: calc(var(--board-snow-height) + var(--board-snow-wrap));
+  pointer-events: none;
+  background: linear-gradient(180deg, #f5faff, #e1effc 48%, #b9d1ea);
+  /* The lower edge dips around the board's rounded corners. */
+  clip-path: polygon(
+    0 0, 100% 0, 100% 100%,
+    calc(100% - 0.25rem) 100%, calc(100% - 0.4rem) calc(100% - 0.32rem),
+    calc(100% - 0.63rem) calc(100% - 0.54rem), calc(100% - 1rem) calc(100% - 0.66rem),
+    1rem calc(100% - 0.66rem), 0.63rem calc(100% - 0.54rem),
+    0.4rem calc(100% - 0.32rem), 0.25rem 100%, 0 100%
+  );
+  mask:
+    radial-gradient(ellipse 1.24rem 0.66rem at 1.12rem calc(100% - 0.44rem), #000 82%, transparent 100%),
+    radial-gradient(ellipse 1.24rem 0.66rem at calc(100% - 1.12rem) calc(100% - 0.44rem), #000 82%, transparent 100%),
+    radial-gradient(ellipse 9% 50% at 11% calc(100% - 0.7rem), #000 95%, transparent 100%),
+    radial-gradient(ellipse 11% 30% at 24% calc(100% - 0.7rem), #000 94%, transparent 100%),
+    radial-gradient(ellipse 15% 42% at 38% calc(100% - 0.7rem), #000 95%, transparent 100%),
+    radial-gradient(ellipse 12% 24% at 54% calc(100% - 0.7rem), #000 94%, transparent 100%),
+    radial-gradient(ellipse 14% 52% at 69% calc(100% - 0.7rem), #000 95%, transparent 100%),
+    radial-gradient(ellipse 13% 36% at 86% calc(100% - 0.7rem), #000 95%, transparent 100%),
+    linear-gradient(90deg, transparent, #000 1.2rem, #000 calc(100% - 1.2rem), transparent)
+      0 calc(100% - 0.65rem) / 100% 0.24rem no-repeat;
+}
+
+@media (max-width: 900px) {
+  [data-christmas-theme="on"] #game-container {
+    margin-top: var(--board-snow-height);
+  }
+}
+
 [data-christmas-theme="on"] :is(#setup-container h1, .game-header h1, .button-icon) {
   color: var(--accent3);
 }
@@ -106,7 +146,7 @@ html[data-christmas-theme="on"] {
 }
 
 /* Keep the faces and shine rounded while the hats extend past the cards. */
-[data-christmas-theme="on"] :is(.card, .penalty-deck) {
+[data-christmas-theme="on"] :is(.center-panel, .card, .penalty-deck) {
   overflow: visible;
 }
 
@@ -135,12 +175,12 @@ html[data-christmas-theme="on"] {
 
 [data-christmas-theme="on"] .card__inner::before {
   right: 0;
-  transform: translate3d(43%, -65%, 1px) rotate(45deg) scaleX(-1);
+  transform: translate3d(43%, -65%, 1px) rotate(45deg);
 }
 
 [data-christmas-theme="on"] .card__inner::after {
   left: 0;
-  transform: translate3d(-35%, -65%, -1px) rotateY(180deg) rotate(45deg) scaleX(-1);
+  transform: translate3d(-35%, -65%, -1px) rotateY(180deg) rotate(45deg);
 }
 
 [data-christmas-theme="on"] .dvd-bouncer:has(> .dvd-bouncer__image) {
