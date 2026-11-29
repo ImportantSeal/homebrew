@@ -1,0 +1,280 @@
+html:not([data-christmas-theme]) [data-christmas-theme-control] {
+  display: none;
+}
+
+.setup-checkbox[data-christmas-theme-control] {
+  min-height: 2rem;
+}
+
+html[data-christmas-theme="on"] {
+  --bg0: #050a1a;
+  --bg1: #0b1733;
+  --bg2: #152c50;
+  --panel: rgba(13, 26, 51, 0.88);
+  --panel-strong: rgba(10, 21, 43, 0.97);
+  --panel-border: rgba(196, 222, 255, 0.24);
+  --text: #f2f7ff;
+  --muted: #c5d5e9;
+  --accent: #a3cfff;
+  --accent2: #87a9ec;
+  --accent3: #d5eaff;
+  --ring: 0 0 0 3px rgba(172, 213, 255, 0.5);
+  --card-face: linear-gradient(165deg, #f5faff, #d6e6f6);
+  --card-text: #152340;
+  --card-border: rgba(196, 222, 255, 0.23);
+}
+
+[data-christmas-theme="on"] body:is(:not([data-scene]), [data-scene="normal"]) {
+  --bg-radial-a-color: rgba(55, 88, 160, 0.25);
+  --bg-radial-b-color: rgba(100, 150, 217, 0.17);
+  --bg-radial-c-color: rgba(92, 144, 210, 0.12);
+}
+
+[data-christmas-theme="on"] .container {
+  border-top-color: rgba(221, 238, 255, 0.42);
+}
+
+[data-christmas-theme="on"] #game-container {
+  --board-snow-height: clamp(0.75rem, 1.65vw, 1.35rem);
+  --board-snow-wrap: 0.78rem;
+  overflow: visible;
+}
+
+[data-christmas-theme="on"] #game-container::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 calc(100% - var(--board-snow-wrap));
+  height: calc(var(--board-snow-height) + var(--board-snow-wrap));
+  pointer-events: none;
+  background: linear-gradient(180deg, #f5faff, #e1effc 48%, #b9d1ea);
+  /* The lower edge dips around the board's rounded corners. */
+  clip-path: polygon(
+    0 0, 100% 0, 100% 100%,
+    calc(100% - 0.25rem) 100%, calc(100% - 0.4rem) calc(100% - 0.32rem),
+    calc(100% - 0.63rem) calc(100% - 0.54rem), calc(100% - 1rem) calc(100% - 0.66rem),
+    1rem calc(100% - 0.66rem), 0.63rem calc(100% - 0.54rem),
+    0.4rem calc(100% - 0.32rem), 0.25rem 100%, 0 100%
+  );
+  mask:
+    radial-gradient(ellipse 1.24rem 0.66rem at 1.12rem calc(100% - 0.44rem), #000 82%, transparent 100%),
+    radial-gradient(ellipse 1.24rem 0.66rem at calc(100% - 1.12rem) calc(100% - 0.44rem), #000 82%, transparent 100%),
+    radial-gradient(ellipse 9% 50% at 11% calc(100% - 0.7rem), #000 95%, transparent 100%),
+    radial-gradient(ellipse 11% 30% at 24% calc(100% - 0.7rem), #000 94%, transparent 100%),
+    radial-gradient(ellipse 15% 42% at 38% calc(100% - 0.7rem), #000 95%, transparent 100%),
+    radial-gradient(ellipse 12% 24% at 54% calc(100% - 0.7rem), #000 94%, transparent 100%),
+    radial-gradient(ellipse 14% 52% at 69% calc(100% - 0.7rem), #000 95%, transparent 100%),
+    radial-gradient(ellipse 13% 36% at 86% calc(100% - 0.7rem), #000 95%, transparent 100%),
+    linear-gradient(90deg, transparent, #000 1.2rem, #000 calc(100% - 1.2rem), transparent)
+      0 calc(100% - 0.65rem) / 100% 0.24rem no-repeat;
+}
+
+@media (max-width: 900px) {
+  [data-christmas-theme="on"] #game-container {
+    margin-top: var(--board-snow-height);
+  }
+}
+
+[data-christmas-theme="on"] :is(#setup-container h1, .game-header h1, .button-icon) {
+  color: var(--accent3);
+}
+
+[data-christmas-theme="on"] .btn--primary {
+  background: linear-gradient(145deg, #203d67, #172b4b);
+  border-color: rgba(177, 211, 250, 0.35);
+}
+
+[data-christmas-theme="on"] #start-game-button {
+  background: linear-gradient(145deg, #345f91, #223d66);
+  border-color: rgba(190, 221, 255, 0.5);
+  box-shadow: var(--elevation-surface);
+}
+
+[data-christmas-theme="on"] :is(.settings-tool-button, .turn-indicator, .commit-banner, .github-footer-link) {
+  background: linear-gradient(135deg, #1d3456, #101e38);
+}
+
+[data-christmas-theme="on"] :is(.rules-button, .settings-toggle-row) {
+  background-color: rgba(9, 20, 42, 0.76);
+}
+
+[data-christmas-theme="on"] .modal__header {
+  background: var(--panel-strong);
+}
+
+[data-christmas-theme="on"] .modal--settings .modal__panel {
+  background: linear-gradient(150deg, #172b4a, #0e1b32);
+}
+
+[data-christmas-theme="on"] :is(.settings-tool-button__icon, .settings-row-icon, .modal-title-icon) {
+  background: rgba(163, 207, 255, 0.12);
+  border-color: rgba(163, 207, 255, 0.26);
+  color: var(--accent);
+}
+
+[data-christmas-theme="on"] .settings-switch {
+  background: #192740;
+  border-color: rgba(163, 207, 255, 0.24);
+}
+
+[data-christmas-theme="on"] .settings-switch:checked {
+  background: #325b91;
+  border-color: rgba(163, 207, 255, 0.6);
+}
+
+[data-christmas-theme="on"] .card[data-kind="drink"] {
+  --front-bg: linear-gradient(145deg, #254365, #13223b);
+  --strip: linear-gradient(90deg, #8fcbf0, transparent);
+}
+
+[data-christmas-theme="on"] .card[data-kind="give"] {
+  --front-bg: linear-gradient(145deg, #205067, #102e42);
+  --strip: linear-gradient(90deg, #7ddce8, transparent);
+}
+
+[data-christmas-theme="on"] .card[data-kind="social"] {
+  --front-bg: linear-gradient(145deg, #394d77, #1a2a4b);
+  --strip: linear-gradient(90deg, #b2c8f2, transparent);
+}
+
+[data-christmas-theme="on"] .card[data-kind="crowd"] {
+  --front-bg: linear-gradient(145deg, #3c3e6c, #242746);
+  --strip: linear-gradient(90deg, #b7b3ea, transparent);
+}
+
+[data-christmas-theme="on"] .card__face {
+  --card-frost: url('../images/christmas-card-frost.png') center / 100% 100% no-repeat;
+}
+
+[data-christmas-theme="on"] .card .card__front {
+  background: var(--card-frost), var(--front-bg);
+}
+
+[data-christmas-theme="on"] .card[data-kind="ditto"] .card__front {
+  background: var(--card-frost), url('../images/ditto.png') center / cover no-repeat;
+}
+
+[data-christmas-theme="on"] .card__back {
+  background: var(--card-frost), url('../images/cardback.png') center / cover no-repeat rgba(10, 14, 28, 0.75);
+}
+
+[data-christmas-theme="on"] .penalty-deck .card__front {
+  background: var(--card-frost), linear-gradient(150deg, #2b4265, #101b33 70%);
+}
+
+/* Keep the faces and shine rounded while the hats extend past the cards. */
+[data-christmas-theme="on"] :is(.center-panel, .card, .penalty-deck) {
+  overflow: visible;
+}
+
+[data-christmas-theme="on"] .card__inner {
+  border-radius: inherit;
+}
+
+[data-christmas-theme="on"] :is(.card, .penalty-deck)::after {
+  inset: 0;
+  border-radius: inherit;
+}
+
+/* Anchor each hat by the center of its brim, even when the card flips. */
+[data-christmas-theme="on"] .card__inner::before,
+[data-christmas-theme="on"] .card__inner::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: clamp(1.45rem, 31%, 3rem);
+  aspect-ratio: 40 / 34;
+  background: url('../images/christmas-hat.svg') center / contain no-repeat;
+  backface-visibility: hidden;
+  transform-origin: 46% 78%;
+  pointer-events: none;
+}
+
+[data-christmas-theme="on"] .card__inner::before {
+  right: 0;
+  transform: translate3d(43%, -65%, 1px) rotate(45deg);
+}
+
+[data-christmas-theme="on"] .card__inner::after {
+  left: 0;
+  transform: translate3d(-35%, -65%, -1px) rotateY(180deg) rotate(45deg);
+}
+
+[data-christmas-theme="on"] .dvd-bouncer:has(> .dvd-bouncer__image) {
+  border: 0;
+  border-radius: 0;
+  background: url('../images/christmas-bombur.png') center / contain no-repeat;
+  box-shadow: none;
+}
+
+[data-christmas-theme="on"] .dvd-bouncer__image {
+  visibility: hidden;
+}
+
+[data-christmas-theme="on"] .dvd-bouncer[hidden] {
+  display: none;
+}
+
+[data-christmas-theme="on"] .christmas-snow {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 66% 6.4rem at 23% calc(100% + 5.4rem), #a5bedb 98%, transparent 100%),
+    radial-gradient(ellipse 60% 6rem at 93% calc(100% + 4.65rem), #c3d7ee 98%, transparent 100%),
+    radial-gradient(ellipse 76% 7rem at 7% calc(100% + 5.1rem), #dfedfb 98%, transparent 100%);
+}
+
+[data-christmas-theme="on"] .setup-banner-visible > .christmas-snow {
+  bottom: var(--commit-banner-total-height);
+}
+
+[data-christmas-theme="on"] .christmas-snow::before,
+[data-christmas-theme="on"] .christmas-snow::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--flake-height)) -3rem 0;
+  background-size: var(--flake-width) var(--flake-height);
+  transform: skewX(var(--flake-drift));
+  animation: christmas-snowfall var(--flake-duration) linear infinite;
+}
+
+[data-christmas-theme="on"] .christmas-snow::before {
+  --flake-width: 24rem;
+  --flake-height: 19rem;
+  --flake-drift: -3deg;
+  --flake-duration: 28s;
+  --flake: rgba(227, 241, 255, 0.36);
+  background-image:
+    radial-gradient(circle at 12% 18%, var(--flake) 1px, transparent 1.7px),
+    radial-gradient(circle at 41% 34%, var(--flake) 0.8px, transparent 1.5px),
+    radial-gradient(circle at 73% 12%, var(--flake) 1px, transparent 1.7px),
+    radial-gradient(circle at 88% 62%, var(--flake) 0.8px, transparent 1.5px),
+    radial-gradient(circle at 26% 84%, var(--flake) 1px, transparent 1.7px);
+}
+
+[data-christmas-theme="on"] .christmas-snow::after {
+  --flake-width: 28rem;
+  --flake-height: 23rem;
+  --flake-drift: 5deg;
+  --flake-duration: 19s;
+  --flake: rgba(239, 247, 255, 0.59);
+  background-image:
+    radial-gradient(circle at 7% 46%, var(--flake) 1.5px, transparent 2.3px),
+    radial-gradient(circle at 32% 7%, var(--flake) 1.2px, transparent 2px),
+    radial-gradient(circle at 63% 71%, var(--flake) 1.4px, transparent 2.2px),
+    radial-gradient(circle at 83% 29%, var(--flake) 1.2px, transparent 2px);
+}
+
+@keyframes christmas-snowfall {
+  to { transform: skewX(var(--flake-drift)) translate3d(0, var(--flake-height), 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-christmas-theme="on"] .christmas-snow::before,
+  [data-christmas-theme="on"] .christmas-snow::after {
+    display: none;
+  }
+}
