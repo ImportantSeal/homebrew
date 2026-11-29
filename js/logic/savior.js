@@ -8,7 +8,7 @@
 //    Basic "Drink N" / "Everybody drinks N" cards are never blessed.
 //    Savior and Ditto are resolved from ONE roll so they can never both
 //    trigger on the same card pick:
-//      roll <  DITTO_CHANCE          -> Ditto   (16%)
+//      roll <  DITTO_CHANCE          -> Ditto   (13%)
 //      roll >= 1 - SAVIOR_CHANCE     -> Savior  (eligible cards only)
 //      otherwise                     -> normal card
 //
@@ -16,9 +16,9 @@
 //    own GROUP_PENALTY_SAVIOR_CHANCE roll. A blessed player skips their
 //    penalty, everyone else still takes theirs.
 
-export const SAVIOR_CHANCE = 0.07;
-export const GROUP_PENALTY_SAVIOR_CHANCE = 0.05;
-export const DITTO_CHANCE = 0.16;
+export const SAVIOR_CHANCE = 0.13;
+export const GROUP_PENALTY_SAVIOR_CHANCE = 0.13;
+export const DITTO_CHANCE = 0.13; 
 
 export const DRAW_TWISTS = Object.freeze({
   NONE: 'none',
