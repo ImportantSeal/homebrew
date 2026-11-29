@@ -117,6 +117,7 @@ export const gameData = {
         { name: "Neighbor Showdown", instruction: "Your two neighbors play Rock, Paper, Scissors. Guess the winner: correct, give 2; wrong, drink 2. The loser of the match drinks 1." },
         { name: "Blind Touch", instruction: "Close your eyes while the other players find an object and place it in your hands. Feel it and make one guess. Guess right and give 2; guess wrong and drink 2." },
         { name: "Mystery Taste", instruction: "Close your eyes while another player picks a drink or snack on the table for you to taste. Identify it and give 2; miss and drink 2." },
+        { name: "Number Clash", instruction: "You and a player show 1–5 fingers at once. You win if the total is odd, they win if it's even. Loser drinks the total, max 6." },
 
       ]
     }
@@ -370,6 +371,14 @@ export const gameData = {
       { name: "Lucky Seven", instruction: "Roll two d6. Total 7: give 7. Otherwise drink 2." },
       { name: "Dice Duel", instruction: "Pick a player. Both roll a d20. Loser drinks the difference (max 8)." },
       { name: "Mini Pot (d20)", instruction: "Pick a player. You each put 1–6 drinks in the pot and roll a d20. The lower roll drinks the whole pot. Re-roll ties." },
+      { name: "Higher or Lower", instruction: "Roll a d20, then guess if the next roll is higher or lower. Correct: give 3; wrong: drink 3. A tie means everyone drinks 1." },
+      { name: "Bounty Roll", instruction: "Pick a player. Both roll a d20. If you win, they drink 4; if you lose, you drink 2." },
+      {
+        name: "The Bank",
+        instruction: "Until your next turn, each time another player draws a card that makes them drink, the Bank grows by 1 (max 10). "
+          + "They still drink their own card as normal. On your next turn, roll a d6. "
+          + "1–3: you drink the number in the Bank. 4–6: you give that many drinks."
+      },
       { name: "High Roller", instruction: "Everyone rolls a d6. Highest gives 3. Lowest drinks 3. Ties re-roll." },
       {
         name: "Stats Equalizer",
@@ -426,7 +435,9 @@ export const gameData = {
       { name: "Echo", instruction: "Repeat the last Drink card value and drink it again. (If last was Everybody drinks, only you repeat it.)" },
       { name: "Left-Handed Justice", instruction: "If you are left-handed: give 2. If not: drink 1. (Yes, it's unfair.)" },
       { name: "Give Echo", instruction: "Give the last 'Give X' value shown in Card History. If none, give 2." },
+      { name: "Rewind", instruction: "Choose any earlier Drink card from Card History. Then pick a player to perform it." },
       { name: "No U", instruction: "Redirect the most recent Drink/Give aimed at you to another player. If none applies, drink 1." },
+      { name: "Bounty Hunter", instruction: 'Put a bounty on a player. The first to make them say "yes" gives 4. If they survive 6 turns, they give 4.' },
       {
         name: "Lie Mode (4 Turns)",
         instruction: "Choose one player (you may choose yourself). For the next 4 turns, they may speak only lies. If they tell the truth, they drink 2.",
