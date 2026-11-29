@@ -1,4 +1,6 @@
 import { addHistoryEntry } from '../cardHistory.js';
+import { applyPlayerColor, getPlayerColorByIndex } from '../utils/playerColors.js';
+import { shuffle } from '../utils/random.js';
 import { bindTap } from '../utils/tap.js';
 import { lockModalScroll, unlockModalScroll } from './modalScrollLock.js';
 import { openGameMenu } from './settingsMenu.js';
@@ -64,6 +66,7 @@ const ROW_GAP = 30;
 const PEG_GAP = 58;
 const BALL_LABEL = 'plinko-ball';
 const RESULT_DELAY_MS = 450;
+const STORM_DROP_INTERVAL_MS = 400;
 
 let initialized = false;
 let runtime = null;
@@ -90,7 +93,8 @@ function refs() {
     drop: document.getElementById('plinko-drop'),
     result: document.getElementById('plinko-result'),
     summary: document.getElementById('plinko-summary'),
-    cardRule: document.getElementById('plinko-card-rule')
+    cardRule: document.getElementById('plinko-card-rule'),
+    stormResults: document.getElementById('ball-storm-results')
   };
 }
 
@@ -140,7 +144,7 @@ function createBoard(engine) {
   Composite.add(engine.world, bodies);
 }
 
-function drawSlotLabels(event) {
+function drawBoardLabels(event) {
   const context = event.source.context;
   context.save();
   context.textAlign = 'center';
@@ -156,10 +160,56 @@ function drawSlotLabels(event) {
       context.fillText(line, x, startY + lineIndex * lineHeight, SLOT_WIDTH - 8);
     });
   });
+  drawBallNames(context);
   context.restore();
 }
 
-function resolveCollision(event, state) {
+function drawBallNames(context) {
+  context.font = '800 28px Montserrat, sans-serif';
+  context.fillStyle = '#ffffff';
+  context.strokeStyle = '#101525';
+  context.lineWidth = 6;
+  context.lineJoin = 'round';
+  const labels = [];
+  for (const ball of activeBalls) {
+    const player = ball.plugin.player;
+    if (!player || resolvedBallIds.has(ball.id)) continue;
+
+    const { x, y } = ball.position;
+    const width = Math.min(context.measureText(player.name).width, 190);
+    const inset = width / 2 + 6;
+    const labelX = Math.max(inset, Math.min(WIDTH - inset, x));
+    let labelY = y - BALL_RADIUS - 17;
+    while (labelY > 44 && labels.some((label) => (
+      Math.abs(label.x - labelX) < (label.width + width) / 2 + 6 && Math.abs(label.y - labelY) < 28
+    ))) {
+      labelY -= 28;
+    }
+    labels.push({ x: labelX, y: labelY, width });
+    context.strokeText(player.name, labelX, labelY, width);
+    context.fillText(player.name, labelX, labelY, width);
+  }
+}
+
+function showBallStormResults() {
+  const { stormResults } = refs();
+  if (!stormResults) return;
+
+  const rows = [...outcomes].sort((a, b) => a.player.index - b.player.index).map(({ player, label }) => {
+    const row = document.createElement('li');
+    const name = document.createElement('strong');
+    const result = document.createElement('span');
+    name.textContent = player.name;
+    result.textContent = label;
+    applyPlayerColor(row, player.color);
+    row.append(name, result);
+    return row;
+  });
+  stormResults.querySelector('ul').replaceChildren(...rows);
+  stormResults.showModal();
+}
+
+function resolveCollision(event) {
   for (const pair of event.pairs) {
     const ball = pair.bodyA.label === BALL_LABEL ? pair.bodyA : pair.bodyB.label === BALL_LABEL ? pair.bodyB : null;
     const sensor = ball === pair.bodyA ? pair.bodyB : ball === pair.bodyB ? pair.bodyA : null;
@@ -172,13 +222,18 @@ function resolveCollision(event, state) {
     ball.isSleeping = true;
     const drinks = (reward.drink || 0) * (activeCardRule?.drinkMultiplier || 1);
     const gives = (reward.give || 0) * (activeCardRule?.giveMultiplier || 1);
-    outcomes.push({ label: reward.label, drinks, gives, shots: reward.shots || 0 });
+    const player = ball.plugin.player;
+    outcomes.push({ player, label: reward.label, drinks, gives, shots: reward.shots || 0 });
     recomputeSummary();
-    if (refs().result) {
+    const { result } = refs();
+    if (player) {
+      if (result) result.textContent = `${outcomes.length} of ${dropLimit()} balls landed`;
+      if (isCardSessionComplete()) showBallStormResults();
+    } else if (result) {
       const modifier = activeCardRule?.giveMultiplier > 1
         ? ` (Give ${gives})`
         : activeCardRule?.drinkMultiplier > 1 ? ` (Drink ${drinks})` : '';
-      refs().result.textContent = `${reward.label}${modifier}`;
+      result.textContent = `${reward.label}${modifier}`;
     }
     const timer = window.setTimeout(() => {
       if (runtime) Composite.remove(runtime.engine.world, ball);
@@ -246,7 +301,7 @@ function logSummary(state) {
 }
 
 function renderCardRule() {
-  const { cardRule, drop } = refs();
+  const { cardRule, drop, summary } = refs();
   if (!cardRule) return;
   cardRule.hidden = !activeCardRule;
   if (activeCardRule) {
@@ -270,27 +325,29 @@ function renderCardRule() {
         targetSelect.appendChild(option);
       });
   }
-  if (drop) drop.textContent = activeCardRule?.mode === 'ball-storm' ? 'Drop all' : 'Drop';
+  const isBallStorm = activeCardRule?.mode === 'ball-storm';
+  if (drop) drop.textContent = isBallStorm ? 'Drop all' : 'Drop';
+  if (summary) summary.hidden = isBallStorm;
 }
 
 function dropLimit() {
   if (!activeCardRule) return Infinity;
-  if (activeCardRule.mode === 'ball-storm') return Math.max(1, Number(activeCardRule.playerCount) || 1);
+  if (activeCardRule.mode === 'ball-storm') return activeCardRule.players.length;
   return Number.isFinite(activeCardRule.dropLimit) ? activeCardRule.dropLimit : Infinity;
 }
 
 function syncDropButton() {
   const { drop } = refs();
-  if (drop) drop.disabled = dropsStarted >= dropLimit();
+  if (drop) {
+    drop.disabled = dropsStarted >= dropLimit() || (activeCardRule?.mode === 'ball-storm' && dropsStarted > 0);
+  }
 }
 
 function requiredDropsForCompletion() {
   if (!activeCardRule) return 0;
   if (activeCardRule.mode === 'd8') return 1;
   if (activeCardRule.mode === 'double-or-nothing') return dropsStarted === 2 ? 3 : 1;
-  if (activeCardRule.mode === 'ball-storm') {
-    return Math.max(1, Number(activeCardRule.playerCount) || 1);
-  }
+  if (activeCardRule.mode === 'ball-storm') return dropLimit();
 
   const configuredLimit = Number(activeCardRule.dropLimit);
   return Number.isFinite(configuredLimit) ? Math.max(1, Math.floor(configuredLimit)) : 1;
@@ -302,7 +359,7 @@ function isCardSessionComplete() {
   return dropsStarted >= requiredDrops && outcomes.length === dropsStarted;
 }
 
-function createRuntime(state) {
+function createRuntime() {
   const { board } = refs();
   if (!board || runtime) return;
   const engine = Engine.create({ gravity: { x: 0, y: 1, scale: 0.001 } });
@@ -313,20 +370,21 @@ function createRuntime(state) {
     options: { width: WIDTH, height: HEIGHT, wireframes: false, background: 'transparent', pixelRatio: Math.min(window.devicePixelRatio || 1, 2) }
   });
   const runner = Runner.create();
-  const collisionHandler = (event) => resolveCollision(event, state);
-  Events.on(engine, 'collisionStart', collisionHandler);
-  Events.on(render, 'afterRender', drawSlotLabels);
+  runtime = { engine, render, runner, stormQueue: [], nextStormDropAt: 0 };
+  Events.on(engine, 'beforeUpdate', releaseStormBall);
+  Events.on(engine, 'collisionStart', resolveCollision);
+  Events.on(render, 'afterRender', drawBoardLabels);
   Render.run(render);
   Runner.run(runner, engine);
-  runtime = { engine, render, runner, collisionHandler };
 }
 
 function destroyRuntime() {
   removalTimers.forEach((timer) => window.clearTimeout(timer));
   removalTimers.clear();
   if (runtime) {
-    Events.off(runtime.engine, 'collisionStart', runtime.collisionHandler);
-    Events.off(runtime.render, 'afterRender', drawSlotLabels);
+    Events.off(runtime.engine, 'beforeUpdate', releaseStormBall);
+    Events.off(runtime.engine, 'collisionStart', resolveCollision);
+    Events.off(runtime.render, 'afterRender', drawBoardLabels);
     Runner.stop(runtime.runner);
     Render.stop(runtime.render);
     Composite.clear(runtime.engine.world, false, true);
@@ -339,26 +397,50 @@ function destroyRuntime() {
   resolvedBallIds.clear();
 }
 
-function dropBall() {
-  const { result } = refs();
-  if (!runtime || dropsStarted >= dropLimit()) return;
-  const batchSize = activeCardRule?.mode === 'ball-storm' ? dropLimit() - dropsStarted : 1;
-  for (let batchIndex = 0; batchIndex < batchSize; batchIndex += 1) {
-    const startX = WIDTH / 2 + (Math.random() * 8 - 4);
-    const ball = Bodies.circle(startX, 45 - batchIndex * (BALL_RADIUS * 2 + 3), BALL_RADIUS, {
-      restitution: 0.45,
-      friction: 0.001,
-      frictionAir: 0.0015,
-      density: 0.004,
-      label: BALL_LABEL,
-      render: { fillStyle: '#ff4fd8', strokeStyle: '#ffffff', lineWidth: 2 }
-    });
-    activeBalls.add(ball);
-    Composite.add(runtime.engine.world, ball);
-    dropsStarted += 1;
+function createBall(player = null) {
+  const ball = Bodies.circle(WIDTH / 2 + (Math.random() * 8 - 4), 45, BALL_RADIUS, {
+    restitution: 0.45,
+    friction: 0.001,
+    frictionAir: 0.0015,
+    density: 0.004,
+    label: BALL_LABEL,
+    // Storm balls share the center chute and can pass through each other.
+    collisionFilter: { group: player ? -1 : 0 },
+    render: { fillStyle: player?.color || '#ff4fd8', strokeStyle: '#ffffff', lineWidth: 2 }
+  });
+  ball.plugin.player = player;
+  return ball;
+}
+
+function dropBall(player) {
+  const ball = createBall(player);
+  activeBalls.add(ball);
+  Composite.add(runtime.engine.world, ball);
+  dropsStarted += 1;
+}
+
+function releaseStormBall({ timestamp }) {
+  if (!runtime.stormQueue.length || timestamp < runtime.nextStormDropAt) return;
+  dropBall(runtime.stormQueue.shift());
+  runtime.nextStormDropAt = timestamp + STORM_DROP_INTERVAL_MS;
+}
+
+function handleDrop(state) {
+  const { result, drop } = refs();
+  if (!runtime || !drop || drop.disabled) return;
+
+  if (activeCardRule?.mode === 'ball-storm') {
+    runtime.stormQueue = shuffle(activeCardRule.players).map((player) => ({
+      ...player,
+      color: getPlayerColorByIndex(state.players, player.index)
+    }));
+    releaseStormBall(runtime.engine.timing);
+    if (result) result.textContent = `0 of ${dropLimit()} balls landed`;
+  } else {
+    dropBall();
+    if (result) result.textContent = `${activeBalls.size} ball${activeBalls.size === 1 ? '' : 's'} falling...`;
   }
   syncDropButton();
-  if (result) result.textContent = `${activeBalls.size} ball${activeBalls.size === 1 ? '' : 's'} falling...`;
 }
 
 function openModal(state) {
@@ -382,12 +464,12 @@ function openModal(state) {
   resetSummary();
   renderCardRule();
   syncDropButton();
-  createRuntime(state);
+  createRuntime();
   panel?.focus?.();
 }
 
 function closeModal(state, restoreFocus = true) {
-  const { modal, toggle } = refs();
+  const { modal, toggle, stormResults } = refs();
   if (!modal?.classList.contains('is-open')) return false;
 
   const completedCardSession = isCardSessionComplete();
@@ -401,6 +483,7 @@ function closeModal(state, restoreFocus = true) {
     logSummary(state);
   }
 
+  if (stormResults?.open) stormResults.close();
   destroyRuntime();
   modal.classList.remove('is-open');
   modal.setAttribute('aria-hidden', 'true');
@@ -415,7 +498,7 @@ function closeModal(state, restoreFocus = true) {
 
 export async function initPlinkoModal({ state } = {}) {
   if (initialized || !state) return;
-  const { modal, toggle, back, drop } = refs();
+  const { modal, toggle, back, drop, stormResults } = refs();
   if (!modal || !toggle) return;
 
   const onPlinkoCardActivated = (event) => {
@@ -436,12 +519,18 @@ export async function initPlinkoModal({ state } = {}) {
   bindTap(back, () => {
     if (closeModal(state, false)) openGameMenu();
   });
-  bindTap(drop, dropBall);
+  bindTap(drop, () => handleDrop(state));
+  bindTap(stormResults?.querySelector('button'), () => closeModal(state));
+  stormResults?.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    closeModal(state);
+  });
   modal.addEventListener('click', (event) => {
     if (event.target?.closest?.('[data-close-plinko]')) closeModal(state, true);
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && modal.classList.contains('is-open')) closeModal(state, true);
+    if (event.key !== 'Escape' || !modal.classList.contains('is-open') || stormResults?.open) return;
+    closeModal(state, true);
   });
 }
 
@@ -454,9 +543,7 @@ export async function simulatePlinkoDrops(dropCount = 1000) {
   for (let drop = 0; drop < dropCount; drop += 1) {
     const engine = Engine.create();
     createBoard(engine);
-    const ball = Bodies.circle(WIDTH / 2 + (Math.random() * 8 - 4), 45, BALL_RADIUS, {
-      restitution: 0.45, friction: 0.001, frictionAir: 0.0015, density: 0.004, label: BALL_LABEL
-    });
+    const ball = createBall();
     Composite.add(engine.world, ball);
     let landed = -1;
     const onCollision = (event) => {

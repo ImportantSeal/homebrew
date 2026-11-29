@@ -72,7 +72,15 @@ function buildPlinkoModalDom(document) {
     summary.appendChild(value);
   });
 
-  append(panel, back, close, cardRule, board, drop, result, summary);
+  const stormResults = document.createElement('dialog');
+  stormResults.id = 'ball-storm-results';
+  stormResults.showModal = () => { stormResults.open = true; };
+  stormResults.close = () => { stormResults.open = false; };
+  const resultsList = document.createElement('ul');
+  const continueButton = document.createElement('button');
+  append(stormResults, resultsList, continueButton);
+
+  append(panel, back, close, cardRule, board, drop, result, summary, stormResults);
   modal.appendChild(panel);
   append(document.body, toggle, modal);
 
@@ -84,13 +92,17 @@ function buildPlinkoModalDom(document) {
     cardName,
     drop,
     result,
-    summary
+    summary,
+    stormResults,
+    resultsList,
+    continueButton
   };
 }
 
 function createMatterStub(document) {
   let nextBodyId = 1;
   const engines = [];
+  let render;
 
   function createBody(options = {}) {
     return {
@@ -109,7 +121,7 @@ function createMatterStub(document) {
   const Matter = {
     Bodies: {
       rectangle: (_x, _y, _width, _height, options) => createBody(options),
-      circle: (_x, _y, _radius, options) => createBody(options)
+      circle: (x, y, _radius, options) => createBody({ ...options, position: { x, y } })
     },
     Composite: {
       add(world, bodies) {
@@ -124,7 +136,7 @@ function createMatterStub(document) {
     },
     Engine: {
       create(options = {}) {
-        const engine = { ...options, world: { bodies: [] } };
+        const engine = { ...options, timing: { timestamp: 0 }, world: { bodies: [] } };
         engines.push(engine);
         return engine;
       },
@@ -147,7 +159,8 @@ function createMatterStub(document) {
       create({ element, engine }) {
         const canvas = document.createElement('canvas');
         element.appendChild(canvas);
-        return { engine, canvas, textures: {} };
+        render = { engine, canvas, textures: {} };
+        return render;
       },
       run() {},
       stop() {}
@@ -161,9 +174,28 @@ function createMatterStub(document) {
 
   return {
     Matter,
-    resolveLatestBall(slotIndex = 0) {
+    advancePhysics(ms) {
       const engine = engines.at(-1);
-      const ball = engine?.world?.bodies.find((body) => body.label === 'plinko-ball');
+      engine.timing.timestamp += ms;
+      engine.__matterListeners.get('beforeUpdate').forEach((handler) => handler(engine.timing));
+    },
+    droppedBalls() {
+      return engines.at(-1)?.world.bodies.filter((body) => body.label === 'plinko-ball') || [];
+    },
+    drawBallNames() {
+      const names = [];
+      render.context = {
+        save() {},
+        restore() {},
+        fillText() {},
+        measureText: (text) => ({ width: text.length * 15 }),
+        strokeText: (name, x, y) => names.push({ name, x, y })
+      };
+      render.__matterListeners.get('afterRender').forEach((handler) => handler({ source: render }));
+      return names;
+    },
+    resolveLatestBall(slotIndex = 0, ball = this.droppedBalls()[0]) {
+      const engine = engines.at(-1);
       const sensor = engine?.world?.bodies.find(
         (body) => body.plugin?.plinkoSlotIndex === slotIndex
       );
@@ -182,14 +214,14 @@ function createMatterStub(document) {
 
 function createState() {
   return {
-    players: [{ name: 'Alice' }, { name: 'Bob' }],
+    players: [{ name: 'Alice', color: '#68EEEE' }, { name: 'Bob', color: '#EEAB68' }],
     currentPlayerIndex: 0,
     cardHistory: [],
     historyEntryCount: 0
   };
 }
 
-function activateCardPlinko(dom, onComplete) {
+function activateCardPlinko(dom, onComplete, options = {}) {
   dom.window.dispatchEvent(new CustomEvent('plinko-card-activated', {
     detail: {
       name: 'One Drop',
@@ -200,7 +232,8 @@ function activateCardPlinko(dom, onComplete) {
       playerIndex: 0,
       mode: 'one',
       dropLimit: 1,
-      onComplete
+      onComplete,
+      ...options
     }
   }));
 }
@@ -312,6 +345,71 @@ test('a later generic Plinko session does not reuse card completion', async () =
     matter.resolveLatestBall();
     dom.click(refs.close);
 
+    assert.equal(completionCount, 1);
+  } finally {
+    harness.cleanup();
+  }
+});
+
+test('Ball Storm staggers player-colored balls from the center and shows results after all land', async () => {
+  const harness = await createHarness();
+  const { dom, refs, matter } = harness;
+  let completionCount = 0;
+
+  try {
+    activateCardPlinko(dom, () => {
+      completionCount += 1;
+    }, { mode: 'ball-storm', name: 'Ball Storm' });
+    dom.click(refs.toggle);
+    assert.equal(refs.drop.textContent, 'Drop all');
+    assert.equal(refs.summary.hidden, true);
+
+    dom.click(refs.drop);
+    assert.equal(refs.drop.disabled, true);
+    dom.click(refs.drop);
+    assert.equal(matter.droppedBalls().length, 1);
+    assert.equal(refs.result.textContent, '0 of 2 balls landed');
+
+    const [firstBall] = matter.droppedBalls();
+    assert.equal(firstBall.position.y, 45);
+    assert.ok(Math.abs(firstBall.position.x - 390) < 4.01);
+    firstBall.position.y = 120;
+    matter.advancePhysics(399);
+    assert.equal(matter.droppedBalls().length, 1);
+    matter.advancePhysics(1);
+
+    const balls = matter.droppedBalls();
+    assert.equal(balls.length, 2);
+    assert.equal(balls[1].position.y, 45);
+    assert.ok(Math.abs(balls[1].position.x - 390) < 4.01);
+    assert.ok(balls[0].collisionFilter.group < 0);
+    assert.equal(balls[1].collisionFilter.group, balls[0].collisionFilter.group);
+    const alice = balls.find((ball) => ball.render.fillStyle === '#68EEEE');
+    const bob = balls.find((ball) => ball.render.fillStyle === '#EEAB68');
+    assert.ok(alice && bob);
+    const labels = matter.drawBallNames();
+    assert.equal(labels.length, 2);
+    for (const [name, ball] of [['Alice', alice], ['Bob', bob]]) {
+      const label = labels.find((entry) => entry.name === name);
+      assert.equal(label?.x, ball.position.x);
+      assert.ok(label.y < ball.position.y);
+    }
+
+    matter.resolveLatestBall(2, bob);
+    matter.resolveLatestBall(3, bob);
+    assert.equal(refs.result.textContent, '1 of 2 balls landed');
+    assert.ok(!refs.stormResults.open);
+
+    matter.resolveLatestBall(1, alice);
+    assert.equal(refs.stormResults.open, true);
+    assert.deepEqual(refs.resultsList.children.map((row) => (
+      row.children.map((cell) => cell.textContent)
+    )), [['Alice', 'Drink 8'], ['Bob', 'Give 4']]);
+    assert.equal(completionCount, 0);
+
+    dom.click(refs.continueButton);
+    assert.equal(refs.stormResults.open, false);
+    assert.equal(refs.modal.classList.contains('is-open'), false);
     assert.equal(completionCount, 1);
   } finally {
     harness.cleanup();

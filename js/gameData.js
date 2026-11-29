@@ -347,7 +347,7 @@ export const gameData = {
       },
       {
         name: "Ball Storm",
-        instruction: "Every player drops one Plinko ball. Each player performs the result of their own ball.",
+        instruction: "Open Plinko and press Drop all to release one ball per player. When all balls land, follow the result next to your name.",
         plinko: { mode: "ball-storm" }
       },
       {

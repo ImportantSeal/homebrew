@@ -1619,6 +1619,8 @@
   gap: 0.45rem;
 }
 
+.plinko-summary[hidden] { display: none; }
+
 .plinko-summary span {
   min-width: 0;
   padding: 0.32rem 0.5rem;
@@ -1672,6 +1674,51 @@
   text-align: center;
   overflow-wrap: anywhere;
 }
+
+.ball-storm-results {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
+  width: min(27rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  padding: clamp(0.85rem, 4vw, 1.4rem);
+  border: 1px solid rgba(255, 224, 154, 0.36);
+  border-radius: 1rem;
+  color: var(--text);
+  background: #151c30;
+  box-shadow: var(--elevation-surface);
+}
+
+.ball-storm-results::backdrop { background: rgba(6, 9, 18, 0.8); }
+
+.ball-storm-results h3 {
+  margin: 0;
+  color: #ffe09a;
+  font: 800 1.25rem var(--font-display);
+}
+
+.ball-storm-results__list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.85rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ball-storm-results__list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-inline-start: 0.3rem solid var(--player-color);
+  border-radius: 0.55rem;
+  background: rgba(255, 255, 255, 0.06);
+  overflow-wrap: anywhere;
+}
+
+.ball-storm-results .plinko-drop { width: 100%; }
 
 @media (max-width: 520px) {
   .modal--plinko .modal__panel {
