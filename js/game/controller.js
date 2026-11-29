@@ -48,12 +48,17 @@ import {
   bindAudioMuteToggle,
   bindAudioVolumeChange,
   bindBomburToggleChange,
+  bindBomburMuteToggle,
+  bindBomburVolumeChange,
   setAudioMuteState,
   setAudioVolumeValue,
   getAudioVolumeValue,
   setBomburAvailability,
   setBomburToggleState,
   getBomburToggleState,
+  setBomburMuteState,
+  setBomburVolumeValue,
+  getBomburVolumeValue,
   getPenaltyDeckEl,
   setItemsPanelVisibility
 } from '../ui/uiFacade.js';
@@ -75,6 +80,10 @@ const AUDIO_STORAGE_KEYS = {
   volume: 'homebrew.audio.volume'
 };
 const BOMBUR_STORAGE_KEY = 'homebrew.bombur.enabled';
+const BOMBUR_AUDIO_STORAGE_KEYS = {
+  muted: 'homebrew.bombur.audio.muted',
+  volume: 'homebrew.bombur.audio.volume'
+};
 
 function clamp01(value) {
   if (!Number.isFinite(value)) return 1;
@@ -123,6 +132,29 @@ function saveBomburEnabled(enabled) {
 
   try {
     localStorage.setItem(BOMBUR_STORAGE_KEY, enabled ? 'true' : 'false');
+  } catch {
+    // Ignore persistence failures (private mode, storage disabled, etc.)
+  }
+}
+
+function loadBomburAudioPrefs() {
+  if (typeof localStorage === 'undefined') return { muted: false, volume: 1 };
+
+  try {
+    const muted = localStorage.getItem(BOMBUR_AUDIO_STORAGE_KEYS.muted) === 'true';
+    const volumeRaw = Number.parseFloat(localStorage.getItem(BOMBUR_AUDIO_STORAGE_KEYS.volume) || '1');
+    return { muted, volume: clamp01(volumeRaw) };
+  } catch {
+    return { muted: false, volume: 1 };
+  }
+}
+
+function saveBomburAudioPrefs({ muted, volume }) {
+  if (typeof localStorage === 'undefined') return;
+
+  try {
+    localStorage.setItem(BOMBUR_AUDIO_STORAGE_KEYS.muted, muted ? 'true' : 'false');
+    localStorage.setItem(BOMBUR_AUDIO_STORAGE_KEYS.volume, String(clamp01(volume)));
   } catch {
     // Ignore persistence failures (private mode, storage disabled, etc.)
   }
@@ -471,10 +503,15 @@ const rng = {
 
 const uiSounds = createUiSounds();
 const savedAudioPrefs = loadAudioPrefs();
+const savedBomburAudioPrefs = loadBomburAudioPrefs();
 uiSounds.setMuted(savedAudioPrefs.muted);
 uiSounds.setMasterVolume(savedAudioPrefs.volume);
+uiSounds.setBomburMuted(savedBomburAudioPrefs.muted);
+uiSounds.setBomburVolume(savedBomburAudioPrefs.volume);
 setAudioMuteState(savedAudioPrefs.muted);
 setAudioVolumeValue(savedAudioPrefs.volume * 100);
+setBomburMuteState(savedBomburAudioPrefs.muted);
+setBomburVolumeValue(savedBomburAudioPrefs.volume * 100);
 let bomburEnabled = loadBomburEnabled();
 setBomburAvailability(isDvdBouncerAvailable());
 setBomburToggleState(bomburEnabled);
@@ -610,6 +647,27 @@ function setupEventListeners() {
     bomburEnabled = getBomburToggleState();
     saveBomburEnabled(bomburEnabled);
     syncBomburBouncer();
+  });
+  bindBomburMuteToggle(() => {
+    const nextMuted = !uiSounds.getBomburMuted();
+    uiSounds.setBomburMuted(nextMuted);
+    setBomburMuteState(nextMuted);
+    saveBomburAudioPrefs({ muted: nextMuted, volume: uiSounds.getBomburVolume() });
+  });
+  bindBomburVolumeChange(() => {
+    const volumePercent = getBomburVolumeValue();
+    const volume = clamp01(volumePercent / 100);
+    uiSounds.setBomburVolume(volume);
+
+    if (volumePercent === 0 && !uiSounds.getBomburMuted()) {
+      uiSounds.setBomburMuted(true);
+    } else if (volumePercent > 0 && uiSounds.getBomburMuted()) {
+      uiSounds.setBomburMuted(false);
+    }
+
+    const nextMuted = uiSounds.getBomburMuted();
+    setBomburMuteState(nextMuted);
+    saveBomburAudioPrefs({ muted: nextMuted, volume });
   });
 }
 

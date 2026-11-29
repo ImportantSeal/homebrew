@@ -292,6 +292,31 @@
               aria-label="Show Bombur DVD icon"
             />
           </label>
+          <div class="audio-controls settings-audio settings-bombur-audio" aria-label="Bombur sound controls">
+            <button
+              id="bombur-mute-toggle"
+              class="rules-button audio-toggle"
+              type="button"
+              aria-pressed="false"
+              aria-label="Mute Bombur sounds"
+            >
+              Bombur: On
+            </button>
+            <label class="audio-volume-control" for="bombur-volume-slider">
+              <span class="audio-volume-control__icon" aria-hidden="true">&#9835;</span>
+              <span class="audio-volume-control__label">Volume</span>
+              <input
+                id="bombur-volume-slider"
+                class="audio-volume"
+                type="range"
+                min="0"
+                max="100"
+                step="1"
+                value="100"
+                aria-label="Bombur sound volume"
+              />
+            </label>
+          </div>
         </section>
 
         <section class="settings-section settings-section--audio" aria-labelledby="settings-audio-title">

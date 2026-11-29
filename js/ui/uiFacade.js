@@ -16,7 +16,10 @@ const listeners = {
   audioMuteUnbind: null,
   audioVolumeInputHandler: null,
   audioVolumeChangeHandler: null,
-  bomburToggleChangeHandler: null
+  bomburToggleChangeHandler: null,
+  bomburMuteUnbind: null,
+  bomburVolumeInputHandler: null,
+  bomburVolumeChangeHandler: null
 };
 
 function getEl(id) {
@@ -315,6 +318,62 @@ export function getBomburToggleState() {
   if (!checkbox) return true;
   if (checkbox.disabled) return false;
   return checkbox.checked !== false;
+}
+
+export function bindBomburMuteToggle(handler) {
+  const btn = getEl('bombur-mute-toggle');
+  if (!btn) return;
+
+  if (typeof listeners.bomburMuteUnbind === 'function') listeners.bomburMuteUnbind();
+  listeners.bomburMuteUnbind = bindTap(btn, handler);
+}
+
+export function bindBomburVolumeChange(handler) {
+  const slider = getEl('bombur-volume-slider');
+  if (!slider || typeof handler !== 'function') return;
+
+  if (typeof listeners.bomburVolumeInputHandler === 'function') {
+    slider.removeEventListener('input', listeners.bomburVolumeInputHandler);
+  }
+  if (typeof listeners.bomburVolumeChangeHandler === 'function') {
+    slider.removeEventListener('change', listeners.bomburVolumeChangeHandler);
+  }
+
+  const onInput = (event) => handler(event);
+  const onChange = (event) => handler(event);
+  slider.addEventListener('input', onInput);
+  slider.addEventListener('change', onChange);
+  listeners.bomburVolumeInputHandler = onInput;
+  listeners.bomburVolumeChangeHandler = onChange;
+}
+
+export function setBomburMuteState(muted) {
+  const btn = getEl('bombur-mute-toggle');
+  if (!btn) return;
+
+  const isMuted = Boolean(muted);
+  btn.setAttribute('aria-pressed', isMuted ? 'true' : 'false');
+  btn.setAttribute('aria-label', isMuted ? 'Unmute Bombur sounds' : 'Mute Bombur sounds');
+  btn.textContent = isMuted ? 'Bombur: Off' : 'Bombur: On';
+}
+
+export function setBomburVolumeValue(volumePercent) {
+  const slider = getEl('bombur-volume-slider');
+  if (!slider) return;
+
+  const safePercent = Number.isFinite(volumePercent)
+    ? Math.min(100, Math.max(0, Math.round(volumePercent)))
+    : 100;
+  slider.value = String(safePercent);
+}
+
+export function getBomburVolumeValue() {
+  const slider = getEl('bombur-volume-slider');
+  if (!slider) return 100;
+
+  const raw = Number.parseInt(slider.value, 10);
+  if (!Number.isFinite(raw)) return 100;
+  return Math.min(100, Math.max(0, raw));
 }
 
 // Optional: if you ever need to reset cached refs (rare)

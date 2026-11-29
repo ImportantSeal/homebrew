@@ -54,12 +54,14 @@ export function createUiSounds({
   let warmupDone = false;
   let muted = false;
   let masterVolume = 1;
+  let bomburMuted = false;
+  let bomburVolume = 1;
 
   function applyVolume() {
     if (dittoAudio) dittoAudio.volume = BASE_VOLUMES.ditto * masterVolume;
     if (selectAudio) selectAudio.volume = BASE_VOLUMES.select * masterVolume;
-    if (wallHitAudio) wallHitAudio.volume = BASE_VOLUMES.wallHit * masterVolume;
-    if (cornerHitAudio) cornerHitAudio.volume = BASE_VOLUMES.cornerHit * masterVolume;
+    if (wallHitAudio) wallHitAudio.volume = BASE_VOLUMES.wallHit * bomburVolume;
+    if (cornerHitAudio) cornerHitAudio.volume = BASE_VOLUMES.cornerHit * bomburVolume;
   }
 
   applyVolume();
@@ -117,11 +119,11 @@ export function createUiSounds({
   }
 
   function playWallHit() {
-    safePlay(wallHitAudio, { muted });
+    safePlay(wallHitAudio, { muted: bomburMuted });
   }
 
   function playCornerHit() {
-    safePlay(cornerHitAudio, { muted });
+    safePlay(cornerHitAudio, { muted: bomburMuted });
   }
 
   let saviorContext = null;
@@ -185,6 +187,23 @@ export function createUiSounds({
     return masterVolume;
   }
 
+  function setBomburMuted(nextMuted) {
+    bomburMuted = Boolean(nextMuted);
+  }
+
+  function getBomburMuted() {
+    return bomburMuted;
+  }
+
+  function setBomburVolume(nextVolume) {
+    bomburVolume = clamp01(nextVolume);
+    applyVolume();
+  }
+
+  function getBomburVolume() {
+    return bomburVolume;
+  }
+
   return {
     arm,
     playDitto,
@@ -195,6 +214,10 @@ export function createUiSounds({
     setMuted,
     getMuted,
     setMasterVolume,
-    getMasterVolume
+    getMasterVolume,
+    setBomburMuted,
+    getBomburMuted,
+    setBomburVolume,
+    getBomburVolume
   };
 }

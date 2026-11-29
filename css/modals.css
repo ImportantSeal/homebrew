@@ -326,6 +326,11 @@
   width: min(12rem, 100%);
 }
 
+.settings-bombur-audio {
+  margin-top: 0.55rem;
+  border: 1px solid rgba(255,255,255,0.14);
+}
+
 /* ===== Modals: Card Action ===== */
 .modal--card-action .modal__panel {
   width: min(36rem, 92vw);

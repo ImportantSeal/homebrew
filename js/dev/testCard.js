@@ -42,16 +42,15 @@ const makePenaltyCard = (id, name, amount) => Object.freeze({
 // }
 export const testCard = null;
 
+
+
 // Optional: use this when testCard is a parent deck like "Special Card".
 // Example values:
 // testCard: "Special Card"
 // testSubcard: "Drink and Draw Again"
 export const testSubcard = null;
 
-// Optional: force the random twist on plain card picks while testing.
-// null = normal odds, "savior" = Savior on every Shot/Shotgun/combo card
-// and for every player in "Everybody takes a Penalty card",
-// "ditto" = Ditto on every plain card that can become Ditto.
+// Set to "savior" or "ditto" to force a draw twist during testing.
 export const testDrawTwist = null;
 
 export const testCardHelpers = Object.freeze({
