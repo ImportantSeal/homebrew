@@ -274,6 +274,19 @@
             </button>
 
             <button
+              id="duck-race-toggle"
+              class="settings-tool-button"
+              type="button"
+              aria-haspopup="dialog"
+              aria-controls="duck-race-modal"
+              aria-expanded="false"
+              data-settings-tool
+            >
+              <span class="settings-tool-button__icon" aria-hidden="true">&#x1F986;</span>
+              <span class="settings-tool-button__label">Duck Race</span>
+            </button>
+
+            <button
               id="stats-toggle"
               class="settings-tool-button"
               type="button"
@@ -644,6 +657,65 @@
         <h3 id="ball-storm-results-title">Ball Storm results</h3>
         <ul class="ball-storm-results__list"></ul>
         <button class="plinko-drop" type="button" autofocus>Continue</button>
+      </dialog>
+    </div>
+  </div>
+
+  <div id="duck-race-modal" class="modal modal--duck-race" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="duck-race-title">
+    <div class="modal__backdrop" data-close-duck-race></div>
+
+    <div class="modal__panel" role="document" tabindex="-1">
+      <div class="modal__header">
+        <h2 id="duck-race-title">Duck Race</h2>
+        <div class="modal__header-actions">
+          <button class="modal__back" type="button" data-back-menu aria-label="Back to tools" title="Back to tools">&#x232B;</button>
+          <button class="modal__close" type="button" data-close-duck-race aria-label="Close Duck Race">&times;</button>
+        </div>
+      </div>
+
+      <div class="modal__body duck-race-tool">
+        <div class="duck-race-course">
+          <div class="duck-race-markers" aria-hidden="true">
+            <span>Start</span><span>Finish</span>
+          </div>
+          <ul class="duck-race-lanes" aria-label="Racing ducks">
+            <li class="duck-race-lane duck-race-lane--purple">
+              <span class="duck-race-name">Duckula</span>
+              <span class="duck-race-runner" aria-hidden="true">
+                <span class="duck-race-duck"><span class="duck-race-duck__head"></span><span class="duck-race-duck__wing"></span></span>
+              </span>
+            </li>
+            <li class="duck-race-lane duck-race-lane--pink">
+              <span class="duck-race-name">Romeo Waddletague</span>
+              <span class="duck-race-runner" aria-hidden="true">
+                <span class="duck-race-duck"><span class="duck-race-duck__head"></span><span class="duck-race-duck__wing"></span></span>
+              </span>
+            </li>
+            <li class="duck-race-lane duck-race-lane--yellow">
+              <span class="duck-race-name">Mrs. Hubbird</span>
+              <span class="duck-race-runner" aria-hidden="true">
+                <span class="duck-race-duck"><span class="duck-race-duck__head"></span><span class="duck-race-duck__wing"></span></span>
+              </span>
+            </li>
+            <li class="duck-race-lane duck-race-lane--mint">
+              <span class="duck-race-name">The Underbird</span>
+              <span class="duck-race-runner" aria-hidden="true">
+                <span class="duck-race-duck"><span class="duck-race-duck__head"></span><span class="duck-race-duck__wing"></span></span>
+              </span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="duck-race-actions">
+          <button id="duck-race-start" class="btn btn--primary" type="button">Start race</button>
+          <p id="duck-race-status" class="duck-race-status" role="status">Ready</p>
+        </div>
+      </div>
+
+      <dialog id="duck-race-winner" class="duck-race-winner" aria-labelledby="duck-race-winner-title" aria-describedby="duck-race-winner-name">
+        <h3 id="duck-race-winner-title">Race winner</h3>
+        <p id="duck-race-winner-name"></p>
+        <button class="btn btn--primary" type="button" autofocus>Continue</button>
       </dialog>
     </div>
   </div>

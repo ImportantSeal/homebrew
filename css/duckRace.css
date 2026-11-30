@@ -1,0 +1,251 @@
+.duck-race-tool {
+  display: grid;
+  gap: 0.9rem;
+  padding: 0.85rem clamp(0.55rem, 2.2vw, 1.2rem) 1rem;
+}
+
+.duck-race-course {
+  --duck-size: clamp(2.1rem, 7vw, 3.15rem);
+  --duck-start: calc(var(--duck-size) + 0.45rem);
+  --duck-finish: 1.3rem;
+  --duck-checker: 0.6rem;
+  overflow: hidden;
+  border: 1px solid #498b94;
+  border-radius: 0.85rem;
+  background: #0d404b;
+}
+
+.duck-race-markers {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.48rem 0.55rem 0.46rem;
+  border-bottom: 1px solid #63a3ad;
+  color: #cff5f3;
+  background: #10414c;
+  font: 800 0.68rem var(--font-display);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.duck-race-markers span:first-child {
+  margin-left: var(--duck-start);
+  transform: translateX(calc(-50% - 0.55rem));
+}
+
+.duck-race-tool .duck-race-lanes {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  list-style: none;
+  background: linear-gradient(105deg, #145467, #1f7381 60%, #216171);
+}
+
+.duck-race-lanes::before,
+.duck-race-lanes::after {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  content: '';
+  pointer-events: none;
+}
+
+.duck-race-lanes::before {
+  left: var(--duck-start);
+  border-left: 1px dashed rgb(210 250 245 / 50%);
+}
+
+.duck-race-lanes::after {
+  right: calc(var(--duck-finish) - var(--duck-checker));
+  width: var(--duck-checker);
+  background: conic-gradient(#e7faf7 25%, #174854 0 50%, #e7faf7 0 75%, #174854 0)
+    0 0 / var(--duck-checker) var(--duck-checker);
+}
+
+.duck-race-tool .duck-race-lane {
+  position: relative;
+  min-height: calc(2.3rem + var(--duck-size) * 0.76);
+  margin: 0;
+  padding: 0.38rem 0.45rem;
+  border-bottom: 1px solid rgb(201 255 249 / 24%);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 9px, rgb(204 251 255 / 6%) 9px 10px),
+    linear-gradient(180deg, rgb(2 33 44 / 12%), rgb(160 248 238 / 9%));
+}
+
+.duck-race-tool .duck-race-lane:last-child { border-bottom: 0; }
+.duck-race-lane--purple { --duck-color: #ca9aff; --duck-shadow: #874ac9; }
+.duck-race-lane--pink { --duck-color: #ff9fc2; --duck-shadow: #d94d88; --duck-delay: -150ms; }
+.duck-race-lane--yellow { --duck-color: #ffdd66; --duck-shadow: #d98e1c; --duck-delay: -310ms; }
+.duck-race-lane--mint { --duck-color: #72f1cd; --duck-shadow: #299c8b; --duck-delay: -470ms; }
+
+.duck-race-name {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  padding: 0.21rem 0.48rem;
+  border-radius: 0.32rem;
+  background: #0a3845;
+  color: #eefbf9;
+  font: 800 clamp(0.68rem, 2.6vw, 0.83rem) var(--font-display);
+}
+
+.duck-race-name::before {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--duck-color);
+  content: '';
+}
+
+.duck-race-lane.is-winner .duck-race-name {
+  color: #11212b;
+  background: var(--duck-color);
+}
+
+.duck-race-lane.is-winner .duck-race-name::before { background: #11212b; }
+
+.duck-race-runner {
+  position: absolute;
+  z-index: 2;
+  inset-inline: var(--duck-start) var(--duck-finish);
+  bottom: 0.29rem;
+  height: calc(var(--duck-size) * 0.76);
+  pointer-events: none;
+}
+
+.duck-race-runner::before {
+  position: absolute;
+  right: 100%;
+  bottom: 0;
+  width: calc(var(--duck-size) * 1.65);
+  height: 0.46rem;
+  border-bottom: 1px solid rgb(179 250 249 / 66%);
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, rgb(157 235 243 / 30%));
+  opacity: 0;
+  content: '';
+}
+
+.duck-race-lanes[data-racing] .duck-race-runner::before { opacity: 1; }
+
+.duck-race-duck {
+  position: absolute;
+  inset: 0 100% 0 auto;
+  width: var(--duck-size);
+  filter: drop-shadow(0 2px 1px rgb(3 36 44 / 50%));
+  transform-origin: right 40%;
+}
+
+.duck-race-duck::before,
+.duck-race-duck::after,
+.duck-race-duck__head,
+.duck-race-duck__head::after,
+.duck-race-duck__wing {
+  position: absolute;
+  content: '';
+}
+
+.duck-race-duck::before {
+  inset: 44% 12% 3% 1%;
+  border-radius: 12% 48% 53% 65% / 12% 39% 73% 91%;
+  background: linear-gradient(165deg, var(--duck-color) 30%, var(--duck-shadow));
+  box-shadow: inset 0 1px rgb(255 255 255 / 28%);
+  transform: rotate(7deg);
+}
+
+.duck-race-duck__head {
+  inset: 1% 15% 34% 40%;
+  border-radius: 52% 54% 46% 45%;
+  background: radial-gradient(ellipse at 35% 24%, rgb(255 255 255 / 48%), transparent 47%),
+    linear-gradient(160deg, var(--duck-color) 57%, var(--duck-shadow));
+}
+
+.duck-race-duck__head::after {
+  inset: 26% 22% auto auto;
+  width: 17%;
+  aspect-ratio: 0.8;
+  border-radius: 50%;
+  background: radial-gradient(circle at 62% 27%, #fff 0 18%, #171329 25%);
+}
+
+.duck-race-duck::after {
+  inset: 33% 0 43% 76%;
+  border-radius: 26% 60% 61% 46%;
+  background: linear-gradient(#ffd27a, #ff9c42 55%, #db581d 57%, #ff8d36);
+}
+
+.duck-race-duck__wing {
+  inset: 59% 37% 14% 21%;
+  border-radius: 22% 63% 48% 67%;
+  background: linear-gradient(155deg, rgb(255 255 255 / 46%), transparent 80%), var(--duck-color);
+  box-shadow: 0 1px 1px rgb(70 37 69 / 23%);
+  transform: rotate(9deg);
+}
+
+.duck-race-lanes[data-racing] .duck-race-duck {
+  animation: var(--duck-waddle, duck-race-waddle 640ms ease-in-out infinite);
+  animation-delay: var(--duck-delay, 0ms);
+}
+
+@keyframes duck-race-waddle {
+  0%, 100% { transform: translateY(0) rotate(-7deg); }
+  50% { transform: translateY(-2px) rotate(7deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duck-race-lanes { --duck-waddle: none; }
+}
+
+.duck-race-actions {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.duck-race-actions .btn,
+.duck-race-winner .btn { min-height: 2.75rem; }
+
+.duck-race-actions .btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+  transform: none;
+  filter: none;
+}
+
+.duck-race-status {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.duck-race-winner {
+  position: fixed;
+  inset: 0;
+  width: min(24rem, calc(100vw - 1.5rem));
+  margin: auto;
+  padding: 1.3rem;
+  border: 1px solid #568691;
+  border-radius: 1rem;
+  background: radial-gradient(ellipse at top, #214f5b, #142235 75%);
+  color: var(--text);
+  text-align: center;
+  box-shadow: var(--elevation-raised);
+}
+
+.duck-race-winner::backdrop { background: rgb(4 12 22 / 68%); }
+
+.duck-race-winner h3 {
+  color: #b7e2e2;
+  font: 800 0.76rem var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.duck-race-winner p {
+  margin: 0.35rem 0 0.95rem;
+  font: 800 clamp(1.25rem, 5vw, 1.65rem) var(--font-display);
+}
