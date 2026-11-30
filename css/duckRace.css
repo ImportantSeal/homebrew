@@ -200,7 +200,7 @@
 
 .duck-race-actions {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.75rem;
 }
@@ -220,6 +220,15 @@
   font-size: 0.85rem;
   font-weight: 700;
   overflow-wrap: anywhere;
+}
+
+.duck-race-timer {
+  color: #b7e2e2;
+  font-size: 0.95rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
 }
 
 .duck-race-winner {
@@ -255,7 +264,25 @@
   text-transform: uppercase;
 }
 
-.duck-race-winner p {
-  margin: 0.35rem 0 0.95rem;
-  font: 800 clamp(1.25rem, 5vw, 1.65rem) var(--font-display);
+.duck-race-placements {
+  margin: 0.65rem auto 0.95rem;
+  padding-inline-start: 1.6rem;
+  text-align: start;
+  line-height: 1.55;
+}
+
+.duck-race-placement {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.duck-race-finish-time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.duck-race-placements li:first-child {
+  color: #b7e2e2;
+  font-weight: 800;
 }

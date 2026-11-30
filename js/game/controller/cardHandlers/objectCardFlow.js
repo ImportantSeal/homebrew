@@ -13,6 +13,7 @@ function toolHintForCard(...parts) {
   const text = parts.filter(Boolean).join(' ').toLowerCase();
 
   if (/\brussian roulette\b/.test(text)) return 'Open Tools \u2192 Russian Roulette.';
+  if (/\bduck race\b/.test(text)) return 'Open Tools \u2192 Duck Race.';
   if (/\b(coin|heads|tails)\b/.test(text)) return 'Open Tools \u2192 Coin Flip.';
   if (/\b(wheel|spin|spinning)\b/.test(text)) return 'Open Tools \u2192 Spin Wheel.';
   if (/\bplinko\b/.test(text) && /\bd8\b/.test(text)) return 'Open Tools \u2192 Dice, then Tools \u2192 Plinko.';

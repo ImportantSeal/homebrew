@@ -3,10 +3,11 @@ import { bindTap } from '../utils/tap.js';
 import { lockModalScroll, unlockModalScroll } from './modalScrollLock.js';
 import { openGameMenu } from './settingsMenu.js';
 
-function advanceRace(ducks, remaining) {
-  while (remaining > 0) {
+function advanceRace(ducks, finishOrder, remaining, frameEnd) {
+  while (remaining > 0 && finishOrder.length < ducks.length) {
     let step = remaining;
     for (const duck of ducks) {
+      if (duck.position === 1) continue;
       if (duck.paceLeft <= 0) {
         duck.speed = (0.0175 + systemRng.nextFloat() * 0.145) * duck.speedMultiplier;
         duck.paceLeft = 0.32 + systemRng.nextFloat() * 0.57;
@@ -14,27 +15,28 @@ function advanceRace(ducks, remaining) {
       step = Math.min(step, duck.paceLeft);
     }
 
-    // Resolve the first crossing even if several ducks reach the line in one frame.
-    let winner = null;
+    // Keep crossings in time order even if several ducks finish in the same frame.
+    const crossings = [];
     for (const duck of ducks) {
+      if (duck.position === 1) continue;
       const timeToFinish = (1 - duck.position) / duck.speed;
-      if (timeToFinish <= step && (!winner || timeToFinish < step)) {
-        winner = duck;
-        step = timeToFinish;
+      const nextPosition = duck.position + duck.speed * step;
+      if (timeToFinish <= step || nextPosition >= 1) {
+        duck.position = 1;
+        crossings.push({ duck, timeToFinish });
+      } else {
+        duck.position = nextPosition;
+        duck.paceLeft -= step;
       }
     }
 
-    for (const duck of ducks) {
-      duck.position += duck.speed * step;
-      duck.paceLeft -= step;
-    }
-    if (winner) {
-      winner.position = 1;
-      return winner;
+    crossings.sort((a, b) => a.timeToFinish - b.timeToFinish);
+    for (const { duck, timeToFinish } of crossings) {
+      const finishTime = frameEnd - remaining + Math.min(timeToFinish, step);
+      finishOrder.push({ duck, finishTime });
     }
     remaining -= step;
   }
-  return null;
 }
 
 export function initDuckRaceModal() {
@@ -46,8 +48,9 @@ export function initDuckRaceModal() {
   const lanes = modal.querySelector('.duck-race-lanes');
   const start = document.getElementById('duck-race-start');
   const status = document.getElementById('duck-race-status');
+  const timer = document.getElementById('duck-race-timer');
   const winnerDialog = document.getElementById('duck-race-winner');
-  const winnerName = document.getElementById('duck-race-winner-name');
+  const placements = document.getElementById('duck-race-placements');
   const settingsToggle = document.getElementById('settings-toggle');
   const ducks = Array.from(lanes.querySelectorAll('.duck-race-lane'), (lane) => ({
     lane,
@@ -58,7 +61,9 @@ export function initDuckRaceModal() {
     speed: 0,
     paceLeft: 0
   }));
+  const finishOrder = [];
   let frameId = null;
+  let raceStartedAt = 0;
   let lastFrame = 0;
 
   function isOpen() {
@@ -72,6 +77,9 @@ export function initDuckRaceModal() {
   }
 
   function resetRace() {
+    finishOrder.length = 0;
+    placements.replaceChildren();
+    timer.textContent = '0.0 s';
     for (const duck of ducks) {
       duck.position = 0;
       duck.paceLeft = 0;
@@ -90,14 +98,35 @@ export function initDuckRaceModal() {
   function frame(now) {
     const elapsed = Math.min(0.1, Math.max(0, (now - lastFrame) / 1000));
     lastFrame = now;
-    const winner = advanceRace(ducks, elapsed);
+    const raceElapsedMs = Math.max(0, now - raceStartedAt);
+    const tenths = Math.floor(raceElapsedMs / 100);
+    const timerText = `${(tenths / 10).toFixed(1)} s`;
+    if (timer.textContent !== timerText) timer.textContent = timerText;
+    const hadWinner = finishOrder.length > 0;
+    advanceRace(ducks, finishOrder, elapsed, raceElapsedMs / 1000);
     renderPositions();
 
-    if (winner) {
-      stopRace();
+    if (!hadWinner && finishOrder.length > 0) {
+      const [{ duck: winner }] = finishOrder;
       winner.lane.classList.add('is-winner');
-      winnerName.textContent = winner.name;
       status.textContent = `${winner.name} wins!`;
+    }
+
+    if (finishOrder.length === ducks.length) {
+      stopRace();
+      for (const { duck, finishTime } of finishOrder) {
+        const place = document.createElement('li');
+        const row = document.createElement('span');
+        row.className = 'duck-race-placement';
+        const name = document.createElement('span');
+        name.textContent = duck.name;
+        const time = document.createElement('span');
+        time.className = 'duck-race-finish-time';
+        time.textContent = `${finishTime.toFixed(2)} s`;
+        row.append(name, ' ', time);
+        place.append(row);
+        placements.append(place);
+      }
       start.textContent = 'Race again';
       winnerDialog.showModal();
       return;
@@ -112,7 +141,8 @@ export function initDuckRaceModal() {
     status.textContent = 'Racing…';
     panel.focus();
     start.disabled = true;
-    lastFrame = performance.now();
+    raceStartedAt = performance.now();
+    lastFrame = raceStartedAt;
     frameId = requestAnimationFrame(frame);
   }
 

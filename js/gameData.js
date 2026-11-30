@@ -82,6 +82,24 @@ export const gameData = {
         { name: "Unnecessary Skill", instruction: "Share one useless skill. If the majority thinks it's actually useful, drink 2." },
         { name: "Deal or Steal", instruction: "Pick one player. You and that player secretly choose either 'Deal' or 'Steal' and reveal at the same time. If both choose Deal, both give 1 drink. If one chooses Steal and the other chooses Deal, the Steal player gives 3 drinks total. If both choose Steal, both drink 2." },
         { name: "Borrowed Talent", instruction: "Pick a player and name one of their skills you would borrow." },
+        {
+          name: "Order for Me",
+          instruction: "Pick a player. Guess what they would order at a bar or restaurant you name. If they agree, give 3. If not, drink 2."
+        },
+        {
+          name: "Price Tag",
+          instruction: "Pick a player and a weird task. Guess the lowest amount of money they would do it for. If they say you're close, give 3; if not, drink 2."
+        },
+        {
+          name: "Inside Knowledge",
+          instruction: [
+            "Pick a player and name something you think you know about them, such as their go-to karaoke song. Don't reveal the answer yet. Everyone else, except that player, gets one guess. Then say your answer, and the player confirms whether it's true.",
+            "",
+            "Your answer is wrong: take a shot.",
+            "You're right and someone else guessed it too: drink 2.",
+            "You're right and nobody else guessed it: give 2."
+          ].join("\n")
+        },
         { name: "First Impression: Tonight", instruction: "Pick a player and describe the impression they would give if you met them for the first time tonight." },
         { name: "Perfect Duo", instruction: "Pick a player and name an activity you would be unusually good at together. They choose whether to agree." },
         { name: "Explain Yourself", instruction: "Share one strange personal rule or preference. Pick a player to explain why they think you have it." },
@@ -346,6 +364,46 @@ export const gameData = {
       {
         name: "Russian Roulette: Double Trouble",
         instruction: "Open Russian Roulette in Tools. Pull the trigger twice. Two clicks: give 6. Bang: drink 6."
+      },
+      {
+        name: "Duck Race: Everyone Bets",
+        instruction: "Open Duck Race in Tools. Everyone picks a duck and bets 1–5 drinks. Start the race. If your duck wins, give your bet. If not, drink it."
+      },
+      {
+        name: "Duck Race: Solo Bet",
+        instruction: "Open Duck Race in Tools. Only you play. Pick a duck, bet 1–5 drinks and start the race. If your duck wins, give double your bet. If not, drink your bet."
+      },
+      {
+        name: "Duck Race: Duck Duel",
+        instruction: "Open Duck Race in Tools. Choose an opponent. You each pick a different duck and bet 1–5 drinks, then start the race. Whoever's duck finishes higher gives their bet; the other drinks theirs."
+      },
+      {
+        name: "Duck Race: Head to Head",
+        instruction: "Open Duck Race in Tools. Choose an opponent. You each pick a different duck, then start the race. Whoever's duck finishes behind the other drinks 4."
+      },
+      {
+        name: "Duck Race: Golden Race",
+        instruction: "Open Duck Race in Tools. Everyone picks a duck and bets 1–4 drinks. Start the race. If your duck wins, give double your bet. If not, drink double your bet."
+      },
+      {
+        name: "Duck Race: All In",
+        instruction: "Open Duck Race in Tools. Everyone picks a duck and starts with a bet of 4 drinks. Start the race. If your duck wins, give 4. If not, drink 4."
+      },
+      {
+        name: "Duck Race: Last Place",
+        instruction: "Open Duck Race in Tools. Everyone picks the duck they think will finish last. Start the race. If you're right, give 3. If not, drink 3."
+      },
+      {
+        name: "Duck Race: Switcheroo",
+        instruction: "Open Duck Race in Tools. Everyone picks a duck, then start the race. During the first 5 seconds, you may drink 1 to switch ducks once. If your final duck wins, give 2. If not, drink 2."
+      },
+      {
+        name: "Duck Race: Underbird",
+        instruction: "Open Duck Race in Tools. You are betting on The Underbird. Bet 1–4 drinks and start the race. If The Underbird wins, give triple your bet. If not, drink your bet."
+      },
+      {
+        name: "Duck Race: Double or Drink",
+        instruction: "Open Duck Race in Tools. Only you play. Pick a duck and start the race. If it wins, you may give 3 or race again: win again to give 12, or lose and drink 6. If your first duck loses, drink 3."
       },
       {
         name: "One Drop",

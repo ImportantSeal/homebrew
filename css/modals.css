@@ -569,6 +569,7 @@
   line-height: 1.56;
   letter-spacing: 0.003em;
   text-wrap: pretty;
+  white-space: pre-line;
   padding: clamp(0.95rem, 2.3vw, 1.2rem) clamp(0.9rem, 2.4vw, 1.15rem);
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,0.06),

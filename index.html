@@ -722,12 +722,13 @@
         <div class="duck-race-actions">
           <button id="duck-race-start" class="btn btn--primary" type="button">Start race</button>
           <p id="duck-race-status" class="duck-race-status" role="status">Ready</p>
+          <span id="duck-race-timer" class="duck-race-timer" role="timer" aria-label="Elapsed race time">0.0 s</span>
         </div>
       </div>
 
-      <dialog id="duck-race-winner" class="duck-race-winner" aria-labelledby="duck-race-winner-title" aria-describedby="duck-race-winner-name">
-        <h3 id="duck-race-winner-title">Race winner</h3>
-        <p id="duck-race-winner-name"></p>
+      <dialog id="duck-race-winner" class="duck-race-winner" aria-labelledby="duck-race-winner-title">
+        <h3 id="duck-race-winner-title">Race results</h3>
+        <ol id="duck-race-placements" class="duck-race-placements" aria-label="Finishing order"></ol>
         <button class="btn btn--primary" type="button" autofocus>Continue</button>
       </dialog>
     </div>
@@ -838,7 +839,7 @@
     role="status"
     aria-live="polite"
     data-repo="ImportantSeal/homebrew"
-    data-manual-texts='["Garden on visionäärinen kaupunkikehityshanke, joka lisää Helsingin vetovoimaa.", "29 NEW CARDS!!!", "NEW SAVIOR FEATURE: AN ANGEL MAY SAVE YOU FROM SHOTS!", "NEW DITTO EFFECTS: MIRROR IMAGE, CLONE, HIJACKED TURN, DITTO LINK!", "sairasta touhua t. sirkka mäkinen"]'
+    data-manual-texts='["Garden on visionäärinen kaupunkikehityshanke, joka lisää Helsingin vetovoimaa.", "48 NEW CARDS!!!", "NEW SAVIOR FEATURE: AN ANGEL MAY SAVE YOU FROM SHOTS!", "NEW DITTO EFFECTS: MIRROR IMAGE, CLONE, HIJACKED TURN, DITTO LINK!", "sairasta touhua t. sirkka mäkinen"]'
     hidden
   >
     <div class="commit-banner__viewport">
