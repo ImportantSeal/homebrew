@@ -778,7 +778,9 @@ function resetCards({ keepPenaltyOpen = false } = {}) {
 
   return {
     state,
-    startGame
+    startGame,
+    playRouletteClick: uiSounds.playRouletteClick,
+    playRouletteShot: uiSounds.playRouletteShot
   };
 }
 

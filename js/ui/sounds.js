@@ -1,10 +1,13 @@
 import { isReducedEffectsEnabled } from './effectsProfile.js';
+import { createRouletteSounds } from './rouletteSounds.js';
 
 const BASE_VOLUMES = {
   ditto: 0.42,
   select: 0.52,
   wallHit: 0.56,
   cornerHit: 0.64,
+  rouletteClick: 0.44,
+  rouletteShot: 0.54,
   savior: 0.32
 };
 
@@ -126,21 +129,60 @@ export function createUiSounds({
     safePlay(cornerHitAudio, { muted: bomburMuted });
   }
 
-  let saviorContext = null;
+  let audioContext = null;
+  let rouletteBuffers = null;
+
+  function getAudioContext() {
+    if (typeof window === 'undefined') return null;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (typeof AudioCtx !== 'function') return null;
+
+    const ctx = audioContext ??= new AudioCtx();
+    if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+      ctx.resume().catch(() => {});
+    }
+    return ctx;
+  }
+
+  function playRouletteSound(key) {
+    if (muted || masterVolume <= 0) return;
+
+    try {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      rouletteBuffers ??= createRouletteSounds(ctx);
+
+      const source = ctx.createBufferSource();
+      source.buffer = rouletteBuffers[key];
+      const gain = ctx.createGain();
+      gain.gain.value = BASE_VOLUMES[key] * masterVolume;
+      source.connect(gain);
+      gain.connect(ctx.destination);
+      source.onended = () => {
+        source.disconnect();
+        gain.disconnect();
+      };
+      source.start();
+    } catch {
+      // Ignore Web Audio failures.
+    }
+  }
+
+  function playRouletteClick() {
+    playRouletteSound('rouletteClick');
+  }
+
+  function playRouletteShot() {
+    playRouletteSound('rouletteShot');
+  }
 
   // Soft synthesized "heavenly" major chord + shimmer (no audio file needed).
   function playSavior() {
     if (muted || isReducedEffectsEnabled() || masterVolume <= 0) return;
-    if (typeof window === 'undefined') return;
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (typeof AudioCtx !== 'function') return;
 
     try {
-      if (!saviorContext) saviorContext = new AudioCtx();
-      const ctx = saviorContext;
-      if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
-        ctx.resume().catch(() => {});
-      }
+      const ctx = getAudioContext();
+      if (!ctx) return;
 
       const now = ctx.currentTime;
       const master = ctx.createGain();
@@ -210,6 +252,8 @@ export function createUiSounds({
     playSelect,
     playWallHit,
     playCornerHit,
+    playRouletteClick,
+    playRouletteShot,
     playSavior,
     setMuted,
     getMuted,
