@@ -1,0 +1,202 @@
+.modal--roulette .modal__panel {
+  width: min(32rem, 92vw);
+}
+
+.roulette-tool {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.roulette-rules {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.roulette-stage {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  place-items: center;
+  gap: 0.5rem;
+  padding: 0.9rem;
+  overflow: hidden;
+  border: 1px solid #4c4143;
+  border-radius: 0.85rem;
+  background:
+    radial-gradient(ellipse at 29% 27%, #493a3a, transparent 62%),
+    linear-gradient(150deg, #252631, #12131c 78%);
+}
+
+.roulette-revolver {
+  position: relative;
+  width: min(100%, 12rem);
+  aspect-ratio: 1;
+  filter: drop-shadow(0 0.65rem 0.55rem rgb(0 0 0 / 55%));
+  transform-origin: 50% 39%;
+}
+
+.roulette-revolver__grip {
+  position: absolute;
+  inset: 54% 33% 4%;
+  border: 2px solid #291a1a;
+  border-radius: 27% 27% 42% 42%;
+  background:
+    repeating-linear-gradient(118deg, transparent 0 5px, rgb(35 15 12 / 27%) 6px 8px),
+    linear-gradient(100deg, #382524, #9d6b4c 41%, #4f3126 69%, #271a1a);
+  box-shadow: inset 0 1px 4px #daae7d;
+}
+
+.roulette-revolver__frame {
+  position: absolute;
+  inset: 7% 16% auto;
+  aspect-ratio: 1;
+  border: 1px solid #7c737b;
+  border-radius: 50%;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 12%, rgb(12 14 22 / 37%) 13% 17%),
+    linear-gradient(165deg, #a6aab2, #454755 41%, #262833 68%, #42444e);
+  box-shadow: inset 0 -0.35rem 0.5rem #171721;
+}
+
+.roulette-revolver__muzzle {
+  position: absolute;
+  inset: 11% 24% auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    #08080e 0 29%, #22222c 30% 40%, #b5b1b9 41% 43%, transparent 44%),
+    linear-gradient(151deg, #e8d3b7, #8e8792 22%, #464856 49%, #a4a6b1 74%, #272a36);
+  box-shadow: 0 0.45rem 0.55rem #101017, inset 0 0 0.35rem #e4d6c4;
+}
+
+.roulette-revolver__muzzle::before {
+  position: absolute;
+  inset: -13% 39% 96%;
+  border-radius: 35% 35% 0 0;
+  background: linear-gradient(100deg, #7b767d, #d4c3b7 40%, #55515f);
+  content: '';
+}
+
+.roulette-revolver__flash {
+  position: absolute;
+  inset: -4% 5% 15%;
+  opacity: 0;
+  background: radial-gradient(circle, #fff9dc 14%, #ffcf73 38%, #ff893a 65%);
+  clip-path: polygon(50% 0, 59% 31%, 79% 13%, 74% 36%, 100% 41%, 76% 52%, 94% 71%, 67% 67%, 69% 94%, 50% 78%, 25% 93%, 33% 67%, 6% 75%, 22% 53%, 0 41%, 27% 35%, 18% 11%, 41% 29%);
+  transform-origin: 50% 48%;
+}
+
+.roulette-cylinder {
+  position: relative;
+  width: min(100%, 9rem);
+  aspect-ratio: 1;
+}
+
+.roulette-cylinder::before {
+  position: absolute;
+  z-index: 1;
+  inset: -4% 44% auto;
+  height: 10%;
+  background: #ffd28c;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  content: '';
+}
+
+.roulette-cylinder__drum {
+  position: absolute;
+  inset: 0;
+  border: 2px solid #81747b;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #171a26 0 7%, #85808c 8% 10%, transparent 11% 88%, #2f2d37 89%),
+    linear-gradient(135deg, #75717d, #3a3b49 55%, #242631);
+  box-shadow: inset 0 0 0 3px #35343e, 0 0.4rem 0.75rem rgb(0 0 0 / 35%);
+  transform: rotate(var(--roulette-turn, 0deg));
+  transition: transform 180ms ease-out;
+}
+
+.roulette-chamber {
+  position: absolute;
+  inset: 39%;
+  border: 1px solid #8b8794;
+  border-radius: 50%;
+  background: #191b26;
+  box-shadow: inset 0 2px 5px #0d0e16;
+  transform: rotate(var(--chamber-angle, 0deg)) translateY(-135%);
+}
+
+.roulette-chamber:nth-child(2) { --chamber-angle: 60deg; }
+.roulette-chamber:nth-child(3) { --chamber-angle: 120deg; }
+.roulette-chamber:nth-child(4) { --chamber-angle: 180deg; }
+.roulette-chamber:nth-child(5) { --chamber-angle: 240deg; }
+.roulette-chamber:nth-child(6) { --chamber-angle: 300deg; }
+
+.roulette-chamber.is-empty {
+  background: radial-gradient(circle, #777381 0 16%, #333542 19%);
+}
+
+.roulette-chamber.is-fired {
+  border-color: #ffe4ad;
+  background: radial-gradient(circle, #fff3ca 0 18%, #bd7335 22% 38%, #ebaa5d 42% 62%, #91603e 67%);
+  box-shadow: 0 0 0.7rem #ed904c;
+}
+
+.roulette-stage[data-outcome="fired"] .roulette-revolver {
+  animation: roulette-recoil 420ms ease-out;
+}
+
+.roulette-stage[data-outcome="fired"] .roulette-revolver__flash {
+  animation: roulette-flash 300ms ease-out;
+}
+
+@keyframes roulette-recoil {
+  18% { transform: translateY(-7%) scale(0.86); }
+  52% { transform: translateY(2%) scale(1.03); }
+}
+
+@keyframes roulette-flash {
+  0% { opacity: 0.95; transform: scale(0.7); }
+  25% { opacity: 0.85; transform: scale(1.32); }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+
+.roulette-status {
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.roulette-stage[data-outcome="fired"] + .roulette-status {
+  color: #ffd28c;
+}
+
+.roulette-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.roulette-actions .btn {
+  min-height: 2.75rem;
+  padding-inline: 1.15rem;
+  touch-action: manipulation;
+}
+
+.roulette-actions #roulette-replay {
+  background: rgb(255 255 255 / 8%);
+}
+
+.roulette-actions .btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+  filter: none;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roulette-cylinder__drum { transition: none; }
+
+  .roulette-stage[data-outcome="fired"] .roulette-revolver,
+  .roulette-stage[data-outcome="fired"] .roulette-revolver__flash { animation: none; }
+}

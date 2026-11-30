@@ -287,6 +287,19 @@
             </button>
 
             <button
+              id="roulette-toggle"
+              class="settings-tool-button"
+              type="button"
+              aria-haspopup="dialog"
+              aria-controls="roulette-modal"
+              aria-expanded="false"
+              data-settings-tool
+            >
+              <span class="settings-tool-button__icon" aria-hidden="true">&#9678;</span>
+              <span class="settings-tool-button__label">Russian Roulette</span>
+            </button>
+
+            <button
               id="stats-toggle"
               class="settings-tool-button"
               type="button"
@@ -717,6 +730,48 @@
         <p id="duck-race-winner-name"></p>
         <button class="btn btn--primary" type="button" autofocus>Continue</button>
       </dialog>
+    </div>
+  </div>
+
+  <!-- Russian Roulette Modal -->
+  <div id="roulette-modal" class="modal modal--roulette" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="roulette-title">
+    <div class="modal__backdrop" data-close-roulette></div>
+
+    <div class="modal__panel" role="document" tabindex="-1">
+      <div class="modal__header">
+        <h2 id="roulette-title">Russian Roulette</h2>
+        <div class="modal__header-actions">
+          <button class="modal__back" type="button" data-back-menu aria-label="Back to tools" title="Back to tools">&#x232B;</button>
+          <button class="modal__close" type="button" data-close-roulette aria-label="Close Russian Roulette">&times;</button>
+        </div>
+      </div>
+
+      <div class="modal__body roulette-tool">
+        <p class="roulette-rules">One of the six chambers is loaded.</p>
+        <div class="roulette-stage" aria-hidden="true">
+          <div class="roulette-revolver">
+            <div class="roulette-revolver__grip"></div>
+            <div class="roulette-revolver__frame"></div>
+            <div class="roulette-revolver__muzzle"></div>
+            <div class="roulette-revolver__flash"></div>
+          </div>
+          <div class="roulette-cylinder">
+            <div class="roulette-cylinder__drum">
+              <span class="roulette-chamber"></span>
+              <span class="roulette-chamber"></span>
+              <span class="roulette-chamber"></span>
+              <span class="roulette-chamber"></span>
+              <span class="roulette-chamber"></span>
+              <span class="roulette-chamber"></span>
+            </div>
+          </div>
+        </div>
+        <p id="roulette-status" class="roulette-status" role="status">Chamber 1 of 6.</p>
+        <div class="roulette-actions">
+          <button id="roulette-trigger" class="btn btn--primary" type="button">Pull trigger</button>
+          <button id="roulette-replay" class="btn" type="button" hidden>New round</button>
+        </div>
+      </div>
     </div>
   </div>
 
