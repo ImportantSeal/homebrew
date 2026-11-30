@@ -8,7 +8,7 @@ function advanceRace(ducks, remaining) {
     let step = remaining;
     for (const duck of ducks) {
       if (duck.paceLeft <= 0) {
-        duck.speed = 0.035 + systemRng.nextFloat() * 0.29;
+        duck.speed = (0.0175 + systemRng.nextFloat() * 0.145) * duck.speedMultiplier;
         duck.paceLeft = 0.32 + systemRng.nextFloat() * 0.57;
       }
       step = Math.min(step, duck.paceLeft);
@@ -53,6 +53,7 @@ export function initDuckRaceModal() {
     lane,
     name: lane.querySelector('.duck-race-name').textContent,
     runner: lane.querySelector('.duck-race-runner'),
+    speedMultiplier: Number(lane.dataset.speedMultiplier ?? 1),
     position: 0,
     speed: 0,
     paceLeft: 0
