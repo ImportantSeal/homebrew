@@ -324,6 +324,30 @@ export const gameData = {
       { name: "Wheel Mirror", instruction: "Pick a player, then spin. You both receive the same result." },
       { name: "Wheel Choice", instruction: "Spin twice. Choose which result applies to you. The player on your left receives the other." },
       {
+        name: "Russian Roulette: One Shot",
+        instruction: "Open Russian Roulette in Tools. Pull the trigger once. Click: give 2. Bang: drink 6."
+      },
+      {
+        name: "Russian Roulette: You Brought a Shotgun?",
+        instruction: "Open Russian Roulette in Tools. Pull the trigger up to 5 times. After each click, you may stop and give 3 drinks per click. Bang: shotgun your drink and give nothing."
+      },
+      {
+        name: "Russian Roulette: Full Circle",
+        instruction: "Open Russian Roulette in Tools. Starting with you, players take turns pulling the trigger. Whoever gets the bang drinks 6."
+      },
+      {
+        name: "Russian Roulette: Duel",
+        instruction: "Open Russian Roulette in Tools. Choose an opponent. Take turns pulling the trigger, starting with you. Whoever gets the bang drinks 6."
+      },
+      {
+        name: "Russian Roulette: Place Your Bets",
+        instruction: "Open Russian Roulette in Tools. Everyone else guesses 'click' or 'bang', then you pull once. Wrong guessers drink 3; correct 'bang' guessers give 3. If you get a shot, drink 3."
+      },
+      {
+        name: "Russian Roulette: Double Trouble",
+        instruction: "Open Russian Roulette in Tools. Pull the trigger twice. Two clicks: give 6. Bang: drink 6."
+      },
+      {
         name: "One Drop",
         instruction: "Open Plinko and drop exactly one ball. You perform the result where it lands.",
         plinko: { mode: "one", dropLimit: 1 }
