@@ -15,12 +15,21 @@ function cardKey(card) {
   return `str:${String(card)}`;
 }
 
-export function dealTurnCards(state, rng = null) {
+export function dealTurnCards(state, rng = null, hand = null) {
   if (dealTestCards(state)) return;
 
-  const activeRng = resolveRng(rng ?? state?.rng);
-  state.currentCards = [];
+  const { cards, hiddenIndex } = hand ?? drawTurnHand(state, rng);
+  state.currentCards = cards;
   state.dittoPending = [null, null, null];
+  state.hiddenIndex = hiddenIndex;
+  state.revealed = [true, true, true];
+  state.revealed[hiddenIndex] = false;
+  state.dittoActive = [false, false, false];
+}
+
+export function drawTurnHand(state, rng = null) {
+  const activeRng = resolveRng(rng ?? state?.rng);
+  const cards = [];
 
   for (let i = 0; i < 3; i++) {
     let card = null;
@@ -38,17 +47,14 @@ export function dealTurnCards(state, rng = null) {
       }
 
       const k = cardKey(card);
-      const already = state.currentCards.some(c => cardKey(c) === k);
+      const already = cards.some(c => cardKey(c) === k);
       if (!already) break;
     }
 
-    state.currentCards.push(card);
+    cards.push(card);
   }
 
-  state.hiddenIndex = Math.floor(activeRng.nextFloat() * 3);
-  state.revealed = [true, true, true];
-  state.revealed[state.hiddenIndex] = false;
-  state.dittoActive = [false, false, false];
+  return { cards, hiddenIndex: Math.floor(activeRng.nextFloat() * 3) };
 }
 
 function pickBaseCard(state, rng) {

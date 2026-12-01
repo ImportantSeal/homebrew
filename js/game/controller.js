@@ -9,6 +9,7 @@ import { systemRng } from '../utils/rng.js';
 import { ensurePlayerColors, getPlayerColorByIndex } from '../utils/playerColors.js';
 
 import { dealTurnCards } from '../logic/deck.js';
+import { advanceTurnOrder } from '../logic/turnOrder.js';
 import { hidePenaltyCard } from '../logic/penalty.js';
 import { tickEffects, cancelTargetedEffectSelection } from '../logic/effects.js';
 import {
@@ -27,7 +28,7 @@ import { enableLeaveGuard } from '../navigationGuard.js';
 
 import { initCards, renderCards } from '../ui/cards.js';
 import { renderTurnOrder } from '../ui/turnOrder.js';
-import { showCardActionModal } from '../ui/cardActionModal.js';
+import { isCardActionModalOpen, showCardActionModal } from '../ui/cardActionModal.js';
 import { setBaseBackgroundScene, syncBackgroundScene } from '../ui/backgroundScene.js';
 import { createDvdBouncer, isDvdBouncerAvailable } from '../ui/dvdBouncer.js';
 import { createUiSounds } from '../ui/sounds.js';
@@ -68,6 +69,7 @@ import { createEffectsPanelController } from './controller/effectsPanel.js';
 import { createCardHandlers } from './controller/cardHandlers.js';
 import { createItemsController } from './controller/itemsController.js';
 import { createPlayerRemovalController } from './controller/playerRemoval.js';
+import { createHitmanResolution } from './controller/specialActionRegistry.table.js';
 
 const TIMING = {
   PENALTY_UNLOCK_MS: 350,
@@ -416,7 +418,11 @@ function openActionScreen(title, message = "", options = {}) {
     title,
     message,
     fallbackMessage: "Check Card History for details.",
-    ...options
+    ...options,
+    onClose: () => {
+      options.onClose?.();
+      queueMicrotask(promptForHitmanResult);
+    }
   });
 }
 
@@ -517,7 +523,7 @@ let bomburEnabled = loadBomburEnabled();
 setBomburAvailability(isDvdBouncerAvailable());
 setBomburToggleState(bomburEnabled);
 
-const { onRedrawClick, onPenaltyRefreshClick, onPenaltyDeckClick, onCardClick } = createCardHandlers({
+const { startChoiceSelection, onRedrawClick, onPenaltyRefreshClick, onPenaltyDeckClick, onCardClick } = createCardHandlers({
   state,
   timing: TIMING,
   createBag,
@@ -544,6 +550,12 @@ const { onRedrawClick, onPenaltyRefreshClick, onPenaltyDeckClick, onCardClick } 
     uiSounds.playSavior();
   }
 });
+
+function promptForHitmanResult() {
+  const player = currentPlayer();
+  if (!player?.hitmanPending || isCardActionModalOpen() || isChoiceSelectionActive(state)) return;
+  if (startChoiceSelection(createHitmanResolution(player))) renderEffectsPanel();
+}
 
 const dvdBouncer = createDvdBouncer({
   containerSelector: '#game-container',
@@ -734,20 +746,7 @@ function nextPlayer() {
     return;
   }
 
-  const playerCount = state.players.length;
-  for (let i = 0; i < playerCount; i++) {
-    state.currentPlayerIndex = (state.currentPlayerIndex + 1) % playerCount;
-
-    const next = currentPlayer();
-    if (next?.skipNextTurn) {
-      delete next.skipNextTurn;
-      log(`${next.name} skips this turn.`);
-      continue;
-    }
-
-    break;
-  }
-
+  advanceTurnOrder(state, log);
   updateTurn();
 }
 
@@ -757,17 +756,24 @@ function updateTurn() {
   updateItemsPanelVisibility();
   renderItems();
   renderEffectsPanel();
-  resetCards();
+  const player = currentPlayer();
+  const swapped = player?.swappedHand;
+  if (swapped) {
+    delete player.swappedHand;
+    log(`${player.name} draws ${swapped.from}'s set of cards (Card Swap).`);
+  }
+  resetCards({ hand: swapped?.hand });
   schedulePenaltyDeckSizeSync();
+  queueMicrotask(promptForHitmanResult);
 }
 
 function updateItemsPanelVisibility() {
   setItemsPanelVisibility(state.includeItems);
 }
 
-function resetCards({ keepPenaltyOpen = false } = {}) {
+function resetCards({ keepPenaltyOpen = false, hand = null } = {}) {
   setBaseBackgroundScene(state, 'normal');
-  dealTurnCards(state, rng);
+  dealTurnCards(state, rng, hand);
   renderCards(state);
   if (!keepPenaltyOpen) {
     hidePenaltyCard(state);

@@ -1,4 +1,5 @@
 import { resetMirrorState } from './mirror.js';
+import { advanceTurnOrder } from './turnOrder.js';
 
 export function useItem(
   state,
@@ -54,10 +55,9 @@ export function useItem(
 
     case "Skip Turn":
       if (playerIndex === state.currentPlayerIndex) {
-        const nextIndex = (state.currentPlayerIndex + 1) % state.players.length;
-        const nextName = state.players[nextIndex].name;
+        advanceTurnOrder(state, log);
+        const nextName = state.players[state.currentPlayerIndex].name;
         log(`${player.name} used Skip Turn and passes their turn to ${nextName}.`);
-        state.currentPlayerIndex = nextIndex;
         updateTurn();
         return;
       }

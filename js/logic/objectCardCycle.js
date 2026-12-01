@@ -34,10 +34,14 @@ function isItemRelatedSpecialSubcategory(entry) {
 
 export function getObjectCardPool(state, cardData) {
   const source = Array.isArray(cardData?.subcategories) ? cardData.subcategories : [];
+  const playerCount = state?.players?.length;
+  const eligible = playerCount === undefined
+    ? source
+    : source.filter((entry) => (entry?.minPlayers ?? 0) <= playerCount);
   if (cardData === state?.special && !state?.includeItems) {
-    return source.filter(entry => !isItemRelatedSpecialSubcategory(entry));
+    return eligible.filter(entry => !isItemRelatedSpecialSubcategory(entry));
   }
-  return source;
+  return eligible;
 }
 
 function makeSubcardIdentity(entry) {

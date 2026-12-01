@@ -136,6 +136,9 @@ export function createPlayerRemovalController({
     const wasCurrentPlayer = targetIndex === state.currentPlayerIndex;
     const removedName = targetPlayer.name || playerName(targetIndex);
     state.players.splice(targetIndex, 1);
+    for (const player of state.players) {
+      if (player.swappedHand?.from === removedName) delete player.swappedHand;
+    }
     removePlayerStats(state, targetIndex);
 
     if (wasCurrentPlayer) {

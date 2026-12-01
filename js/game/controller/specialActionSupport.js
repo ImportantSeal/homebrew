@@ -52,6 +52,7 @@ export function createChoiceAction({
   title = 'Choose One',
   message = 'Choose one option to continue.',
   variant = 'choice',
+  countdownSeconds = 0,
   options = []
 } = {}) {
   const normalizedOptions = normalizeChoiceOptions(options);
@@ -63,6 +64,7 @@ export function createChoiceAction({
     title: normalizeChoiceText(title, 'Choose One'),
     message: normalizeChoiceText(message, 'Choose one option to continue.'),
     variant: normalizeChoiceText(variant, 'choice').toLowerCase(),
+    ...(countdownSeconds > 0 ? { countdownSeconds } : {}),
     options: normalizedOptions
   };
 }
@@ -96,6 +98,7 @@ export function createTargetPlayerChoiceAction({
   message = 'Pick one player to continue.',
   state,
   optionVariant = 'danger',
+  isEligible = () => true,
   onPick
 } = {}) {
   const players = getPlayers(state);
@@ -105,6 +108,7 @@ export function createTargetPlayerChoiceAction({
       name: normalizeChoiceText(player?.name, `Player ${idx + 1}`),
       color: getPlayerColorByIndex(players, idx)
     }))
+    .filter(({ idx }) => isEligible(idx))
     .map(({ idx, name, color }) => ({
       id: `target_${idx}`,
       label: name,

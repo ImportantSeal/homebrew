@@ -4,6 +4,7 @@ import { itemSpecialActionHandlers } from './specialActionRegistry.item.js';
 import { penaltySpecialActionHandlers } from './specialActionRegistry.penalty.js';
 import { simpleSpecialActionHandlers } from './specialActionRegistry.simple.js';
 import { targetedSpecialActionHandlers } from './specialActionRegistry.targeted.js';
+import { tableSpecialActionHandlers } from './specialActionRegistry.table.js';
 
 function mergeSpecialActionHandlers(...handlerGroups) {
   const registry = {};
@@ -26,5 +27,6 @@ export const SPECIAL_ACTION_HANDLERS = mergeSpecialActionHandlers(
   targetedSpecialActionHandlers,
   penaltySpecialActionHandlers,
   itemSpecialActionHandlers,
-  effectSpecialActionHandlers
+  effectSpecialActionHandlers,
+  tableSpecialActionHandlers
 );

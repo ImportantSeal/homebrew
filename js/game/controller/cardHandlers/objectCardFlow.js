@@ -2,6 +2,7 @@ import { getCardDisplayValue } from '../../../utils/cardDisplay.js';
 import { resolveStatsLeaderboardTopic } from '../../../statsLeaderboard.js';
 import { runSpecialAction } from '../specialActions.js';
 import { drawObjectSubcard } from '../../../logic/objectCardCycle.js';
+import { ACTION_CODES } from '../../../logic/actionEffectRegistry.js';
 import {
   shouldTriggerPenaltyPreview,
   shouldWaitForPenaltyDeckRoll,
@@ -132,7 +133,8 @@ export function createObjectCardFlow({
     const actionMessage = subInstruction || shownText || subName || "";
     const explicitLeaderboardTopic = event?.leaderboardTopic || event?.statsTopic || event?.statsLeaderboardTopic;
     const leaderboardTopic = explicitLeaderboardTopic || resolveStatsLeaderboardTopic(subName, subInstruction);
-    const toolHint = toolHintForCard(subName, subInstruction);
+    const hasBuiltInTool = action === ACTION_CODES.SPEED_PORTRAIT || action === ACTION_CODES.FOUR_OR_FATE;
+    const toolHint = hasBuiltInTool ? '' : toolHintForCard(subName, subInstruction);
 
     if (event?.plinko && typeof window !== 'undefined') {
       const pendingPlinko = {

@@ -311,6 +311,7 @@ export function createCardHandlers({
   }
 
   return {
+    startChoiceSelection,
     onRedrawClick,
     onPenaltyRefreshClick,
     onPenaltyDeckClick,

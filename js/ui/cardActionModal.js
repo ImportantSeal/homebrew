@@ -18,6 +18,7 @@ let returnFocusEl = null;
 let closeHandler = null;
 let actionHandler = null;
 let actionButtonUnbinds = [];
+let countdownInterval = null;
 let dismissible = true;
 const VALID_VARIANTS = new Set(['normal', 'ditto', 'penalty', 'choice', 'savior']);
 const VALID_ACTION_VARIANTS = new Set(['primary', 'secondary', 'danger']);
@@ -128,6 +129,9 @@ function closeModal(restoreFocus = true) {
   const { modal, actionsEl } = refs();
   if (!modal || !isOpen(modal)) return;
 
+  clearInterval(countdownInterval);
+  countdownInterval = null;
+
   const activeEl = document.activeElement;
   if (activeEl instanceof HTMLElement && modal.contains(activeEl)) {
     activeEl.blur();
@@ -188,6 +192,7 @@ export function showCardActionModal({
   variant = 'normal',
   dismissible: canDismiss = true,
   actions = [],
+  countdownSeconds = 0,
   closeLabel = 'Close',
   onClose = null,
   onAction = null
@@ -213,6 +218,9 @@ export function showCardActionModal({
   const finalVariant = resolveVariant(variant);
   const normalizedActions = normalizeActions(actions);
   const safeCloseLabel = String(closeLabel || 'Close').trim() || 'Close';
+
+  clearInterval(countdownInterval);
+  countdownInterval = null;
 
   if (titleEl) titleEl.textContent = safeTitle;
   messageEl.textContent = finalMessage || fallback;
@@ -284,6 +292,25 @@ export function showCardActionModal({
     actionsEl.hidden = true;
   }
 
+  if (countdownSeconds > 0) {
+    const deadline = Date.now() + countdownSeconds * 1000;
+    const updateCountdown = () => {
+      const secondsLeft = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      messageEl.textContent = secondsLeft > 0
+        ? `${finalMessage} ${secondsLeft}s remaining.`
+        : `Time's up! ${finalMessage}`;
+      if (secondsLeft === 0) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+        actionsEl.hidden = normalizedActions.length === 0;
+      }
+    };
+
+    actionsEl.hidden = true;
+    countdownInterval = setInterval(updateCountdown, 1000);
+    updateCountdown();
+  }
+
   const activeEl = document.activeElement;
   if (activeEl instanceof HTMLElement && !modal.contains(activeEl)) {
     returnFocusEl = activeEl;
@@ -296,4 +323,8 @@ export function showCardActionModal({
 
 export function closeCardActionModal() {
   closeModal(true);
+}
+
+export function isCardActionModalOpen() {
+  return isOpen(refs().modal);
 }

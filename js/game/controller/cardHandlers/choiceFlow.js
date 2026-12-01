@@ -38,6 +38,7 @@ export function createChoiceFlow({
     openActionScreen(title, message, {
       variant,
       dismissible: false,
+      countdownSeconds: choice.countdownSeconds,
       actions: choice.options.map((option) => ({
         id: option.id,
         label: option.label,
@@ -93,6 +94,10 @@ export function createChoiceFlow({
 
         unlockUI();
         renderEffectsPanel();
+        if (result.message) {
+          openActionScreen(title, result.message);
+          return false;
+        }
         return true;
       }
     });

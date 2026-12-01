@@ -140,6 +140,11 @@ export const gameData = {
         { name: "Mystery Taste", instruction: "Close your eyes while another player picks a drink or snack on the table for you to taste. Identify it and give 2; miss and drink 2." },
         { name: "Number Clash", instruction: "You and a player show 1–5 fingers at once. You win if the total is odd, they win if it's even. Loser drinks the total, max 6." },
 
+        { name: "Mind Meld", instruction: "You and another player count to three and each say a random word. Then count again and both say a word that links the two. Keep going until you say the same word. You have three tries after the first words. Match: you each give 2. No match: you each drink 2.", action: ACTION_CODES.MIND_MELD },
+        { name: "Bartender", instruction: "Make a drink for another player. They taste it and rate it from 0 to 5 stars. Give out as many drinks as the stars you got.", action: ACTION_CODES.BARTENDER },
+        { name: "Speed Portrait", instruction: "Draw another player in 30 seconds. They choose: keep it and you give 4, or reject it and you drink 4.", action: ACTION_CODES.SPEED_PORTRAIT },
+        { name: "Mystery Price", instruction: "Pick a player and secretly write down a number from 1 to 6. They either drink 3, or take the hidden number without seeing it first.", action: ACTION_CODES.MYSTERY_PRICE },
+        { name: "Left or Right", instruction: "Secretly split 7 drinks between your two hands. Pick a player. They choose a hand and drink that many. You drink the rest.", action: ACTION_CODES.LEFT_OR_RIGHT },
       ]
     }
   ],
@@ -173,6 +178,8 @@ export const gameData = {
   crowdChallenge: {
     name: "Crowd Challenge",
     subcategories: [
+      { name: "The Bill", instruction: "The table owes 8 drinks. Everyone secretly picks 0–4 and reveals with their fingers. If the total is at least 8, everyone drinks their own number. If not, the lowest players drink 4.", action: ACTION_CODES.THE_BILL },
+      { name: "Trickle Down", instruction: "Give 3 to a player. They give 2 to someone else, who then gives 1. Nobody can be picked twice.", action: ACTION_CODES.TRICKLE_DOWN, minPlayers: 3 },
       { name: "Waterfall", instruction: "Starting with you, everyone begins drinking; each person can stop only when the person to their right stops." },
       { name: "Trivia Master", instruction: "You ask a trivia question. Anyone who answers wrong drinks 1. The first player to answer correctly gives 3." },
       { name: "Group RPS",   instruction: "Play Rock, Paper, Scissors as a group. Replay ties or three-way results. Eliminate losing signs until one winner remains. The winner gives drinks equal to the player count." },
@@ -251,6 +258,10 @@ export const gameData = {
   special: {
     name: "Special Card",
     subcategories: [
+      { name: "Hitman", instruction: "Secretly write down a target. If someone else makes that player drink before your next turn, give 4. If not, drink 4.", action: ACTION_CODES.HITMAN },
+      { name: "Four or Fate", instruction: "Drink 4, or roll a d8 and drink the result.", action: ACTION_CODES.FOUR_OR_FATE },
+      { name: "Skip the Line", instruction: "Skip the next player's turn. They give 16 as compensation.", action: ACTION_CODES.SKIP_THE_LINE },
+      { name: "Card Swap", instruction: "Pick a player. You draw their next card, and they draw yours.", action: ACTION_CODES.CARD_SWAP },
       { name: "Odds Drink", instruction: "Roll 1-10. Odd result: you drink that many. Even result: you give that many." },
       { name: "Even Drink", instruction: "Roll 1-10. Even result: you drink that many. Odd result: you give that many." },
       { name: "Odds Give", instruction: "Roll 1-10. Odd result: you give that many. Even result: you drink that many." },
