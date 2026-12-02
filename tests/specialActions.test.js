@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { runSpecialAction, runSpecialChoiceAction } from '../js/game/controller/specialActions.js';
-import { createHitmanResolution } from '../js/game/controller/specialActionRegistry.table.js';
 import { dealTurnCards } from '../js/logic/deck.js';
 import { applyDrinkEvent } from '../js/logic/effects.js';
 import { getObjectCardPool } from '../js/logic/objectCardCycle.js';
@@ -191,7 +190,7 @@ test('all configured action codes execute without throwing', () => {
     ...(gameData.special?.subcategories || [])
   ].map((entry) => entry?.action).filter(Boolean)));
 
-  assert.equal(configuredActions.length, 36);
+  assert.equal(configuredActions.length, 28);
 
   configuredActions.forEach((actionCode) => {
     const state = createState();
@@ -200,23 +199,10 @@ test('all configured action codes execute without throwing', () => {
   });
 });
 
-test('table card choices resolve their announced drink and give outcomes', () => {
+test('Four or Fate resolves both drink choices', () => {
   const cases = [
-    { action: 'MIND_MELD', picks: ['target_1', 'start', 'no_match', 'no_match', 'match'], given: [2, 2, 0] },
-    { action: 'MIND_MELD', picks: ['target_1', 'start', 'no_match', 'no_match', 'no_match'], taken: [2, 2, 0] },
-    { action: 'BARTENDER', picks: ['target_1', '0'], given: [0, 0, 0] },
-    { action: 'BARTENDER', picks: ['target_1', '5'], given: [5, 0, 0] },
-    { action: 'SPEED_PORTRAIT', picks: ['target_1', 'start', 'keep'], given: [4, 0, 0] },
-    { action: 'SPEED_PORTRAIT', picks: ['target_1', 'start', 'reject'], taken: [4, 0, 0] },
-    { action: 'MYSTERY_PRICE', picks: ['target_1', 'fixed'], taken: [0, 3, 0] },
-    { action: 'MYSTERY_PRICE', picks: ['target_1', 'hidden', '6'], taken: [0, 6, 0] },
-    { action: 'THE_BILL', picks: ['revealed', '4', '4', '0'], taken: [4, 4, 0] },
-    { action: 'THE_BILL', picks: ['revealed', '1', '3', '1'], taken: [4, 0, 4] },
-    { action: 'LEFT_OR_RIGHT', picks: ['target_1', 'right', '5'], taken: [2, 5, 0] },
-    { action: 'LEFT_OR_RIGHT', picks: ['target_1', 'left', '0'], taken: [7, 0, 0] },
     { action: 'FOUR_OR_FATE', picks: ['drink_4'], taken: [4, 0, 0] },
-    { action: 'FOUR_OR_FATE', picks: ['roll_d8'], taken: [8, 0, 0] },
-    { action: 'TRICKLE_DOWN', picks: ['target_1', 'target_2', 'target_0'], taken: [1, 3, 2], given: [3, 2, 1] }
+    { action: 'FOUR_OR_FATE', picks: ['roll_d8'], taken: [8, 0, 0] }
   ];
 
   for (const { action, picks, taken = [0, 0, 0], given = [0, 0, 0] } of cases) {
@@ -232,23 +218,6 @@ test('table card choices resolve their announced drink and give outcomes', () =>
     const stats = getStatsSnapshot(state);
     assert.deepEqual(stats.map((player) => player.drinksTaken), taken, action);
     assert.deepEqual(stats.map((player) => player.drinksGiven), given, action);
-  }
-});
-
-test('Hitman settles once while keeping the next turn active', () => {
-  for (const success of [true, false]) {
-    const state = createState();
-    const { log } = createLogCollector();
-    const { choice } = runSpecialAction('HITMAN', createContext(state, log));
-    assert.equal(runChoice(choice, 'ready', state, log).endTurn, true);
-    assert.equal(state.players[0].hitmanPending, true);
-
-    const resolution = createHitmanResolution(state.players[0]);
-    assert.equal(runChoice(resolution, success ? 'hit' : 'miss', state, log).endTurn, false);
-    assert.equal(state.players[0].hitmanPending, undefined);
-    const [stats] = getStatsSnapshot(state);
-    assert.equal(stats.drinksGiven, success ? 4 : 0);
-    assert.equal(stats.drinksTaken, success ? 0 : 4);
   }
 });
 

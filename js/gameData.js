@@ -121,7 +121,6 @@ export const gameData = {
         { name: "One-Star Review", instruction: "Pick a player and review them as a roommate, coworker, or travel companion. They choose the category. If they disagree, drink 1." },
         { name: "Character Build", instruction: "Give a player a class, ability and weakness. They rate it: good = you give 2, bad = you drink 2." },
         { name: "Fake Sponsor", instruction: "Pick a player and name the brand that should sponsor them. Explain why. If they approve, give 2." },
-        { name: "Fortune Cookie", instruction: "Give a player a fortune for tonight. They accept it and you give 1, or they reject it and you drink 2." },
         { name: "Useless Superpower", instruction: "Give a player a superpower with a side effect. If they accept, you give 2. If not, you drink 2." },
         { name: "Exact Ten", instruction: "Close your eyes and say 'stop' when you think 10 seconds have passed. Another player times you. Within one second gives 2; otherwise, drink 2." },
         { name: "Sound Detective", instruction: "Close your eyes. A chosen player makes a sound using an object nearby. Identify the object or drink 2." },
@@ -140,11 +139,11 @@ export const gameData = {
         { name: "Mystery Taste", instruction: "Close your eyes while another player picks a drink or snack on the table for you to taste. Identify it and give 2; miss and drink 2." },
         { name: "Number Clash", instruction: "You and a player show 1–5 fingers at once. You win if the total is odd, they win if it's even. Loser drinks the total, max 6." },
 
-        { name: "Mind Meld", instruction: "You and another player count to three and each say a random word. Then count again and both say a word that links the two. Keep going until you say the same word. You have three tries after the first words. Match: you each give 2. No match: you each drink 2.", action: ACTION_CODES.MIND_MELD },
-        { name: "Bartender", instruction: "Make a drink for another player. They taste it and rate it from 0 to 5 stars. Give out as many drinks as the stars you got.", action: ACTION_CODES.BARTENDER },
-        { name: "Speed Portrait", instruction: "Draw another player in 30 seconds. They choose: keep it and you give 4, or reject it and you drink 4.", action: ACTION_CODES.SPEED_PORTRAIT },
-        { name: "Mystery Price", instruction: "Pick a player and secretly write down a number from 1 to 6. They either drink 3, or take the hidden number without seeing it first.", action: ACTION_CODES.MYSTERY_PRICE },
-        { name: "Left or Right", instruction: "Secretly split 7 drinks between your two hands. Pick a player. They choose a hand and drink that many. You drink the rest.", action: ACTION_CODES.LEFT_OR_RIGHT },
+        { name: "Mind Meld", instruction: "You and another player count to three and each say a random word. Then count again and both say a word that links the two. Keep going until you say the same word. You have three tries after the first words. Match: you each give 2. No match: you each drink 2." },
+        { name: "Bartender", instruction: "Make a drink for another player. They taste it and rate it from 0 to 5 stars. Give out as many drinks as the stars you got." },
+        { name: "Speed Portrait", instruction: "Draw another player in 30 seconds. They choose: keep it and you give 4, or reject it and you drink 4.", countdownSeconds: 30 },
+        { name: "Mystery Price", instruction: "Pick a player and secretly write down a number from 1 to 6. They either drink 3, or take the hidden number without seeing it first." },
+        { name: "Left or Right", instruction: "Secretly split 7 drinks between your two hands. Pick a player. They choose a hand and drink that many. You drink the rest." },
       ]
     }
   ],
@@ -178,8 +177,8 @@ export const gameData = {
   crowdChallenge: {
     name: "Crowd Challenge",
     subcategories: [
-      { name: "The Bill", instruction: "The table owes 8 drinks. Everyone secretly picks 0–4 and reveals with their fingers. If the total is at least 8, everyone drinks their own number. If not, the lowest players drink 4.", action: ACTION_CODES.THE_BILL },
-      { name: "Trickle Down", instruction: "Give 3 to a player. They give 2 to someone else, who then gives 1. Nobody can be picked twice.", action: ACTION_CODES.TRICKLE_DOWN, minPlayers: 3 },
+      { name: "The Bill", instruction: "The table owes 8 drinks. Everyone secretly picks 0–4 and reveals with their fingers. If the total is at least 8, everyone drinks their own number. If not, the lowest players drink 4." },
+      { name: "Trickle Down", instruction: "Give 3 to a player. They give 2 to someone else, who then gives 1. Nobody can be picked twice.", minPlayers: 3 },
       { name: "Waterfall", instruction: "Starting with you, everyone begins drinking; each person can stop only when the person to their right stops." },
       { name: "Trivia Master", instruction: "You ask a trivia question. Anyone who answers wrong drinks 1. The first player to answer correctly gives 3." },
       { name: "Group RPS",   instruction: "Play Rock, Paper, Scissors as a group. Replay ties or three-way results. Eliminate losing signs until one winner remains. The winner gives drinks equal to the player count." },
@@ -188,7 +187,6 @@ export const gameData = {
       { name: "Overrated / Underrated", instruction: "Pick a thing (not a person). Everyone votes: overrated or underrated. Minority drinks 2." },
       { name: "Color Call", instruction: "Call out a color. Anyone not wearing that color drinks 1." },
       { name: "Fast Color Call", instruction: "Call out a color or material. Last to touch it drinks 2." },
-      { name: "Shopping List", instruction: "Start with \"At the bar I bought…\" Each player repeats the list and adds one item. First mistake drinks 3." },
       { name: "Reverse Waterfall", instruction: "Everyone starts drinking; you can stop anytime, but your right neighbor must stop after you." },
       { name: "Last Letter Chain", instruction: "Pick a category; each item must start with the last letter of the previous; first repeat or miss drinks 2." },
       { name: "Lowest Fingers", instruction: "Everyone secretly chooses 0–5 fingers. Reveal together. Lowest number drinks 2. Anyone who matches another player drinks 1 extra." },
@@ -261,7 +259,7 @@ export const gameData = {
   special: {
     name: "Special Card",
     subcategories: [
-      { name: "Hitman", instruction: "Secretly write down a target. If someone else makes that player drink before your next turn, give 4. If not, drink 4.", action: ACTION_CODES.HITMAN },
+      { name: "Hitman", instruction: "Secretly write down a target. If someone else makes that player drink before your next turn, give 4. If not, drink 4." },
       { name: "Four or Fate", instruction: "Drink 4, or roll a d8 and drink the result.", action: ACTION_CODES.FOUR_OR_FATE },
       { name: "Skip the Line", instruction: "Skip the next player's turn. They give 16 as compensation.", action: ACTION_CODES.SKIP_THE_LINE },
       { name: "Card Swap", instruction: "Pick a player. You draw their next card, and they draw yours.", action: ACTION_CODES.CARD_SWAP },
@@ -729,7 +727,7 @@ export const gameData = {
       },
       {
         name: "All-In Tax",
-        instruction: "Choose one: drink 3, OR give 3 and draw a Penalty card.",
+        instruction: "Choose one: drink 6, OR give 6 and draw a Penalty card.",
         action: ACTION_CODES.ALL_IN_TAX
       },
       {

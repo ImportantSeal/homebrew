@@ -133,7 +133,8 @@ export function createObjectCardFlow({
     const actionMessage = subInstruction || shownText || subName || "";
     const explicitLeaderboardTopic = event?.leaderboardTopic || event?.statsTopic || event?.statsLeaderboardTopic;
     const leaderboardTopic = explicitLeaderboardTopic || resolveStatsLeaderboardTopic(subName, subInstruction);
-    const hasBuiltInTool = action === ACTION_CODES.SPEED_PORTRAIT || action === ACTION_CODES.FOUR_OR_FATE;
+    const countdownSeconds = event?.countdownSeconds ?? 0;
+    const hasBuiltInTool = countdownSeconds > 0 || action === ACTION_CODES.FOUR_OR_FATE;
     const toolHint = hasBuiltInTool ? '' : toolHintForCard(subName, subInstruction);
 
     if (event?.plinko && typeof window !== 'undefined') {
@@ -255,6 +256,7 @@ export function createObjectCardFlow({
 
     openActionScreen(actionTitle, actionMessage || drawMessage, {
       variant: "normal",
+      countdownSeconds,
       onClose: toolHint ? flashToolsButton : null
     });
 

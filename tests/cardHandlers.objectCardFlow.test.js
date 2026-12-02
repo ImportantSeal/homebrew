@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createObjectCardFlow } from '../js/game/controller/cardHandlers/objectCardFlow.js';
+import { gameData } from '../js/gameData.js';
 
 function createHarness(event) {
   const state = {
@@ -47,7 +48,7 @@ function createHarness(event) {
     beginTargetedEffectSelection: () => {},
     addEffect: () => {},
     createEffect: () => ({}),
-    startChoiceSelection: () => false,
+    startChoiceSelection: () => assert.fail('Unexpected card choice'),
     syncBackgroundScene: () => {},
     flipCardAnimation: (cardEl, text) => {
       calls.flipCardAnimation.push({ cardEl, text });
@@ -74,6 +75,26 @@ test('object card flow logs and opens action screen for simple subcard', () => {
   assert.equal(calls.flipCardAnimation.length, 1);
   assert.equal(calls.flipCardAnimation[0].text, 'Do something fun');
   assert.ok(logs.some((line) => line.includes('Quick Test - Do something fun')));
+});
+
+test('table cards show instructions without a choice menu and retain the portrait timer', () => {
+  const decks = [...gameData.socialCards, gameData.crowdChallenge, gameData.special];
+  const names = ['Mind Meld', 'Left or Right', 'Bartender', 'Speed Portrait', 'Mystery Price', 'The Bill', 'Trickle Down', 'Hitman'];
+  for (const name of names) {
+    const parentCard = decks.find((card) => card.subcategories.some((entry) => entry?.name === name));
+    const event = parentCard.subcategories.find((entry) => entry?.name === name);
+    const { state, logs, actionScreens, flow } = createHarness(event);
+    state.players.push({ name: 'B', inventory: [] }, { name: 'C', inventory: [] });
+
+    assert.equal(flow.handleObjectCardDraw({}, parentCard), true, name);
+    assert.equal(actionScreens.length, 1, name);
+    assert.equal(actionScreens[0].title, name);
+    assert.equal(actionScreens[0].message, event.instruction, name);
+    assert.equal(actionScreens[0].options.variant, 'normal', name);
+    assert.equal(actionScreens[0].options.actions, undefined, name);
+    assert.equal(actionScreens[0].options.countdownSeconds, name === 'Speed Portrait' ? 30 : 0, name);
+    assert.ok(!logs.some((line) => line.includes('Open Tools')), name);
+  }
 });
 
 test('object card flow prefers explicit leaderboard topic metadata', () => {
