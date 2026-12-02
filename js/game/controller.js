@@ -11,7 +11,7 @@ import { ensurePlayerColors, getPlayerColorByIndex } from '../utils/playerColors
 import { dealTurnCards } from '../logic/deck.js';
 import { advanceTurnOrder } from '../logic/turnOrder.js';
 import { hidePenaltyCard } from '../logic/penalty.js';
-import { tickEffects, cancelTargetedEffectSelection } from '../logic/effects.js';
+import { tickEffects, expireEffectsAtTurnStart, cancelTargetedEffectSelection } from '../logic/effects.js';
 import {
   isChoiceSelectionActive,
   isCardPenaltyPending,
@@ -745,6 +745,7 @@ function nextPlayer() {
 }
 
 function updateTurn() {
+  expireEffectsAtTurnStart(state, log);
   setBaseBackgroundScene(state, 'normal');
   renderTurnHeader();
   updateItemsPanelVisibility();

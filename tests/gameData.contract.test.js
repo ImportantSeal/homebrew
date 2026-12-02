@@ -53,7 +53,7 @@ test('special effect cards use valid effect schema', () => {
     const effect = card.effect;
     assert.equal(typeof effect.type, 'string', `Missing effect.type in "${card.name}"`);
     assert.ok(effect.type.trim().length > 0, `Empty effect.type in "${card.name}"`);
-    assert.ok(isPositiveInteger(effect.turns), `Invalid effect.turns in "${card.name}"`);
+    assert.ok(isPositiveInteger(effect.turns) || effect.untilNextTurn === true, `Invalid effect duration in "${card.name}"`);
 
     if (effect.needsTarget !== undefined) {
       assert.equal(

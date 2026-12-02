@@ -45,17 +45,38 @@ export function addEffect(state, effect) {
   state.effects.push(effect);
 }
 
-export function createEffect(type, turns, { sourceIndex = null, targetIndex = null, rng = systemRng } = {}) {
+export function createEffect(type, turns, { sourceIndex = null, targetIndex = null, untilNextTurn = false, rng = systemRng } = {}) {
   return {
     id: makeId(rng),
     type,
-    totalTurns: turns,
-    remainingTurns: turns,
-    // Prevent immediate duration loss on the same turn the effect was created.
-    justActivated: true,
+    ...(untilNextTurn ? { untilNextTurn: true } : {
+      totalTurns: turns,
+      remainingTurns: turns,
+      // Prevent immediate duration loss on the same turn the effect was created.
+      justActivated: true
+    }),
     sourceIndex,
     targetIndex
   };
+}
+
+export function isActiveEffect(effect) {
+  return effect?.untilNextTurn === true || (effect?.remainingTurns ?? 0) > 0;
+}
+
+export function expireEffectsAtTurnStart(state, log) {
+  state.effects = state.effects.filter(effect => {
+    if (!effect?.untilNextTurn || effect.sourceIndex !== state.currentPlayerIndex) return true;
+
+    const title = getEffectTitle(effect.type);
+    if (effect.type === EFFECT_TYPES.BANK) {
+      const owner = state.players[state.currentPlayerIndex].name;
+      log?.(`${title}: ${owner}, pick heads or tails to mean drink, then flip a coin (Tools → Coin Flip). Your side: drink the Bank total. Other side: give that many.`);
+    } else {
+      log?.(`Effect ended: ${title}`);
+    }
+    return false;
+  });
 }
 
 /**

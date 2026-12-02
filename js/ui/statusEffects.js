@@ -3,6 +3,8 @@
 import { applyPlayerColor, ensurePlayerColor, setPlayerColoredText } from '../utils/playerColors.js';
 import { EFFECT_TYPES } from '../logic/actionEffectRegistry.js';
 import { getEffectTitle } from '../logic/effectNames.js';
+import { isActiveEffect } from '../logic/effects.js';
+import { countTurnsUntilPlayer } from '../logic/turnOrder.js';
 import { isEffectSelectionActive } from '../logic/flowMachine.js';
 
 function el(tag, className, text) {
@@ -14,6 +16,7 @@ function el(tag, className, text) {
 
 function effectIcon(type) {
   switch (type) {
+    case EFFECT_TYPES.BANK: return "\u{1F3E6}";
     case EFFECT_TYPES.LEFT_HAND: return "\u{1FAF2}";
     case EFFECT_TYPES.NO_NAMES: return "\u{1F910}";
     case EFFECT_TYPES.NO_SWEARING: return "\u{1F92C}";
@@ -59,6 +62,8 @@ function effectTitle(type) {
 
 function effectDescription(state, eff) {
   switch (eff.type) {
+    case EFFECT_TYPES.BANK:
+      return "Add 1 to the Bank (max 10) whenever another player draws a card that makes them drink. On your next turn, choose heads or tails for Drink, then flip. Your side: drink the Bank total. Other side: give that many.";
     case EFFECT_TYPES.TRADING_PLACES: {
       const source = state.players?.[eff.sourceIndex]?.name ?? "Someone";
       const target = state.players?.[eff.targetIndex]?.name ?? "Someone";
@@ -202,6 +207,8 @@ function effectDescription(state, eff) {
 
 function effectAppliesTo(state, eff) {
   switch (eff.type) {
+    case EFFECT_TYPES.BANK:
+      return `Bank owner: ${state.players?.[eff.sourceIndex]?.name ?? "Player"}`;
     case EFFECT_TYPES.OPPOSITE_DAY:
     case EFFECT_TYPES.FORMAL_DINNER:
       return "Applies to: Everyone";
@@ -314,6 +321,12 @@ function addChip(row, label, onRemove) {
   row.appendChild(chip);
 }
 
+function remainingEffectTurns(state, effect) {
+  return effect.untilNextTurn
+    ? countTurnsUntilPlayer(state, effect.sourceIndex)
+    : (effect.remainingTurns ?? 0);
+}
+
 function buildEffectCard(state, eff, onRemoveEffect) {
   const card = el("div", "effect-card");
   card.dataset.type = eff.type || "GENERIC";
@@ -333,10 +346,10 @@ function buildEffectCard(state, eff, onRemoveEffect) {
   mid.appendChild(applies);
 
   const right = el("div", "effect-right");
-  const remaining = typeof eff.remainingTurns === "number" ? eff.remainingTurns : 0;
+  const remaining = remainingEffectTurns(state, eff);
   right.appendChild(el("div", "effect-remaining", `${remaining} turn${remaining === 1 ? "" : "s"} left`));
 
-  if (typeof onRemoveEffect === "function") {
+  if (eff.type !== EFFECT_TYPES.BANK && typeof onRemoveEffect === "function") {
     const removeBtn = el("button", "effect-remove", "Remove");
     removeBtn.type = "button";
     removeBtn.title = "End this effect manually";
@@ -347,21 +360,20 @@ function buildEffectCard(state, eff, onRemoveEffect) {
     right.appendChild(removeBtn);
   }
 
-  // Progress bar
-  const total = Math.max(1, Number(eff.totalTurns || eff.remainingTurns || 1));
-  const pct = Math.max(0, Math.min(100, Math.round((remaining / total) * 100)));
-
-  const bar = el("div", "effect-bar");
-  const fill = el("span", "effect-bar-fill");
-  fill.style.width = `${pct}%`;
-  bar.appendChild(fill);
-
-  if (remaining <= 2) card.classList.add("is-warning");
-
   card.appendChild(left);
   card.appendChild(mid);
   card.appendChild(right);
-  card.appendChild(bar);
+
+  if (!eff.untilNextTurn) {
+    const total = Math.max(1, Number(eff.totalTurns || eff.remainingTurns || 1));
+    const pct = Math.max(0, Math.min(100, Math.round((remaining / total) * 100)));
+    const bar = el("div", "effect-bar");
+    const fill = el("span", "effect-bar-fill");
+    fill.style.width = `${pct}%`;
+    bar.appendChild(fill);
+    card.appendChild(bar);
+    if (remaining <= 2) card.classList.add("is-warning");
+  }
 
   return card;
 }
@@ -369,12 +381,13 @@ function buildEffectCard(state, eff, onRemoveEffect) {
 function createStatusEffectsSignature(state) {
   const effects = Array.isArray(state?.effects)
     ? state.effects
-      .filter((effect) => (effect?.remainingTurns ?? 0) > 0)
+      .filter(isActiveEffect)
       .map((effect) => ({
         id: effect?.id ?? null,
         type: effect?.type ?? null,
-        remainingTurns: effect?.remainingTurns ?? 0,
+        remainingTurns: remainingEffectTurns(state, effect),
         totalTurns: effect?.totalTurns ?? 0,
+        untilNextTurn: effect.untilNextTurn === true,
         sourceIndex: effect?.sourceIndex ?? null,
         targetIndex: effect?.targetIndex ?? null
       }))
@@ -412,7 +425,7 @@ export function renderStatusEffects(state, options = {}) {
     return;
   }
 
-  const effects = Array.isArray(state.effects) ? state.effects.filter(e => (e?.remainingTurns ?? 0) > 0) : [];
+  const effects = Array.isArray(state.effects) ? state.effects.filter(isActiveEffect) : [];
 
   const hasPendingPick = isEffectSelectionActive(state);
   const fragment = document.createDocumentFragment();

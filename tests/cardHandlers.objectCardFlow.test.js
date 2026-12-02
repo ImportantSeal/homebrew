@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 
 import { createObjectCardFlow } from '../js/game/controller/cardHandlers/objectCardFlow.js';
 import { gameData } from '../js/gameData.js';
-import { addEffect, createEffect, tickEffects } from '../js/logic/effects.js';
+import { addEffect, createEffect, expireEffectsAtTurnStart, tickEffects } from '../js/logic/effects.js';
+import { advanceTurnOrder } from '../js/logic/turnOrder.js';
 
 function createHarness(event) {
   const state = {
@@ -135,6 +136,37 @@ test('Formal Dinner activates a table-wide effect for four full turns', () => {
   tickEffects(state, (line) => logs.push(line));
   assert.deepEqual(state.effects, []);
   assert.ok(logs.includes('Effect ended: Formal Dinner'));
+});
+
+test('The Bank stays active until its owner actually starts their next turn', () => {
+  const parentCard = gameData.special;
+  const event = parentCard.subcategories.find(({ name }) => name === 'The Bank');
+  const { state, logs, actionScreens, flow } = createHarness(event);
+  const log = (line) => logs.push(line);
+  state.players.push({ name: 'B', inventory: [] });
+  state.players[0].skipNextTurn = true;
+
+  assert.equal(flow.handleObjectCardDraw({}, parentCard), true);
+  assert.deepEqual(actionScreens, []);
+  assert.deepEqual(logs, []);
+  const [effect] = state.effects;
+  assert.equal(effect.sourceIndex, 0);
+  assert.equal(effect.remainingTurns, undefined);
+  assert.equal(effect.untilNextTurn, true);
+
+  for (let turn = 0; turn < 2; turn++) {
+    tickEffects(state, log);
+    advanceTurnOrder(state, log);
+    expireEffectsAtTurnStart(state, log);
+    assert.equal(state.currentPlayerIndex, 1);
+    assert.deepEqual(state.effects, [effect]);
+  }
+
+  advanceTurnOrder(state, log);
+  expireEffectsAtTurnStart(state, log);
+  assert.equal(state.currentPlayerIndex, 0);
+  assert.deepEqual(state.effects, []);
+  assert.match(logs.at(-1), /The Bank: A, pick heads or tails/);
 });
 
 test('object card flow prefers explicit leaderboard topic metadata', () => {

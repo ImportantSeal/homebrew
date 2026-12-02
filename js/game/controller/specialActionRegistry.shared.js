@@ -1,4 +1,5 @@
 import { createChoiceAction } from './specialActionSupport.js';
+import { isActiveEffect } from '../../logic/effects.js';
 
 export function createChoiceResult(config, log, failureMessage) {
   const choice = createChoiceAction(config);
@@ -15,7 +16,7 @@ export function createChoiceResult(config, log, failureMessage) {
 
 export function hasActiveTimedEffects(state) {
   return Array.isArray(state?.effects)
-    && state.effects.some((effect) => (effect?.remainingTurns ?? 0) > 0);
+    && state.effects.some(isActiveEffect);
 }
 
 export function allPlayerIndexes(state) {

@@ -2,6 +2,23 @@ export function nextRegularPlayerIndex(state) {
   return state.resumeTurnIndex ?? (state.currentPlayerIndex + 1) % state.players.length;
 }
 
+export function countTurnsUntilPlayer(state, playerIndex) {
+  if (!state.players[playerIndex]) return 0;
+
+  const projected = {
+    currentPlayerIndex: state.currentPlayerIndex ?? 0,
+    resumeTurnIndex: state.resumeTurnIndex,
+    pendingExtraTurns: [...(state.pendingExtraTurns ?? [])],
+    players: state.players.map(({ name, skipNextTurn }) => ({ name, skipNextTurn }))
+  };
+  let turns = 0;
+  do {
+    advanceTurnOrder(projected, () => {});
+    turns++;
+  } while (projected.currentPlayerIndex !== playerIndex);
+  return turns;
+}
+
 export function advanceTurnOrder(state, log) {
   const playerCount = state.players.length;
   if (playerCount === 0) return;

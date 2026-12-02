@@ -34,6 +34,7 @@ const ACTION_CODES = Object.freeze({
 });
 
 const EFFECT_TYPES = Object.freeze({
+  BANK: "BANK",
   NOTIFICATION_CURSE: "NOTIFICATION_CURSE",
   LIE_MODE: "LIE_MODE",
   DOMINO_CURSE: "DOMINO_CURSE",

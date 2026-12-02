@@ -76,7 +76,8 @@ function assertSpecialEffects() {
   effectCards.forEach((card, index) => {
     ensure(typeof card.name === 'string' && card.name.trim() !== '', `special effect card [${index}] must have name`);
     ensure(typeof card.effect.type === 'string' && card.effect.type.trim() !== '', `special effect card [${index}] must have effect.type`);
-    ensure(isPositiveInteger(card.effect.turns), `special effect card [${index}] must have positive integer effect.turns`);
+    ensure(isPositiveInteger(card.effect.turns) || card.effect.untilNextTurn === true,
+      `special effect card [${index}] must have positive integer effect.turns or expire at the owner's next turn`);
     if (card.effect.needsTarget !== undefined) {
       ensure(typeof card.effect.needsTarget === 'boolean', `special effect card [${index}].effect.needsTarget must be boolean`);
     }

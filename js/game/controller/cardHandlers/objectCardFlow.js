@@ -60,8 +60,9 @@ function activateNonTargetedEffect(state, effectDef, log, renderEffectsPanel, ad
     log(`Effect activated: Double Drinks. ${targetName} drinks double for ${effectDef.turns} turns.`);
   } else {
     const sourceIndex = effectDef.global ? null : state.currentPlayerIndex;
-    addEffect(state, createEffect(effectDef.type, effectDef.turns, { sourceIndex }));
-    log(`Effect activated: ${effectLabelForLog({ type: effectDef.type }, effectDef.type)} (${effectDef.turns} turns).`);
+    addEffect(state, createEffect(effectDef.type, effectDef.turns, { sourceIndex, untilNextTurn: effectDef.untilNextTurn }));
+    const duration = effectDef.untilNextTurn ? "until your next turn" : `${effectDef.turns} turns`;
+    log(`Effect activated: ${effectLabelForLog({ type: effectDef.type }, effectDef.type)} (${duration}).`);
   }
 
   renderEffectsPanel();
@@ -134,13 +135,14 @@ export function createObjectCardFlow({
       ? `${subName} - ${subInstruction}`
       : (subInstruction || subName);
     const actionMessage = subInstruction || shownText || subName || "";
+    const statusOnly = event?.statusOnly === true;
     const explicitLeaderboardTopic = event?.leaderboardTopic || event?.statsTopic || event?.statsLeaderboardTopic;
     const leaderboardTopic = explicitLeaderboardTopic || resolveStatsLeaderboardTopic(subName, subInstruction);
     const countdownSeconds = event?.countdownSeconds ?? 0;
     const hasBuiltInTool = countdownSeconds > 0
       || action === ACTION_CODES.FOUR_OR_FATE
       || action === ACTION_CODES.SAFE_OR_SPICY;
-    const toolHint = hasBuiltInTool ? '' : toolHintForCard(subName, subInstruction);
+    const toolHint = hasBuiltInTool || effectDef?.untilNextTurn ? '' : toolHintForCard(subName, subInstruction);
 
     if (event?.plinko && typeof window !== 'undefined') {
       const pendingPlinko = {
@@ -172,7 +174,7 @@ export function createObjectCardFlow({
       }));
     }
 
-    if (drawMessage) {
+    if (drawMessage && !statusOnly) {
       if (leaderboardTopic) {
         log(drawMessage, { leaderboardTopic, leaderboardPlayerIndex: cardDrawerIndex });
       } else {
@@ -203,7 +205,7 @@ export function createObjectCardFlow({
     }
 
     // Timed effect cards.
-    if (effectDef && effectDef.type && effectDef.turns) {
+    if (effectDef?.type && (effectDef.turns || effectDef.untilNextTurn)) {
       // Targeted effect: enter pick mode, do not end turn yet.
       if (effectDef.needsTarget) {
         beginTargetedEffectSelection(
@@ -227,7 +229,7 @@ export function createObjectCardFlow({
         return false;
       }
 
-      activateNonTargetedEffect(state, effectDef, log, renderEffectsPanel, addEffect, createEffect);
+      activateNonTargetedEffect(state, effectDef, statusOnly ? () => {} : log, renderEffectsPanel, addEffect, createEffect);
     }
 
     let actionResult = null;
@@ -260,11 +262,13 @@ export function createObjectCardFlow({
       return true;
     }
 
-    openActionScreen(actionTitle, actionMessage || drawMessage, {
-      variant: "normal",
-      countdownSeconds,
-      onClose: toolHint ? flashToolsButton : null
-    });
+    if (!statusOnly) {
+      openActionScreen(actionTitle, actionMessage || drawMessage, {
+        variant: "normal",
+        countdownSeconds,
+        onClose: toolHint ? flashToolsButton : null
+      });
+    }
 
     if (actionResult?.refreshCards) {
       resetCards();

@@ -274,7 +274,7 @@ export const gameData = {
       { name: "Hitman", instruction: "Secretly write down a target. If someone else makes that player drink before your next turn, give 4. If not, drink 4." },
       { name: "Four or Fate", instruction: "Drink 4, or roll a d8 and drink the result.", action: ACTION_CODES.FOUR_OR_FATE },
       { name: "Safe or Spicy", instruction: "Choose one: give 3, or flip a coin. Heads: give 6. Tails: drink 6.", action: ACTION_CODES.SAFE_OR_SPICY },
-      { name: "Second Opinion", instruction: "Spin the wheel. You may drink 4 to spin again and keep the second result." },
+      { name: "Second Opinion", instruction: "Spin the wheel. You may drink 3 to spin again and keep the second result." },
       { name: "Witching Hour", instruction: "If it's after midnight, everybody drinks 3. If not, you give 3." },
       { name: "Skip the Line", instruction: "Skip the next player's turn. They give 16 as compensation.", action: ACTION_CODES.SKIP_THE_LINE },
       { name: "Card Swap", instruction: "Pick a player. You draw their next card, and they draw yours.", action: ACTION_CODES.CARD_SWAP },
@@ -457,8 +457,8 @@ export const gameData = {
       },
       {
         name: "Ball Pit Party",
-        instruction: "Roll a d8, then open Plinko and drop that many balls. Perform every result.",
-        plinko: { mode: "d8", dropLimit: 8 }
+        instruction: "Roll a d4, then open Plinko and drop that many balls. Perform every result.",
+        plinko: { mode: "d4", dropLimit: 4 }
       },
       {
         name: "Plan B",
@@ -503,8 +503,10 @@ export const gameData = {
       {
         name: "The Bank",
         instruction: "Until your next turn, each time another player draws a card that makes them drink, the Bank grows by 1 (max 10). "
-          + "They still drink their own card as normal. On your next turn, roll a d6. "
-          + "1–3: you drink the number in the Bank. 4–6: you give that many drinks."
+          + "They still drink their own card as normal. On your next turn, pick heads or tails to mean drink, then flip a coin. "
+          + "Your side: you drink the number in the Bank. Other side: you give that many drinks.",
+        effect: { type: EFFECT_TYPES.BANK, untilNextTurn: true },
+        statusOnly: true
       },
       { name: "High Roller", instruction: "Everyone rolls a d6. Highest gives 3. Lowest drinks 3. Ties re-roll." },
       {

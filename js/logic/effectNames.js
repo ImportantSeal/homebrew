@@ -1,6 +1,7 @@
 import { EFFECT_TYPES } from './actionEffectRegistry.js';
 
 const EFFECT_TITLES = Object.freeze({
+  [EFFECT_TYPES.BANK]: "The Bank",
   [EFFECT_TYPES.DRINK_BUDDY]: "Drink Buddy",
   [EFFECT_TYPES.LEFT_HAND]: "Left Hand Rule",
   [EFFECT_TYPES.NO_NAMES]: "No Names",
