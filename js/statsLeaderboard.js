@@ -76,6 +76,10 @@ const TOPIC_DEFINITIONS = {
   drinks_taken_spread: {
     label: 'Drinks taken spread',
     buttonLabel: 'Show most vs fewest drinks'
+  },
+  drinks_taken_bottom_gap: {
+    label: 'Fewest vs second-fewest drinks taken',
+    buttonLabel: 'Show Training Wheels Off result'
   }
 };
 
@@ -238,6 +242,17 @@ function buildDrinksSpreadMessage(snapshot) {
     + `Difference: ${formatValue(difference)} -> give ${formatValue(giveAmount)} (max ${SPREAD_GIVE_CAP}).`;
 }
 
+function buildTrainingWheelsMessage(snapshot) {
+  const [fewest, secondFewest] = [...snapshot].sort((a, b) => a.drinksTaken - b.drinksTaken);
+  if (!secondFewest) return 'Training Wheels Off needs at least two players.';
+
+  const amount = Math.min(8, secondFewest.drinksTaken - fewest.drinksTaken);
+  if (amount === 0) return 'Training Wheels Off: Tied for fewest drinks. Nobody drinks.';
+
+  return `Training Wheels Off: ${fewest.playerName} (${formatValue(fewest.drinksTaken)}) drinks ${formatValue(amount)}. `
+    + `Second fewest: ${secondFewest.playerName} (${formatValue(secondFewest.drinksTaken)}).`;
+}
+
 export function normalizeStatsLeaderboardTopic(topic) {
   return normalizeTopic(topic);
 }
@@ -263,6 +278,10 @@ export function buildStatsLeaderboardMessage(stateObj, topic, options = {}) {
 
   if (normalized === 'drinks_taken_spread') {
     return buildDrinksSpreadMessage(snapshot);
+  }
+
+  if (normalized === 'drinks_taken_bottom_gap') {
+    return buildTrainingWheelsMessage(snapshot);
   }
 
   if (PLAYER_STAT_DEFINITIONS[normalized]) {

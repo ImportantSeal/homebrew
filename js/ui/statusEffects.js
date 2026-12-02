@@ -137,6 +137,12 @@ function effectDescription(state, eff) {
     }
     case EFFECT_TYPES.EYE_CONTACT_RULE:
       return "Anyone giving drinks must keep eye contact while the target drinks. Break it and Drink 4.";
+    case EFFECT_TYPES.POETIC_JUSTICE: {
+      const target = state.players?.[eff.targetIndex]?.name ?? "Chosen player";
+      return `${target} must rhyme whenever they speak. Fail means Drink 2.`;
+    }
+    case EFFECT_TYPES.TOAST_OF_THE_TOWN:
+      return "Anyone giving drinks must first make a one-sentence toast. Skip the toast and Drink 2.";
     case EFFECT_TYPES.INVISIBLE_MICROPHONE: {
       const tgt = state.players?.[eff.targetIndex]?.name ?? "Chosen player";
       return `${tgt} must hold an imaginary microphone whenever they speak. Fail means Drink 3.`;
@@ -224,6 +230,7 @@ function effectAppliesTo(state, eff) {
     }
     case EFFECT_TYPES.THIRD_PERSON:
     case EFFECT_TYPES.WHISPER_MODE:
+    case EFFECT_TYPES.POETIC_JUSTICE:
     case EFFECT_TYPES.ONE_WORD_ANSWERS:
     case EFFECT_TYPES.ROYAL_WE:
     case EFFECT_TYPES.INVISIBLE_MICROPHONE:
@@ -233,6 +240,7 @@ function effectAppliesTo(state, eff) {
     }
     case EFFECT_TYPES.NO_POINTING:
     case EFFECT_TYPES.EYE_CONTACT_RULE:
+    case EFFECT_TYPES.TOAST_OF_THE_TOWN:
     case EFFECT_TYPES.PINKY_RULE:
     case EFFECT_TYPES.NO_YES_NO:
       return "Applies to: Everyone";

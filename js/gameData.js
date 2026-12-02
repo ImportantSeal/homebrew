@@ -223,6 +223,9 @@ export const gameData = {
       { name: "Instant Opinion", instruction: "Name a topic. Everyone instantly gives a one-word opinion. Anyone silent drinks 3." },
       { name: "One's Gotta Go", instruction: "Name 3 things in one category. Everyone points to one to remove. Minority choice drinks 1." },
       { name: "Bet the Number", instruction: "Ask a numeric question. Everyone guesses once. Closest without going over gives 3. Over drinks 1. If all go over, everyone drinks 1." },
+      { name: "Guess My Score", instruction: "Name something and secretly rate it from 1 to 10. Everyone guesses the rating. Exact guess: give 3. Farthest guess: drink 2.", minPlayers: 2 },
+      { name: "Spot the Difference", instruction: "Pick a player and have them close their eyes. Change one thing on the table, then they open their eyes. They get one guess at what changed. Right: they give 2. Wrong: they drink 2.", minPlayers: 2 },
+      { name: "Rhyme Crime", instruction: "Pick a word. Going clockwise, everyone takes turns saying a word that rhymes with it. First to repeat, miss or hesitate drinks 3.", minPlayers: 2 },
       { name: "Chaos Referendum", instruction: "Group vote together: either everybody drinks 6 OR everybody takes a Penalty card.", action: ACTION_CODES.CHAOS_REFERENDUM_GROUP },
       { name: "Song Association", instruction: "You say one word. First to sing a lyric containing that word gives 3." },
       { name: "Flirting Style", instruction: "Everyone describes their flirting style in 3 words. Group picks the cringiest answer; that player drinks 2." },
@@ -324,6 +327,16 @@ export const gameData = {
         effect: { type: EFFECT_TYPES.EYE_CONTACT_RULE, turns: 6 }
       },
       {
+        name: "Poetic Justice",
+        instruction: "Choose a player. For the next 3 turns, everything they say must rhyme. Fail = drink 2.",
+        effect: { type: EFFECT_TYPES.POETIC_JUSTICE, turns: 3, needsTarget: true }
+      },
+      {
+        name: "Toast of the Town",
+        instruction: "For the next 5 turns, anyone giving drinks must first make a one-sentence toast. Skip the toast = drink 2.",
+        effect: { type: EFFECT_TYPES.TOAST_OF_THE_TOWN, turns: 5 }
+      },
+      {
         name: "Invisible Microphone (4 Turns)",
         instruction: "Choose a player. For 4 turns, they must hold an imaginary microphone whenever they speak. Fail = drink 3.",
         effect: { type: EFFECT_TYPES.INVISIBLE_MICROPHONE, turns: 4, needsTarget: true }
@@ -353,10 +366,11 @@ export const gameData = {
         instruction: "Group vote together: either everybody drinks 6 OR everybody takes a Penalty card.",
         action: ACTION_CODES.CHAOS_REFERENDUM_GROUP
       },
-      { name: "Wheel Gamble", instruction: "Spin once. Accept the result or spin again. The second result is doubled and cannot be refused." },
-      { name: "Wheel Dealer", instruction: "Spin twice. Assign the two results to two different players. One of them may be you." },
-      { name: "Wheel Mirror", instruction: "Pick a player, then spin. You both receive the same result." },
-      { name: "Wheel Choice", instruction: "Spin twice. Choose which result applies to you. The player on your left receives the other." },
+      { name: "Wheel Gamble", instruction: "Spin the wheel once. Accept the result or spin again. The second result is doubled and cannot be refused." },
+      { name: "Wheel Dealer", instruction: "Spin the wheel twice. Assign the two results to two different players. One of them may be you." },
+      { name: "Wheel Mirror", instruction: "Pick a player, then spin the wheel. You both receive the same result." },
+      { name: "Wheel Choice", instruction: "Spin the wheel twice. Choose which result applies to you. The player on your left receives the other." },
+      { name: "Hush Money", instruction: "Spin the wheel. Any player may drink 2 to cancel your result." },
       {
         name: "Click or Treat",
         instruction: "Open Russian Roulette in Tools. Pull the trigger once. Click: give 2. Bang: drink 6."
@@ -489,7 +503,8 @@ export const gameData = {
         effect: { type: EFFECT_TYPES.DITTO_BAIT, turns: 4 }
       },
       { name: "Call Your Shot", instruction: "Call heads or tails, then flip the coin. Correct call: give 3. Wrong call: drink 3." },
-      { name: "Wheel Hijack", instruction: "Before spinning, any player may volunteer to take the result. If nobody volunteers, spin and double the result for yourself." },
+      { name: "Call It, Pal", instruction: "Pick a player. They call heads or tails, then you flip the coin. Correct call: you drink 3. Wrong call: they drink 3.", minPlayers: 2 },
+      { name: "Wheel Hijack", instruction: "Before spinning the wheel, any player may volunteer to take the result. If nobody volunteers, spin the wheel and double the result for yourself." },
       {
         name: "Sugar Daddy Tax",
         instruction: "Player(s) with the most Drinks given drink 2.",
@@ -504,6 +519,12 @@ export const gameData = {
         name: "Lightweight Tax",
         instruction: "The player with the fewest drinks so far drinks one.",
         leaderboardTopic: "drinks_taken_min"
+      },
+      {
+        name: "Training Wheels Off",
+        instruction: "The player with the fewest Drinks taken drinks the difference between their total and the second-fewest player's total (max 8).",
+        leaderboardTopic: "drinks_taken_bottom_gap",
+        minPlayers: 2
       },
       {
         name: "Party Sponsor",

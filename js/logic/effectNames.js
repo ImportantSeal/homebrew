@@ -24,6 +24,8 @@ const EFFECT_TITLES = Object.freeze({
   [EFFECT_TYPES.ONE_WORD_ANSWERS]: "One-Word Answers",
   [EFFECT_TYPES.ROYAL_WE]: "Royal We",
   [EFFECT_TYPES.EYE_CONTACT_RULE]: "Eye Contact Rule",
+  [EFFECT_TYPES.POETIC_JUSTICE]: "Poetic Justice",
+  [EFFECT_TYPES.TOAST_OF_THE_TOWN]: "Toast of the Town",
   [EFFECT_TYPES.INVISIBLE_MICROPHONE]: "Invisible Microphone",
   [EFFECT_TYPES.SLOW_MOTION]: "Slow Motion",
   [EFFECT_TYPES.PINKY_RULE]: "Pinky Rule",
