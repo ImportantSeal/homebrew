@@ -149,6 +149,7 @@ export const gameData = {
         { name: "Mutual Friend", instruction: "Pick another player and name someone you both know. Each secretly choose one word to describe that person, then reveal your words. Match: you both give 3. No match: you both drink 2.", minPlayers: 2 },
         { name: "Two-Horse Race", instruction: "Pick two players and guess who has taken more drinks. Check Stats. Right: give 2. Wrong: drink 4.", minPlayers: 2 },
         { name: "Final Girl", instruction: "Pick another player and describe a horror movie scenario. They say what they would do, then the group votes on whether they survive. Survive: you drink 2. Die: they drink 2.", minPlayers: 2 },
+        { name: "Dare Back", instruction: "Dare another player. They do it or dare you back. If they dare you back, do their dare or drink 4. If they do neither, they drink 3.", minPlayers: 2 },
       ]
     }
   ],
@@ -264,6 +265,8 @@ export const gameData = {
       { name: "Wheel Party", instruction: "Everyone spins the wheel once and follows their own result." },
       { name: "Mob Rule", instruction: "Everyone votes: you drink 4 or give 4. The majority decides. Tie: you drink 2.", minPlayers: 2, action: ACTION_CODES.MOB_RULE },
       { name: "Birth Order", instruction: "Only children drink 2. Oldest siblings give 2. Youngest siblings drink 2. Middle children are safe." },
+      { name: "Weekly Lowlights", instruction: "Everyone shares the worst moment of their week. The group picks the winner, who gives 3.", minPlayers: 2 },
+      { name: "Who's Who", instruction: "Describe a player in three words without naming them. On three, everyone else points at who they think it is. Each correct guesser gives 2. Each wrong guesser drinks 1. If nobody is right, you drink 3.", minPlayers: 2 },
 
     ]
   },
@@ -275,6 +278,7 @@ export const gameData = {
       { name: "Four or Fate", instruction: "Drink 4, or roll a d8 and drink the result.", action: ACTION_CODES.FOUR_OR_FATE },
       { name: "Safe or Spicy", instruction: "Choose one: give 3, or flip a coin. Heads: give 6. Tails: drink 6.", action: ACTION_CODES.SAFE_OR_SPICY },
       { name: "Second Opinion", instruction: "Spin the wheel. You may drink 3 to spin again and keep the second result." },
+      { name: "Wheel Veto", instruction: "Spin the wheel. Any one player may veto the result. If someone does, they spin instead and perform the new result. Otherwise, follow your original result.", minPlayers: 2 },
       { name: "Witching Hour", instruction: "If it's after midnight, everybody drinks 3. If not, you give 3." },
       { name: "Skip the Line", instruction: "Skip the next player's turn. They give 16 as compensation.", action: ACTION_CODES.SKIP_THE_LINE },
       { name: "Card Swap", instruction: "Pick a player. You draw their next card, and they draw yours.", action: ACTION_CODES.CARD_SWAP },
@@ -812,6 +816,11 @@ export const gameData = {
         instruction: "Choose another player. For the next 4 turns, the first drink aimed at them goes to you instead.",
         minPlayers: 2,
         effect: { type: EFFECT_TYPES.GUARDIAN_ANGEL, turns: 4, needsTarget: true, allowSelf: false }
+      },
+      {
+        name: "Nameless (4 Turns)",
+        instruction: "Choose a player. For the next 4 turns, nobody may say their name. If you slip, drink 2.",
+        effect: { type: EFFECT_TYPES.NAMELESS, turns: 4, needsTarget: true }
       },
       {
         name: "Meat Shield (4 Turns)",

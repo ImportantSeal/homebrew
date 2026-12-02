@@ -33,6 +33,11 @@ test('active effects show the same numbered drink and give amounts as their card
 
       const description = panel.querySelector('.effect-desc').textContent;
       assert.deepEqual(numberedAmounts(description), numberedAmounts(card.instruction), card.name);
+      if (type === 'NAMELESS') {
+        assert.match(description, /Nobody may say the name of Bob/);
+        assert.equal(panel.querySelector('.effect-applies').textContent, 'Applies to: Everyone');
+        assert.equal(panel.querySelector('.effect-remaining').textContent, '4 turns left');
+      }
       if (untilNextTurn) {
         assert.equal(panel.querySelector('.effect-remaining').textContent, '2 turns left');
         assert.equal(panel.querySelector('.effect-applies').textContent, 'Bank owner: Alice');

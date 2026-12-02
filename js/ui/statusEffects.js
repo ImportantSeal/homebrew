@@ -19,6 +19,7 @@ function effectIcon(type) {
     case EFFECT_TYPES.BANK: return "\u{1F3E6}";
     case EFFECT_TYPES.LEFT_HAND: return "\u{1FAF2}";
     case EFFECT_TYPES.NO_NAMES: return "\u{1F910}";
+    case EFFECT_TYPES.NAMELESS: return "\u{1F92B}";
     case EFFECT_TYPES.NO_SWEARING: return "\u{1F92C}";
     case EFFECT_TYPES.NO_PHONE_TOUCH: return "\u{1F4F5}";
     case EFFECT_TYPES.DRINK_BUDDY: return "\u{1F91D}\u{1F37B}";
@@ -93,6 +94,10 @@ function effectDescription(state, eff) {
     case EFFECT_TYPES.NO_NAMES: {
       const tgt = state.players?.[eff.targetIndex]?.name;
       return tgt ? `${tgt} is not allowed to say any names.` : "No names allowed.";
+    }
+    case EFFECT_TYPES.NAMELESS: {
+      const target = state.players?.[eff.targetIndex]?.name ?? "the chosen player";
+      return `Nobody may say the name of ${target}. Anyone who slips must drink 2.`;
     }
     case EFFECT_TYPES.NO_SWEARING:
       return "The next player who swears drinks 4. Click Remove after it triggers.";
@@ -209,6 +214,7 @@ function effectAppliesTo(state, eff) {
   switch (eff.type) {
     case EFFECT_TYPES.BANK:
       return `Bank owner: ${state.players?.[eff.sourceIndex]?.name ?? "Player"}`;
+    case EFFECT_TYPES.NAMELESS:
     case EFFECT_TYPES.OPPOSITE_DAY:
     case EFFECT_TYPES.FORMAL_DINNER:
       return "Applies to: Everyone";

@@ -81,7 +81,11 @@ test('object card flow logs and opens action screen for simple subcard', () => {
 
 test('table cards show instructions without a choice menu and retain the portrait timer', () => {
   const decks = [...gameData.socialCards, gameData.crowdChallenge, gameData.special];
-  const names = ['Mind Meld', 'Left or Right', 'Bartender', 'Speed Portrait', 'Mystery Price', 'The Bill', 'Trickle Down', 'Hitman', 'Mutual Friend', 'Final Girl', 'Birth Order', 'Witching Hour'];
+  const names = [
+    'Mind Meld', 'Left or Right', 'Bartender', 'Speed Portrait', 'Mystery Price',
+    'The Bill', 'Trickle Down', 'Hitman', 'Mutual Friend', 'Final Girl', 'Birth Order',
+    'Witching Hour', 'Weekly Lowlights', 'Dare Back', "Who's Who"
+  ];
   for (const name of names) {
     const parentCard = decks.find((card) => card.subcategories.some((entry) => entry?.name === name));
     const event = parentCard.subcategories.find((entry) => entry?.name === name);
@@ -110,10 +114,16 @@ test('Two-Horse Race keeps its instructions and offers a Stats hint', () => {
   assert.ok(logs.some((line) => /Open Tools.*Stats/.test(line)));
 });
 
-test('Wheel Party and Second Opinion use the Spin Wheel tool', () => {
-  for (const [parentCard, cardName] of [[gameData.crowdChallenge, 'Wheel Party'], [gameData.special, 'Second Opinion']]) {
+test('wheel cards direct players to the Spin Wheel tool', () => {
+  const wheelCards = [
+    [gameData.crowdChallenge, 'Wheel Party'],
+    [gameData.special, 'Second Opinion'],
+    [gameData.special, 'Wheel Veto']
+  ];
+  for (const [parentCard, cardName] of wheelCards) {
     const event = parentCard.subcategories.find(({ name }) => name === cardName);
-    const { logs, actionScreens, flow } = createHarness(event);
+    const { state, logs, actionScreens, flow } = createHarness(event);
+    state.players.push({ name: 'B', inventory: [] });
 
     assert.equal(flow.handleObjectCardDraw({}, parentCard), true);
     assert.equal(actionScreens[0].message, event.instruction);

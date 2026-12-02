@@ -5,6 +5,7 @@ const EFFECT_TITLES = Object.freeze({
   [EFFECT_TYPES.DRINK_BUDDY]: "Drink Buddy",
   [EFFECT_TYPES.LEFT_HAND]: "Left Hand Rule",
   [EFFECT_TYPES.NO_NAMES]: "No Names",
+  [EFFECT_TYPES.NAMELESS]: "Nameless",
   [EFFECT_TYPES.NO_SWEARING]: "No Swearing",
   [EFFECT_TYPES.NO_PHONE_TOUCH]: "Hands Off Your Phone",
   [EFFECT_TYPES.DITTO_MAGNET]: "Ditto Magnet",
