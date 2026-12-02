@@ -270,7 +270,7 @@ export const gameData = {
       { name: "Everybody Drink", instruction: "Everybody drinks 1 and clinks glasses.", action: ACTION_CODES.EVERYBODY_DRINK_CLINK },
       { name: "Double Social", instruction: "Everyone drinks two." },
       { name: "Youngest Drinks", instruction: "The youngest player drinks one." },
-      { name: "Oldest Drinks", instruction: "The oldest player drinks one." },
+      { name: "Respect Your Elders", instruction: "The oldest player drinks one." },
       { name: "Shield Check", instruction: "If you hold any item, give 2. If you hold none, drink 2.", itemRelated: true },
       { name: "Crowd Tax", instruction: "If there are 6+ players, everybody drinks 2. Otherwise, everybody drinks 1." },
       {
@@ -299,12 +299,12 @@ export const gameData = {
         effect: { type: EFFECT_TYPES.THIRD_PERSON, turns: 4, needsTarget: true }
       },
       {
-        name: "Whisper Mode (4 Turns)",
+        name: "Library Rules",
         instruction: "Choose a player. For 4 turns, they may only whisper. Normal voice = drink 3.",
         effect: { type: EFFECT_TYPES.WHISPER_MODE, turns: 4, needsTarget: true }
       },
       {
-        name: "No Pointing (6 Turns)",
+        name: "Pointless",
         instruction: "For 6 turns, anyone who points at something or someone drinks 6.",
         effect: { type: EFFECT_TYPES.NO_POINTING, turns: 6 }
       },
@@ -339,7 +339,7 @@ export const gameData = {
         effect: { type: EFFECT_TYPES.PINKY_RULE, turns: 6 }
       },
       {
-        name: "No Yes or No (5 Turns)",
+        name: "Maybe Mode",
         instruction: "For 5 turns, nobody may say 'yes' or 'no'. Slip = drink 1.",
         effect: { type: EFFECT_TYPES.NO_YES_NO, turns: 5 }
       },
@@ -358,15 +358,15 @@ export const gameData = {
       { name: "Wheel Mirror", instruction: "Pick a player, then spin. You both receive the same result." },
       { name: "Wheel Choice", instruction: "Spin twice. Choose which result applies to you. The player on your left receives the other." },
       {
-        name: "Russian Roulette: One Shot",
+        name: "Click or Treat",
         instruction: "Open Russian Roulette in Tools. Pull the trigger once. Click: give 2. Bang: drink 6."
       },
       {
-        name: "Russian Roulette: You Brought a Shotgun?",
+        name: "Wrong Gun, Buddy",
         instruction: "Open Russian Roulette in Tools. Pull the trigger up to 5 times. After each click, you may stop and give 3 drinks per click. Bang: shotgun your drink and give nothing."
       },
       {
-        name: "Russian Roulette: Full Circle",
+        name: "Hot Potato (Loaded)",
         instruction: "Open Russian Roulette in Tools. Starting with you, players take turns pulling the trigger. Whoever gets the bang drinks 6."
       },
       {
@@ -382,15 +382,15 @@ export const gameData = {
         instruction: "Open Russian Roulette in Tools. Pull the trigger twice. Two clicks: give 6. Bang: drink 6."
       },
       {
-        name: "Duck Race: Everyone Bets",
+        name: "Quack Casino",
         instruction: "Open Duck Race in Tools. Everyone picks a duck and bets 1–5 drinks. Start the race. If your duck wins, give your bet. If not, drink it."
       },
       {
-        name: "Duck Race: Solo Bet",
+        name: "Lone Duck",
         instruction: "Open Duck Race in Tools. Only you play. Pick a duck, bet 1–5 drinks and start the race. If your duck wins, give double your bet. If not, drink your bet."
       },
       {
-        name: "Duck Race: Duck Duel",
+        name: "Duck Off",
         instruction: "Open Duck Race in Tools. Choose an opponent. You each pick a different duck and bet 1–5 drinks, then start the race. Whoever's duck finishes higher gives their bet; the other drinks theirs."
       },
       {
@@ -402,11 +402,11 @@ export const gameData = {
         instruction: "Open Duck Race in Tools. Everyone picks a duck and bets 1–4 drinks. Start the race. If your duck wins, give double your bet. If not, drink double your bet."
       },
       {
-        name: "Duck Race: All In",
+        name: "Duck It All",
         instruction: "Open Duck Race in Tools. Everyone picks a duck and starts with a bet of 4 drinks. Start the race. If your duck wins, give 4. If not, drink 4."
       },
       {
-        name: "Duck Race: Last Place",
+        name: "Sitting Duck",
         instruction: "Open Duck Race in Tools. Everyone picks the duck they think will finish last. Start the race. If you're right, give 3. If not, drink 3."
       },
       {
@@ -418,21 +418,21 @@ export const gameData = {
         instruction: "Open Duck Race in Tools. You are betting on The Underbird. Bet 1–4 drinks and start the race. If The Underbird wins, give triple your bet. If not, drink your bet."
       },
       {
-        name: "Duck Race: Double or Drink",
+        name: "Quack or Nothing",
         instruction: "Open Duck Race in Tools. Only you play. Pick a duck and start the race. If it wins, you may give 3 or race again: win again to give 12, or lose and drink 6. If your first duck loses, drink 3."
       },
       {
-        name: "One Drop",
+        name: "Ball Knows Best",
         instruction: "Open Plinko and drop exactly one ball. You perform the result where it lands.",
         plinko: { mode: "one", dropLimit: 1 }
       },
       {
-        name: "D8 Drop",
+        name: "Ball Pit Party",
         instruction: "Roll a d8, then open Plinko and drop that many balls. Perform every result.",
         plinko: { mode: "d8", dropLimit: 8 }
       },
       {
-        name: "Second Chance",
+        name: "Plan B",
         instruction: "Open Plinko and drop two balls. After both land, choose one result to perform; ignore the other.",
         plinko: { mode: "choose-one", dropLimit: 2 }
       },
@@ -442,7 +442,7 @@ export const gameData = {
         plinko: { mode: "target", dropLimit: 1 }
       },
       {
-        name: "Shared Result",
+        name: "Misery Loves Company",
         instruction: "Choose another player, then drop one Plinko ball. You and that player both perform the full result.",
         plinko: { mode: "shared", dropLimit: 1 }
       },
@@ -491,7 +491,7 @@ export const gameData = {
       { name: "Call Your Shot", instruction: "Call heads or tails, then flip the coin. Correct call: give 3. Wrong call: drink 3." },
       { name: "Wheel Hijack", instruction: "Before spinning, any player may volunteer to take the result. If nobody volunteers, spin and double the result for yourself." },
       {
-        name: "Most Generous Pays",
+        name: "Sugar Daddy Tax",
         instruction: "Player(s) with the most Drinks given drink 2.",
         leaderboardTopic: "drinks_given_max"
       },
@@ -501,7 +501,7 @@ export const gameData = {
         leaderboardTopic: "penalties_min"
       },
       {
-        name: "Least Drunk Drinks",
+        name: "Lightweight Tax",
         instruction: "The player with the fewest drinks so far drinks one.",
         leaderboardTopic: "drinks_taken_min"
       },
@@ -510,9 +510,9 @@ export const gameData = {
         instruction: "The drunkest player gives out 3 drinks.",
         leaderboardTopic: "drinks_taken_max"
       },
-      { name: "Singles Drink", instruction: "All single players drink one." },
-      { name: "Couples Tax", instruction: "All players in a relationship drink 2." },
-      { name: "Last Bathroom", instruction: "The player who last used the bathroom drinks one." },
+      { name: "Table for One", instruction: "All single players drink one." },
+      { name: "Love Tax", instruction: "All players in a relationship drink 2." },
+      { name: "Flush Fund", instruction: "The player who last used the bathroom drinks one." },
       { name: "Lilo and Stitch", instruction: "If you have siblings, drink as many sips as the total number of your siblings." },
       { name: "Sloth", instruction: "Lie on your back and drink." },
       { name: "To The Western Sky", instruction: "The player to your left must drink." },
@@ -528,16 +528,16 @@ export const gameData = {
       { name: "Most Recent Sip", instruction: "The person who last took a sip drinks 3." },
       { name: "Generation Gap Bill", instruction: "Find the oldest and youngest players. The oldest drinks the age difference." },
       { name: "Generation Gap Rebate", instruction: "Find the oldest and youngest players. The youngest drinks the age difference." },
-      { name: "Below Half, Finish It", instruction: "Anyone whose drink is below the halfway mark must finish it." },
+      { name: "Pessimist's Penalty", instruction: "Anyone whose drink is below the halfway mark must finish it." },
       { name: "Straight-Line Test", instruction: "Walk in a straight line. If you succeed, give 2 drinks. If you fail, drink water." },
-      { name: "Echo", instruction: "Repeat the last Drink card value and drink it again. (If last was Everybody drinks, only you repeat it.)" },
+      { name: "Encore", instruction: "Repeat the last Drink card value and drink it again. (If last was Everybody drinks, only you repeat it.)" },
       { name: "Left-Handed Justice", instruction: "If you are left-handed: give 2. If not: drink 1. (Yes, it's unfair.)" },
       { name: "Give Echo", instruction: "Give the last 'Give X' value shown in Card History. If none, give 2." },
       { name: "Rewind", instruction: "Choose any earlier Drink card from Card History. Then pick a player to perform it." },
       { name: "No U", instruction: "Redirect the most recent Drink/Give aimed at you to another player. If none applies, drink 1." },
       { name: "Bounty Hunter", instruction: 'Put a bounty on a player. The first to make them say "yes" gives 4. If they survive 6 turns, they give 4.' },
       {
-        name: "Lie Mode (4 Turns)",
+        name: "Politician Mode",
         instruction: "Choose one player (you may choose yourself). For the next 4 turns, they may speak only lies. If they tell the truth, they drink 2.",
         effect: { type: EFFECT_TYPES.LIE_MODE, turns: 4, needsTarget: true }
       },
@@ -585,7 +585,7 @@ export const gameData = {
         leaderboardTopic: "player_penalties"
       },
       {
-        name: "Generous Leader",
+        name: "Philanthropist Award",
         instruction: "Player(s) with the most Drinks given give 3.",
         leaderboardTopic: "drinks_given_max"
       },
@@ -595,7 +595,7 @@ export const gameData = {
         leaderboardTopic: "drinks_given_min"
       },
       {
-        name: "Tank Reward",
+        name: "Sponge Payout",
         instruction: "Player(s) with the most Drinks taken give 2.",
         leaderboardTopic: "drinks_taken_max"
       },
@@ -742,12 +742,12 @@ export const gameData = {
         effect: { type: EFFECT_TYPES.DELAYED_REACTION, turns: 3 }
       },
       {
-        name: "Name Swap (4 Turns)",
+        name: "Identity Crisis",
         instruction: "Choose two players. For 4 turns, they use each other's names. Wrong name -> drink 1.",
         effect: { type: EFFECT_TYPES.NAME_SWAP, turns: 4 }
       },
       {
-        name: "Glass Down Rule (4 Turns)",
+        name: "Table Manners",
         instruction: "For 4 turns, your drink must be on the table before speaking. Break it -> drink 1.",
         effect: { type: EFFECT_TYPES.GLASS_DOWN, turns: 4 }
       },
@@ -759,17 +759,17 @@ export const gameData = {
         effect: { type: EFFECT_TYPES.LEFT_HAND, turns: 6 }
       },
       {
-        name: "No Names",
+        name: "Witness Protection",
         instruction: "For the next 10 turns, you are not allowed to say ANY names.",
         effect: { type: EFFECT_TYPES.NO_NAMES, turns: 10 }
       },
       {
-        name: "No Swearing",
+        name: "Swear Jar",
         instruction: "For the next 10 turns, the next person who swears drinks 4.",
         effect: { type: EFFECT_TYPES.NO_SWEARING, turns: 10 }
       },
       {
-        name: "Hands Off Your Phone",
+        name: "Touch Grass",
         instruction: "For the next 10 turns, everyone keeps their phone away. The first player who touches their own phone drinks 2.",
         effect: { type: EFFECT_TYPES.NO_PHONE_TOUCH, turns: 10 }
       },
