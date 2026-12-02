@@ -20,16 +20,16 @@ const SPIN_REVOLUTIONS = 5;
 const WHEEL_RESULTS = [
   { label: 'Water', backgroundColor: '#C7F9FF', labelColor: '#06121A' },
   { label: 'Drink 2', backgroundColor: '#FCA5A5', labelColor: '#1F0507' },
-  { label: 'Drink 3', backgroundColor: '#F87171', labelColor: '#270407' },
-  { label: 'Drink 4', backgroundColor: '#EF4444', labelColor: '#FFF6F6' },
-  { label: 'Drink 5', backgroundColor: '#B91C1C', labelColor: '#FFF6F6' },
-  { label: 'Shot', backgroundColor: '#450A0A', labelColor: '#FFE4E6' },
-  { label: 'Everyone 2', backgroundColor: '#FEF3C7', labelColor: '#2A1703' },
-  { label: 'Everyone 3', backgroundColor: '#F59E0B', labelColor: '#1F1203' },
   { label: 'Give 2', backgroundColor: '#DBF4FF', labelColor: '#062033' },
+  { label: 'Drink 3', backgroundColor: '#F87171', labelColor: '#270407' },
   { label: 'Give 3', backgroundColor: '#BAE6FD', labelColor: '#062033' },
+  { label: 'Shot', backgroundColor: '#450A0A', labelColor: '#FFE4E6' },
   { label: 'Give 4', backgroundColor: '#7DD3FC', labelColor: '#062033' },
-  { label: 'Give 5', backgroundColor: '#38BDF8', labelColor: '#041B2A' }
+  { label: 'Drink 4', backgroundColor: '#DC2626', labelColor: '#FFF6F6' },
+  { label: 'Give 5', backgroundColor: '#38BDF8', labelColor: '#041B2A' },
+  { label: 'Drink 5', backgroundColor: '#B91C1C', labelColor: '#FFF6F6' },
+  { label: 'Give 6', backgroundColor: '#0369A1', labelColor: '#F0F9FF' },
+  { label: 'Drink 6', backgroundColor: '#7F1D1D', labelColor: '#FFF6F6' }
 ];
 
 let initialized = false;
