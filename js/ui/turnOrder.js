@@ -7,6 +7,7 @@ function createTurnOrderSignature(state, canRemovePlayers, currentPlayerIndex) {
   return JSON.stringify({
     canRemovePlayers,
     currentPlayerIndex,
+    extraTurn: Number.isInteger(state.resumeTurnIndex),
     players: (state?.players || []).map((player, index) => ({
       name: player?.name ?? '',
       color: ensurePlayerColor(player, index)
@@ -56,6 +57,11 @@ export function renderTurnOrder(state) {
       nameText.classList.add('is-current');
     }
     nameSpan.appendChild(nameText);
+    if (isCurrentPlayer && Number.isInteger(state.resumeTurnIndex)) {
+      const extraTurn = document.createElement('small');
+      extraTurn.textContent = ' (extra turn)';
+      nameSpan.appendChild(extraTurn);
+    }
     playerDiv.appendChild(nameSpan);
 
     const removeBtn = document.createElement('button');

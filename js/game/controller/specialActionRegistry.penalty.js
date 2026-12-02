@@ -1,4 +1,4 @@
-import { recordGiveDrinks } from '../../stats.js';
+import { applyGiveEvent } from '../../logic/effects.js';
 import { ACTION_CODES } from '../../logic/actionEffectRegistry.js';
 import {
   queueManualPenaltyDraw,
@@ -96,8 +96,8 @@ function handleDealWithDevil(context) {
         label: "Draw a Penalty card, then give 6",
         variant: "danger",
         run: ({ state, currentPlayerIndex, log }) => {
-          recordGiveDrinks(state, currentPlayerIndex, 6);
           log?.(`${state.players?.[currentPlayerIndex]?.name || actorName} gives 6 drinks total.`);
+          applyGiveEvent(state, currentPlayerIndex, 6, log);
           queueManualPenaltyDraw(
             state,
             log,
@@ -142,8 +142,8 @@ function handleAllInTax(context) {
         label: "Give 3 and draw a Penalty card",
         variant: "danger",
         run: ({ state, currentPlayerIndex, log }) => {
-          recordGiveDrinks(state, currentPlayerIndex, 3);
           log?.(`${state.players?.[currentPlayerIndex]?.name || actorName} gives 3 and draws a penalty.`);
+          applyGiveEvent(state, currentPlayerIndex, 3, log);
           queueManualPenaltyDraw(
             state,
             log,

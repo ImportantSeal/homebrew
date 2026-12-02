@@ -1,4 +1,4 @@
-import { recordGiveDrinks } from '../../stats.js';
+import { applyGiveEvent } from '../../logic/effects.js';
 import { ACTION_CODES } from '../../logic/actionEffectRegistry.js';
 import {
   ensureInventory,
@@ -78,8 +78,8 @@ function handleItemBuyout(context) {
           }
 
           const removedItem = inventory.shift();
-          recordGiveDrinks(state, currentPlayerIndex, 8);
           log?.(`${player?.name || actorName} discarded ${removedItem} and gives 8 drinks total.`);
+          applyGiveEvent(state, currentPlayerIndex, 8, log);
           return { endTurn: true };
         }
       },
@@ -133,12 +133,25 @@ function handleMinimalist(context) {
   }
 
   log(`The Minimalist: you have 0 items -> GIVE ${give} drinks (total items held by others).`);
-  recordGiveDrinks(state, currentPlayerIndex, give);
+  applyGiveEvent(state, currentPlayerIndex, give, log);
+}
+
+function handlePocketTax({ state, log, applyDrinkEvent }) {
+  const amounts = state.players.map(inventoryCount);
+  if (!amounts.some(amount => amount > 0)) {
+    log("Pocket Tax: nobody has any items.");
+    return;
+  }
+
+  amounts.forEach((amount, index) => {
+    if (amount > 0) applyDrinkEvent(state, index, amount, "Pocket Tax", log);
+  });
 }
 
 export const itemSpecialActionHandlers = Object.freeze({
   [ACTION_CODES.IMMUNITY_OR_SUFFER]: handleImmunityOrSuffer,
   [ACTION_CODES.ITEM_BUYOUT]: handleItemBuyout,
   [ACTION_CODES.COLLECTOR]: handleCollector,
-  [ACTION_CODES.MINIMALIST]: handleMinimalist
+  [ACTION_CODES.MINIMALIST]: handleMinimalist,
+  [ACTION_CODES.POCKET_TAX]: handlePocketTax
 });

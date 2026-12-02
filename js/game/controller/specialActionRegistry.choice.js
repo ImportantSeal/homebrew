@@ -1,4 +1,4 @@
-import { recordGiveDrinks } from '../../stats.js';
+import { applyGiveEvent } from '../../logic/effects.js';
 import { ACTION_CODES } from '../../logic/actionEffectRegistry.js';
 import { applyEveryoneDrink } from './specialActionSupport.js';
 import { actorNameFromContext, createChoiceResult } from './specialActionRegistry.shared.js';
@@ -61,8 +61,8 @@ function handleSelfishSwitch(context) {
         label: "Give 6 drinks total",
         variant: "primary",
         run: ({ state, currentPlayerIndex, log }) => {
-          recordGiveDrinks(state, currentPlayerIndex, 6);
           log?.(`${state.players?.[currentPlayerIndex]?.name || actorName} gives 6 drinks total.`);
+          applyGiveEvent(state, currentPlayerIndex, 6, log);
           return { endTurn: true };
         }
       }
@@ -156,8 +156,8 @@ function handleColdExit(context) {
         label: "Give 2 and redraw cards",
         variant: "primary",
         run: ({ state, currentPlayerIndex, log }) => {
-          recordGiveDrinks(state, currentPlayerIndex, 2);
           log?.(`${state.players?.[currentPlayerIndex]?.name || actorName} gives 2 and redraws cards.`);
+          applyGiveEvent(state, currentPlayerIndex, 2, log);
           return { endTurn: false, refreshCards: true };
         }
       }

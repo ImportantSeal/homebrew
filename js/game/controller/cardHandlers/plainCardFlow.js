@@ -4,7 +4,7 @@ import {
   queueManualPenaltyDraw,
   queueManualPenaltyDrawForPlayers
 } from '../helpers.js';
-import { recordGiveDrinks } from '../../../stats.js';
+import { applyGiveEvent } from '../../../logic/effects.js';
 import { resolveRng } from '../../../utils/rng.js';
 import {
   DRAW_TWISTS,
@@ -73,8 +73,8 @@ export function createPlainCardFlow({
 
     // Drink + Give: the blessing only cancels the drinking part.
     if (spec.give) {
-      recordGiveDrinks(state, playerIndex, spec.give.amount);
       log(`${p.name} gives ${spec.give.amount}.`);
+      applyGiveEvent(state, playerIndex, spec.give.amount, log);
       messageParts.push(`${p.name} still gives ${spec.give.amount}.`);
     }
 
@@ -195,8 +195,8 @@ export function createPlainCardFlow({
     }
 
     if (give) {
-      recordGiveDrinks(state, state.currentPlayerIndex, give.amount);
       log(`${p.name} gives ${give.amount}.`);
+      applyGiveEvent(state, state.currentPlayerIndex, give.amount, log);
     } else if (!drink && !requiresActionScreen) {
       log(`${p.name} selected ${value}`);
     }

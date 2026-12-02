@@ -4,9 +4,9 @@ import { randomFromArray } from '../utils/random.js';
 import { resolveRng } from '../utils/rng.js';
 import { getPlainCardSpec } from './cardSchema.js';
 import { getPenaltyDisplayValue, getPenaltySpec } from './penaltySchema.js';
-import { addEffect, createEffect } from './effects.js';
+import { addEffect, applyGiveEvent, createEffect } from './effects.js';
 import { EFFECT_TYPES } from './actionEffectRegistry.js';
-import { recordGiveDrinks } from '../stats.js';
+import { nextRegularPlayerIndex } from './turnOrder.js';
 
 const ITEM_DITTO_TYPES = new Set(['LOSE_ONE_ITEM_ALL', 'STEAL_RANDOM_ITEM']);
 const TRAP_DITTO_TYPE = 'TRAP_CARD';
@@ -173,14 +173,14 @@ function runDittoMirror(state, cardIndex, ev, log, applyDrinkEvent) {
     const message = `Mirror Image! The card flips: ${formatDrinkLabel(newDrink)} and ${formatGiveLabel(newGive)}.`;
     logDitto(log, message);
     applyDrinkEvent?.(state, playerIndex, newDrink, 'Ditto mirror', log);
-    recordGiveDrinks(state, playerIndex, drinkAmountToNumber(newGive));
+    applyGiveEvent(state, playerIndex, drinkAmountToNumber(newGive), log);
     return message;
   }
 
   if (spec.drink) {
     const message = `Mirror Image! The card flips: instead of drinking, ${formatGiveLabel(spec.drink.amount)}.`;
     logDitto(log, message);
-    recordGiveDrinks(state, playerIndex, drinkAmountToNumber(spec.drink.amount));
+    applyGiveEvent(state, playerIndex, drinkAmountToNumber(spec.drink.amount), log);
     return message;
   }
 
@@ -227,7 +227,7 @@ function runDittoClone(state, cardIndex, ev, log, applyDrinkEvent) {
 
   targets.forEach((idx) => {
     if (spec.drink) applyDrinkEvent?.(state, idx, spec.drink.amount, 'Ditto clone', log);
-    if (spec.give) recordGiveDrinks(state, idx, spec.give.amount);
+    if (spec.give) applyGiveEvent(state, idx, spec.give.amount, log);
     if (!spec.drink && !spec.give) applyDrinkEvent?.(state, idx, 2, 'Ditto clone', log);
   });
 
@@ -243,7 +243,7 @@ function runDittoClone(state, cardIndex, ev, log, applyDrinkEvent) {
  * (they keep their turn once when it ends; see controller nextPlayer).
  */
 function runDittoHijack(state, log, applyDrinkEvent) {
-  const hijackerIndex = nextPlayerIndex(state);
+  const hijackerIndex = state.players.length < 2 ? null : nextRegularPlayerIndex(state);
   if (hijackerIndex == null) {
     const message = 'Ditto tried to hijack your turn, but nobody else is playing. Drink 2.';
     logDitto(log, message);

@@ -21,6 +21,12 @@ function effectIcon(type) {
     case EFFECT_TYPES.DRINK_BUDDY: return "\u{1F91D}\u{1F37B}";
     case EFFECT_TYPES.DITTO_MAGNET: return "\u{1F9F2}";
     case EFFECT_TYPES.DOUBLE_DRINKS: return "x2";
+    case EFFECT_TYPES.TRADING_PLACES: return "\u{1F500}";
+    case EFFECT_TYPES.OPPOSITE_DAY: return "\u{1F504}";
+    case EFFECT_TYPES.FORMAL_DINNER: return "\u{1F37D}";
+    case EFFECT_TYPES.GUARDIAN_ANGEL: return "\u{1F607}";
+    case EFFECT_TYPES.MEAT_SHIELD: return "\u{1F6E1}";
+    case EFFECT_TYPES.SIDEKICK: return "\u{1F91D}";
     case EFFECT_TYPES.KINGS_TAX: return "\u{1F451}";
     case EFFECT_TYPES.LIE_MODE: return "\u{1F925}";
     case EFFECT_TYPES.DELAYED_REACTION: return "\u23F1\uFE0F";
@@ -53,6 +59,30 @@ function effectTitle(type) {
 
 function effectDescription(state, eff) {
   switch (eff.type) {
+    case EFFECT_TYPES.TRADING_PLACES: {
+      const source = state.players?.[eff.sourceIndex]?.name ?? "Someone";
+      const target = state.players?.[eff.targetIndex]?.name ?? "Someone";
+      return `Whenever ${source} or ${target} would drink, the other drinks instead.`;
+    }
+    case EFFECT_TYPES.OPPOSITE_DAY:
+      return "Every Give becomes Drink and every Drink becomes Give.";
+    case EFFECT_TYPES.FORMAL_DINNER:
+      return "Address each other as 'Sir' or 'Madam'. Anyone who slips drinks 2.";
+    case EFFECT_TYPES.GUARDIAN_ANGEL: {
+      const source = state.players?.[eff.sourceIndex]?.name ?? "Someone";
+      const target = state.players?.[eff.targetIndex]?.name ?? "Someone";
+      return `The first drink aimed at ${target} goes to ${source} instead. Remove this effect after it triggers.`;
+    }
+    case EFFECT_TYPES.MEAT_SHIELD: {
+      const source = state.players?.[eff.sourceIndex]?.name ?? "Someone";
+      const target = state.players?.[eff.targetIndex]?.name ?? "Someone";
+      return `When ${source} would drink, ${target} drinks half (rounded up) and ${source} drinks the rest.`;
+    }
+    case EFFECT_TYPES.SIDEKICK: {
+      const source = state.players?.[eff.sourceIndex]?.name ?? "Someone";
+      const target = state.players?.[eff.targetIndex]?.name ?? "Someone";
+      return `Whenever ${source} gives drinks, ${target} may also give 1.`;
+    }
     case EFFECT_TYPES.LEFT_HAND:
       return "Everyone must drink with their LEFT hand.";
     case EFFECT_TYPES.NO_NAMES: {
@@ -172,6 +202,9 @@ function effectDescription(state, eff) {
 
 function effectAppliesTo(state, eff) {
   switch (eff.type) {
+    case EFFECT_TYPES.OPPOSITE_DAY:
+    case EFFECT_TYPES.FORMAL_DINNER:
+      return "Applies to: Everyone";
     case EFFECT_TYPES.LEFT_HAND:
       return "Applies to: Everyone";
     case EFFECT_TYPES.NO_NAMES: {
@@ -182,6 +215,10 @@ function effectAppliesTo(state, eff) {
       return "Applies to: Everyone";
     case EFFECT_TYPES.NO_PHONE_TOUCH:
       return "Applies to: Everyone";
+    case EFFECT_TYPES.TRADING_PLACES:
+    case EFFECT_TYPES.GUARDIAN_ANGEL:
+    case EFFECT_TYPES.MEAT_SHIELD:
+    case EFFECT_TYPES.SIDEKICK:
     case EFFECT_TYPES.DRINK_BUDDY: {
       const src = state.players?.[eff.sourceIndex]?.name ?? "Someone";
       const tgt = state.players?.[eff.targetIndex]?.name ?? "Someone";

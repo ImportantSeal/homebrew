@@ -7,6 +7,7 @@ import { applyDrinkEvent } from '../js/logic/effects.js';
 import { getObjectCardPool } from '../js/logic/objectCardCycle.js';
 import { advanceTurnOrder } from '../js/logic/turnOrder.js';
 import { gameData } from '../js/gameData.js';
+import { ACTION_CODES } from '../js/logic/actionEffectRegistry.js';
 import { createInitialState } from '../js/state.js';
 import { getStatsSnapshot } from '../js/stats.js';
 
@@ -46,6 +47,20 @@ function runChoice(choiceAction, optionId, state, log) {
     createContext(state, log)
   );
 }
+
+test('Pocket Tax counts each inventory and stays out of games with items disabled', () => {
+  const state = createState();
+  const { log } = createLogCollector();
+  state.players[0].inventory = ['Shield', 'Shield'];
+  state.players[2].inventory = ['Immunity'];
+
+  runSpecialAction('POCKET_TAX', createContext(state, log));
+  assert.deepEqual(getStatsSnapshot(state).map(({ drinksTaken }) => drinksTaken), [2, 0, 1]);
+
+  const special = gameData.special;
+  assert.ok(getObjectCardPool({ special, includeItems: true }, special).some(({ name }) => name === 'Pocket Tax'));
+  assert.ok(!getObjectCardPool({ special, includeItems: false }, special).some(({ name }) => name === 'Pocket Tax'));
+});
 
 test('CHAOS_BUTTON returns reusable choice action payload', () => {
   const state = createState();
@@ -190,7 +205,7 @@ test('all configured action codes execute without throwing', () => {
     ...(gameData.special?.subcategories || [])
   ].map((entry) => entry?.action).filter(Boolean)));
 
-  assert.equal(configuredActions.length, 28);
+  assert.deepEqual(new Set(configuredActions), new Set(Object.values(ACTION_CODES)));
 
   configuredActions.forEach((actionCode) => {
     const state = createState();
@@ -219,6 +234,40 @@ test('Four or Fate resolves both drink choices', () => {
     assert.deepEqual(stats.map((player) => player.drinksTaken), taken, action);
     assert.deepEqual(stats.map((player) => player.drinksGiven), given, action);
   }
+});
+
+test('Safe or Spicy handles the safe choice and both coin outcomes', () => {
+  const cases = [
+    { option: 'give_3', message: 'You give 3.', given: 3, taken: 0 },
+    { option: 'flip_coin', roll: 0.49, message: 'Heads! You give 6.', given: 6, taken: 0 },
+    { option: 'flip_coin', roll: 0.5, message: 'Tails! You drink 6.', given: 0, taken: 6 }
+  ];
+
+  for (const { option, roll, message, given, taken } of cases) {
+    const state = createState();
+    const { log } = createLogCollector();
+    let flips = 0;
+    state.rng = { nextFloat: () => { flips++; return roll; } };
+    const { choice } = runSpecialAction('SAFE_OR_SPICY', createContext(state, log));
+    assert.deepEqual(runChoice(choice, option, state, log), { message });
+    const [player] = getStatsSnapshot(state);
+    assert.equal(player.drinksGiven, given);
+    assert.equal(player.drinksTaken, taken);
+    assert.equal(flips, option === 'flip_coin' ? 1 : 0);
+  }
+});
+
+test('Mob Rule uses only Drink and Give to resolve the table vote', () => {
+  const state = createState();
+  const { lines, log } = createLogCollector();
+  const { choice } = runSpecialAction('MOB_RULE', createContext(state, log));
+
+  assert.deepEqual(choice.options.map(({ label }) => label), ['Drink', 'Give']);
+  assert.match(choice.message, /tie, pick Drink and drink 2/i);
+  assert.deepEqual(runChoice(choice, 'drink', state, log), { endTurn: true });
+  assert.match(lines.at(-1), /drinks 4.*or 2/);
+  assert.deepEqual(runChoice(choice, 'give', state, log), { endTurn: true });
+  assert.equal(getStatsSnapshot(state)[0].drinksGiven, 4);
 });
 
 test('Trickle Down enters the draw pool when three players are present', () => {
@@ -260,6 +309,48 @@ test('Card Swap deals the reserved hand and preserves the mystery card', () => {
   assert.equal(state.currentCards, partner.swappedHand.hand.cards);
   assert.equal(state.hiddenIndex, partner.swappedHand.hand.hiddenIndex);
   assert.equal(state.revealed[state.hiddenIndex], false);
+});
+
+test('Drawing Straws inserts an extra turn before the next regular player', () => {
+  for (const winner of [0, 1, 2]) {
+    const state = createState();
+    const { lines, log } = createLogCollector();
+    const { choice } = runSpecialAction('DRAWING_STRAWS', createContext(state, log));
+    assert.deepEqual(choice.options.map(({ label }) => label), ['A', 'B', 'C']);
+    assert.deepEqual(runChoice(choice, `target_${winner}`, state, log), { endTurn: true });
+
+    advanceTurnOrder(state, log);
+    assert.equal(state.currentPlayerIndex, winner);
+    assert.equal(state.resumeTurnIndex, 1);
+    assert.ok(lines.includes(`Drawing Straws: ${state.players[winner].name} takes an extra turn.`));
+
+    advanceTurnOrder(state, log);
+    assert.equal(state.currentPlayerIndex, 1);
+    assert.equal(state.resumeTurnIndex, null);
+    advanceTurnOrder(state, log);
+    assert.equal(state.currentPlayerIndex, 2);
+  }
+});
+
+test('Drawing Straws preserves the regular cursor and pending skips through chained extra turns', () => {
+  const state = createState();
+  const { log } = createLogCollector();
+  const chooseWinner = (winner) => {
+    const { choice } = runSpecialAction('DRAWING_STRAWS', createContext(state, log));
+    runChoice(choice, `target_${winner}`, state, log);
+    advanceTurnOrder(state, log);
+    assert.equal(state.currentPlayerIndex, winner);
+  };
+
+  state.players[1].skipNextTurn = true;
+  chooseWinner(2);
+  chooseWinner(1);
+  assert.equal(state.players[1].skipNextTurn, true);
+
+  advanceTurnOrder(state, log);
+  assert.equal(state.currentPlayerIndex, 2);
+  assert.equal(state.players[1].skipNextTurn, undefined);
+  assert.equal(state.resumeTurnIndex, null);
 });
 
 test('EVERYBODY_DRINK_CLINK applies Drink 1 to all players', () => {

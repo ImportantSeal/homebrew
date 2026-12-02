@@ -106,10 +106,11 @@ export function beginTargetedEffectSelection(state, def, sourceIndex, log, onDon
   const selectionUi = normalizeEffectUi(ui);
 
   const players = Array.isArray(state.players) ? state.players : [];
-  const hasValidTarget = players.length > 0;
+  const isEligibleTarget = (index) => Boolean(players[index]) && (def.allowSelf !== false || index !== sourceIndex);
+  const hasValidTarget = players.some((_, index) => isEligibleTarget(index));
   if (!hasValidTarget) {
     const effectName = getEffectTitle(def?.type, def?.type || "Effect");
-    log?.(`${effectName} needs at least one player. Effect was skipped.`);
+    log?.(`${effectName} has no eligible target. Effect was skipped.`);
     const clearTransition = transitionFlow(state, FLOW_TRANSITIONS.CLEAR_EFFECT);
     if (!clearTransition.ok) {
       setEffectSelectionState(state);
@@ -142,12 +143,11 @@ export function beginTargetedEffectSelection(state, def, sourceIndex, log, onDon
   log?.(`Pick a player for: ${effectName}. Use the player menu.`);
 
   const activeCleanup = selectionUi.enablePlayerNameSelection(state, (targetIndex, cleanup) => {
-    cleanup?.();
-
-    if (state?.effectSelection?.ui !== selectionUi) {
+    if (state?.effectSelection?.ui !== selectionUi || !isEligibleTarget(targetIndex)) {
       return;
     }
 
+    cleanup?.();
     state.effectSelection.cleanup = null;
 
     // Create + store the real effect
@@ -177,14 +177,15 @@ export function beginTargetedEffectSelection(state, def, sourceIndex, log, onDon
     } else if (def.type === EFFECT_TYPES.DOUBLE_DRINKS) {
       log?.(`Double Drinks: ${tgtName} drinks double for ${def.turns} turns.`);
     } else {
-      log?.(`Effect set: ${def.type} -> ${tgtName} (${def.turns} turns).`);
+      log?.(`${effectName}: ${srcName} chose ${tgtName} (${def.turns} turns).`);
     }
 
     onDone?.(targetIndex);
   }, {
     title: String(def?.title || 'Pick a Player').trim() || 'Pick a Player',
     message: selectionMessage || `Choose a player for ${effectName}.`,
-    effectName
+    effectName,
+    isEligibleTarget
   });
 
   state.effectSelection.cleanup = activeCleanup;
@@ -310,6 +311,20 @@ export function applyDrinkEvent(state, playerIndex, textOrAmount, reason, log, o
   }
 }
 
+export function applyGiveEvent(state, playerIndex, amount, log) {
+  recordGiveDrinks(state, playerIndex, amount);
+  if (!(amount > 0) || !state.players?.[playerIndex]) return;
+
+  for (const effect of state.effects ?? []) {
+    if (effect?.type !== EFFECT_TYPES.SIDEKICK
+      || effect.sourceIndex !== playerIndex
+      || !(effect.remainingTurns > 0)) continue;
+
+    const sidekick = state.players[effect.targetIndex];
+    if (sidekick) log?.(`Sidekick: ${sidekick.name} may give 1.`);
+  }
+}
+
 const DITTO_BAIT_GIVE_AMOUNT = 6;
 
 /**
@@ -330,9 +345,9 @@ export function onDittoActivated(state, playerIndex, log) {
     .forEach(e => {
       const owner = state.players?.[e.sourceIndex];
       if (!owner) return;
-      recordGiveDrinks(state, e.sourceIndex, DITTO_BAIT_GIVE_AMOUNT);
       const note = `Ditto Bait: ${owner.name} gives ${DITTO_BAIT_GIVE_AMOUNT}.`;
       log?.(note);
+      applyGiveEvent(state, e.sourceIndex, DITTO_BAIT_GIVE_AMOUNT, log);
       notes.push(note);
     });
 

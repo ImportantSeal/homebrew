@@ -16,7 +16,9 @@ function toolHintForCard(...parts) {
   if (/\brussian roulette\b/.test(text)) return 'Open Tools \u2192 Russian Roulette.';
   if (/\bduck race\b/.test(text)) return 'Open Tools \u2192 Duck Race.';
   if (/\b(coin|heads|tails)\b/.test(text)) return 'Open Tools \u2192 Coin Flip.';
-  if (/\b(wheel|spin|spinning)\b/.test(text)) return 'Open Tools \u2192 Spin Wheel.';
+  if (/\b(wheel|spin|spinning)\b/.test(text) && !/\bspin (?:the |a )?bottle\b/.test(text)) {
+    return 'Open Tools \u2192 Spin Wheel.';
+  }
   if (/\bplinko\b/.test(text) && /\bd8\b/.test(text)) return 'Open Tools \u2192 Dice, then Tools \u2192 Plinko.';
   if (/\bplinko\b/.test(text)) return 'Open Tools \u2192 Plinko.';
   if (/\b(roll|re-roll|d6|d20)\b|\b1\s*[-\u2013]\s*10\b/.test(text)) return 'Open Tools \u2192 Dice.';
@@ -57,7 +59,8 @@ function activateNonTargetedEffect(state, effectDef, log, renderEffectsPanel, ad
     }));
     log(`Effect activated: Double Drinks. ${targetName} drinks double for ${effectDef.turns} turns.`);
   } else {
-    addEffect(state, createEffect(effectDef.type, effectDef.turns, { sourceIndex: state.currentPlayerIndex }));
+    const sourceIndex = effectDef.global ? null : state.currentPlayerIndex;
+    addEffect(state, createEffect(effectDef.type, effectDef.turns, { sourceIndex }));
     log(`Effect activated: ${effectLabelForLog({ type: effectDef.type }, effectDef.type)} (${effectDef.turns} turns).`);
   }
 
@@ -134,7 +137,9 @@ export function createObjectCardFlow({
     const explicitLeaderboardTopic = event?.leaderboardTopic || event?.statsTopic || event?.statsLeaderboardTopic;
     const leaderboardTopic = explicitLeaderboardTopic || resolveStatsLeaderboardTopic(subName, subInstruction);
     const countdownSeconds = event?.countdownSeconds ?? 0;
-    const hasBuiltInTool = countdownSeconds > 0 || action === ACTION_CODES.FOUR_OR_FATE;
+    const hasBuiltInTool = countdownSeconds > 0
+      || action === ACTION_CODES.FOUR_OR_FATE
+      || action === ACTION_CODES.SAFE_OR_SPICY;
     const toolHint = hasBuiltInTool ? '' : toolHintForCard(subName, subInstruction);
 
     if (event?.plinko && typeof window !== 'undefined') {
@@ -206,6 +211,7 @@ export function createObjectCardFlow({
           {
             type: effectDef.type,
             turns: effectDef.turns,
+            allowSelf: effectDef.allowSelf,
             title: actionTitle,
             message: actionMessage || drawMessage
           },

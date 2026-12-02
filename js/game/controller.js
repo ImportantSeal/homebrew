@@ -704,6 +704,10 @@ function jumpToPlayerTurn(targetIndex) {
   if (targetIndex < 0 || targetIndex >= playerCount) return;
   if (targetIndex === state.currentPlayerIndex) return;
   if (state.uiLocked || isPenaltyFlowActive()) return;
+  if (Number.isInteger(state.resumeTurnIndex)) {
+    log("Finish the Drawing Straws extra turn before switching players.");
+    return;
+  }
 
   const fromName = playerName(state.currentPlayerIndex);
   const toName = playerName(targetIndex);
@@ -721,18 +725,19 @@ function nextPlayer() {
   tickEffects(state, log);
 
   const p = currentPlayer();
-  if (p.dittoExtraTurn) {
-    log(`${p.name} hijacked this turn with Ditto and draws again.`);
-    delete p.dittoExtraTurn;
-    updateTurn();
-    return;
-  }
-
-  if (p.extraLife) {
-    log(`${p.name} uses Extra Life to keep their turn.`);
-    delete p.extraLife;
-    updateTurn();
-    return;
+  const repeat = p.dittoExtraTurn ? 'dittoExtraTurn' : p.extraLife ? 'extraLife' : null;
+  if (repeat) {
+    const message = repeat === 'dittoExtraTurn'
+      ? `${p.name} hijacked this turn with Ditto and draws again.`
+      : `${p.name} uses Extra Life to keep their turn.`;
+    const nextExtraTurn = state.pendingExtraTurns[0];
+    delete p[repeat];
+    if (!nextExtraTurn || nextExtraTurn.message) {
+      log(message);
+      updateTurn();
+      return;
+    }
+    state.pendingExtraTurns.splice(1, 0, { playerIndex: state.currentPlayerIndex, message });
   }
 
   advanceTurnOrder(state, log);

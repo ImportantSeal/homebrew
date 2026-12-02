@@ -26,7 +26,14 @@ function targetIndexFromAction(actionId) {
 export function enablePlayerNameSelection(state, onPick, details = {}) {
   if (typeof document === 'undefined') return () => {};
   const players = Array.isArray(state?.players) ? state.players : [];
-  if (players.length === 0) return () => {};
+  const isEligibleTarget = details.isEligibleTarget ?? (() => true);
+  const actions = players.flatMap((player, index) => isEligibleTarget(index) ? [{
+    id: `effect_target_${index}`,
+    label: playerLabel(player, index),
+    playerColor: getPlayerColorByIndex(players, index),
+    variant: index === state.currentPlayerIndex ? 'secondary' : 'primary'
+  }] : []);
+  if (actions.length === 0) return () => {};
 
   let active = true;
   const cleanupAfterPick = () => {
@@ -47,17 +54,12 @@ export function enablePlayerNameSelection(state, onPick, details = {}) {
     message,
     variant: 'choice',
     dismissible: false,
-    actions: players.map((player, index) => ({
-      id: `effect_target_${index}`,
-      label: playerLabel(player, index),
-      playerColor: getPlayerColorByIndex(players, index),
-      variant: index === state.currentPlayerIndex ? 'secondary' : 'primary'
-    })),
+    actions,
     onAction: (selectedAction) => {
       if (!active) return false;
 
       const targetIndex = targetIndexFromAction(selectedAction?.id);
-      if (targetIndex === null || targetIndex < 0 || targetIndex >= players.length) return false;
+      if (targetIndex === null || targetIndex >= players.length || !isEligibleTarget(targetIndex)) return false;
 
       onPick?.(targetIndex, cleanupAfterPick);
       return true;

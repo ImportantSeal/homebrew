@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createPlainCardFlow } from '../js/game/controller/cardHandlers/plainCardFlow.js';
+import { EFFECT_TYPES } from '../js/logic/actionEffectRegistry.js';
+import { createEffect } from '../js/logic/effects.js';
 
 function createHarness() {
   const state = {
@@ -18,7 +20,8 @@ function createHarness() {
     renderEffectsPanel: 0,
     renderItems: 0,
     renderTurnOrder: 0,
-    flashElement: 0
+    flashElement: 0,
+    openActionScreen: 0
   };
 
   const flow = createPlainCardFlow({
@@ -41,7 +44,9 @@ function createHarness() {
     renderTurnOrder: () => {
       counts.renderTurnOrder += 1;
     },
-    openActionScreen: () => {},
+    openActionScreen: () => {
+      counts.openActionScreen += 1;
+    },
     applyDrinkEvent: () => {},
     activateDitto: () => {},
     onDittoActivated: () => {},
@@ -70,4 +75,22 @@ test('plain card flow handles item acquisition', () => {
   assert.equal(counts.renderEffectsPanel, 1);
   assert.equal(counts.nextPlayer, 1);
   assert.equal(counts.unlockUI, 1);
+});
+
+test('Give logs the active Sidekick reminder and advances the turn without opening a screen', () => {
+  const { state, logs, counts, flow } = createHarness();
+  state.rng = { nextFloat: () => 0.7 };
+  state.players.push({ name: 'B' }, { name: 'C' });
+  state.effects = [
+    createEffect(EFFECT_TYPES.SIDEKICK, 6, { sourceIndex: 0, targetIndex: 1 }),
+    createEffect(EFFECT_TYPES.SIDEKICK, 0, { sourceIndex: 0, targetIndex: 2 }),
+    createEffect(EFFECT_TYPES.SIDEKICK, 6, { sourceIndex: 1, targetIndex: 2 })
+  ];
+
+  flow.handlePlainCard({}, { type: 'plain', name: 'Give 2', give: { amount: 2 } }, 'give');
+
+  assert.deepEqual(logs, ['A gives 2.', 'Sidekick: B may give 1.']);
+  assert.deepEqual(state.stats.players.map(({ drinksGiven }) => drinksGiven), [2, 0, 0]);
+  assert.equal(counts.openActionScreen, 0);
+  assert.equal(counts.nextPlayer, 1);
 });

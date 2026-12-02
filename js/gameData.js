@@ -144,6 +144,11 @@ export const gameData = {
         { name: "Speed Portrait", instruction: "Draw another player in 30 seconds. They choose: keep it and you give 4, or reject it and you drink 4.", countdownSeconds: 30 },
         { name: "Mystery Price", instruction: "Pick a player and secretly write down a number from 1 to 6. They either drink 3, or take the hidden number without seeing it first." },
         { name: "Left or Right", instruction: "Secretly split 7 drinks between your two hands. Pick a player. They choose a hand and drink that many. You drink the rest." },
+        { name: "Wrong Shoes", instruction: "If you swapped lives with the player on your left, what part of their everyday life would be hardest for you? They decide if you're right. Right = they drink 2. Wrong = they give 2.", minPlayers: 2 },
+        { name: "Elephant Memory", instruction: "Name the first card drawn this game without checking Card History. Right = give 8. Wrong = drink 2." },
+        { name: "Mutual Friend", instruction: "Pick another player and name someone you both know. Each secretly choose one word to describe that person, then reveal your words. Match: you both give 3. No match: you both drink 2.", minPlayers: 2 },
+        { name: "Two-Horse Race", instruction: "Pick two players and guess who has taken more drinks. Check Stats. Right: give 2. Wrong: drink 4.", minPlayers: 2 },
+        { name: "Final Girl", instruction: "Pick another player and describe a horror movie scenario. They say what they would do, then the group votes on whether they survive. Survive: you drink 2. Die: they drink 2.", minPlayers: 2 },
       ]
     }
   ],
@@ -252,6 +257,13 @@ export const gameData = {
       { name: "Floor Is Lava", instruction: "Last player with feet off the floor drinks 4." },
       { name: "Sacrifice", instruction: "The group has 10 seconds to agree on one player to drink 6. No agreement: everyone drinks 3." },
       { name: "Highest Alone", instruction: "Everyone shows 1-5 fingers. Matching numbers drink 2. The highest unmatched number gives that many." },
+      { name: "Spin the Bottle", instruction: "Spin a bottle. The player it points at drinks as many as there are players in the circle.", minPlayers: 2 },
+      { name: "Trust Fall", instruction: "Everyone secretly chooses Trust or Betray, then reveals at the same time. If everyone chooses Trust, everyone drinks 1. If exactly one player chooses Betray, they give 6. If two or more choose Betray, each of them drinks 6.", minPlayers: 2 },
+      { name: "Coin Royale", instruction: "Everyone still in calls heads or tails, then flip the coin. Anyone who called wrong drinks 1 and is out. Repeat until one player is left. The winner gives 4. If everyone is out at once, redo the flip with the same players.", minPlayers: 2 },
+      { name: "Drawing Straws", instruction: "On three, everyone points at who should get an extra turn. Select the player with the most votes. They take an extra turn now, then the regular turn order resumes.", minPlayers: 2, action: ACTION_CODES.DRAWING_STRAWS },
+      { name: "Wheel Party", instruction: "Everyone spins the wheel once and follows their own result." },
+      { name: "Mob Rule", instruction: "Everyone votes: you drink 4 or give 4. The majority decides. Tie: you drink 2.", minPlayers: 2, action: ACTION_CODES.MOB_RULE },
+      { name: "Birth Order", instruction: "Only children drink 2. Oldest siblings give 2. Youngest siblings drink 2. Middle children are safe." },
 
     ]
   },
@@ -261,8 +273,13 @@ export const gameData = {
     subcategories: [
       { name: "Hitman", instruction: "Secretly write down a target. If someone else makes that player drink before your next turn, give 4. If not, drink 4." },
       { name: "Four or Fate", instruction: "Drink 4, or roll a d8 and drink the result.", action: ACTION_CODES.FOUR_OR_FATE },
+      { name: "Safe or Spicy", instruction: "Choose one: give 3, or flip a coin. Heads: give 6. Tails: drink 6.", action: ACTION_CODES.SAFE_OR_SPICY },
+      { name: "Second Opinion", instruction: "Spin the wheel. You may drink 4 to spin again and keep the second result." },
+      { name: "Witching Hour", instruction: "If it's after midnight, everybody drinks 3. If not, you give 3." },
       { name: "Skip the Line", instruction: "Skip the next player's turn. They give 16 as compensation.", action: ACTION_CODES.SKIP_THE_LINE },
       { name: "Card Swap", instruction: "Pick a player. You draw their next card, and they draw yours.", action: ACTION_CODES.CARD_SWAP },
+      { name: "Snake Eyes", instruction: "Roll two d6. Double ones: everyone else drinks 6. Any other double: give 6. Otherwise, drink 2." },
+      { name: "Pocket Tax", instruction: "Everybody drinks as many as the number of items they hold.", action: ACTION_CODES.POCKET_TAX },
       { name: "Odds Drink", instruction: "Roll 1-10. Odd result: you drink that many. Even result: you give that many." },
       { name: "Even Drink", instruction: "Roll 1-10. Even result: you drink that many. Odd result: you give that many." },
       { name: "Odds Give", instruction: "Roll 1-10. Odd result: you give that many. Even result: you drink that many." },
@@ -772,6 +789,40 @@ export const gameData = {
       },
 
       // ===== EFFECT CARDS =====
+      {
+        name: "Trading Places (4 Turns)",
+        instruction: "Pick another player. For the next 4 turns, whenever either of you would drink, the other drinks instead.",
+        minPlayers: 2,
+        effect: { type: EFFECT_TYPES.TRADING_PLACES, turns: 4, needsTarget: true, allowSelf: false }
+      },
+      {
+        name: "Opposite Day (3 Turns)",
+        instruction: "For the next 3 turns, every Give becomes Drink and every Drink becomes Give.",
+        effect: { type: EFFECT_TYPES.OPPOSITE_DAY, turns: 3, global: true }
+      },
+      {
+        name: "Formal Dinner (4 Turns)",
+        instruction: "For the next 4 turns, everyone must address each other as 'Sir' or 'Madam'. Slip: drink 2.",
+        effect: { type: EFFECT_TYPES.FORMAL_DINNER, turns: 4, global: true }
+      },
+      {
+        name: "Guardian Angel (4 Turns)",
+        instruction: "Choose another player. For the next 4 turns, the first drink aimed at them goes to you instead.",
+        minPlayers: 2,
+        effect: { type: EFFECT_TYPES.GUARDIAN_ANGEL, turns: 4, needsTarget: true, allowSelf: false }
+      },
+      {
+        name: "Meat Shield (4 Turns)",
+        instruction: "Choose another player. For the next 4 turns, whenever you would drink, they drink half, rounded up, and you drink the rest.",
+        minPlayers: 2,
+        effect: { type: EFFECT_TYPES.MEAT_SHIELD, turns: 4, needsTarget: true, allowSelf: false }
+      },
+      {
+        name: "Sidekick (6 Turns)",
+        instruction: "Pick another player. For the next 6 turns, whenever you give drinks, they may give 1 too.",
+        minPlayers: 2,
+        effect: { type: EFFECT_TYPES.SIDEKICK, turns: 6, needsTarget: true, allowSelf: false }
+      },
       {
         name: "Left Hand Rule",
         instruction: "For the next 6 turns, everyone drinks with their LEFT hand.",

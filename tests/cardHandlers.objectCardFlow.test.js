@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import { createObjectCardFlow } from '../js/game/controller/cardHandlers/objectCardFlow.js';
 import { gameData } from '../js/gameData.js';
+import { addEffect, createEffect, tickEffects } from '../js/logic/effects.js';
 
 function createHarness(event) {
   const state = {
@@ -46,8 +47,8 @@ function createHarness(event) {
     rollPenaltyCard: () => {},
     showPenaltyPreview: () => {},
     beginTargetedEffectSelection: () => {},
-    addEffect: () => {},
-    createEffect: () => ({}),
+    addEffect,
+    createEffect,
     startChoiceSelection: () => assert.fail('Unexpected card choice'),
     syncBackgroundScene: () => {},
     flipCardAnimation: (cardEl, text) => {
@@ -79,7 +80,7 @@ test('object card flow logs and opens action screen for simple subcard', () => {
 
 test('table cards show instructions without a choice menu and retain the portrait timer', () => {
   const decks = [...gameData.socialCards, gameData.crowdChallenge, gameData.special];
-  const names = ['Mind Meld', 'Left or Right', 'Bartender', 'Speed Portrait', 'Mystery Price', 'The Bill', 'Trickle Down', 'Hitman'];
+  const names = ['Mind Meld', 'Left or Right', 'Bartender', 'Speed Portrait', 'Mystery Price', 'The Bill', 'Trickle Down', 'Hitman', 'Mutual Friend', 'Final Girl', 'Birth Order', 'Witching Hour'];
   for (const name of names) {
     const parentCard = decks.find((card) => card.subcategories.some((entry) => entry?.name === name));
     const event = parentCard.subcategories.find((entry) => entry?.name === name);
@@ -95,6 +96,45 @@ test('table cards show instructions without a choice menu and retain the portrai
     assert.equal(actionScreens[0].options.countdownSeconds, name === 'Speed Portrait' ? 30 : 0, name);
     assert.ok(!logs.some((line) => line.includes('Open Tools')), name);
   }
+});
+
+test('Two-Horse Race keeps its instructions and offers a Stats hint', () => {
+  const parentCard = gameData.socialCards.find((card) => card.subcategories.some(({ name }) => name === 'Two-Horse Race'));
+  const event = parentCard.subcategories.find(({ name }) => name === 'Two-Horse Race');
+  const { state, logs, actionScreens, flow } = createHarness(event);
+  state.players.push({ name: 'B', inventory: [] });
+
+  assert.equal(flow.handleObjectCardDraw({}, parentCard), true);
+  assert.equal(actionScreens[0].message, event.instruction);
+  assert.ok(logs.some((line) => /Open Tools.*Stats/.test(line)));
+});
+
+test('Wheel Party and Second Opinion use the Spin Wheel tool', () => {
+  for (const [parentCard, cardName] of [[gameData.crowdChallenge, 'Wheel Party'], [gameData.special, 'Second Opinion']]) {
+    const event = parentCard.subcategories.find(({ name }) => name === cardName);
+    const { logs, actionScreens, flow } = createHarness(event);
+
+    assert.equal(flow.handleObjectCardDraw({}, parentCard), true);
+    assert.equal(actionScreens[0].message, event.instruction);
+    assert.ok(logs.some((line) => /Open Tools.*Spin Wheel/.test(line)));
+  }
+});
+
+test('Formal Dinner activates a table-wide effect for four full turns', () => {
+  const parentCard = gameData.special;
+  const event = parentCard.subcategories.find(({ name }) => name === 'Formal Dinner (4 Turns)');
+  const { state, logs, flow } = createHarness(event);
+
+  assert.equal(flow.handleObjectCardDraw({}, parentCard), true);
+  const [effect] = state.effects;
+  assert.equal(effect.sourceIndex, null);
+  tickEffects(state);
+  assert.equal(effect.remainingTurns, 4);
+  for (let turn = 0; turn < 3; turn++) tickEffects(state);
+  assert.equal(effect.remainingTurns, 1);
+  tickEffects(state, (line) => logs.push(line));
+  assert.deepEqual(state.effects, []);
+  assert.ok(logs.includes('Effect ended: Formal Dinner'));
 });
 
 test('object card flow prefers explicit leaderboard topic metadata', () => {

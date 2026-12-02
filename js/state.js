@@ -54,6 +54,8 @@ export function createInitialState() {
     players: [],
     includeItems: false,
     currentPlayerIndex: 0,
+    pendingExtraTurns: [],
+    resumeTurnIndex: null,
     bags: {},
     objectCardCycle: createObjectCardCycleState(),
 

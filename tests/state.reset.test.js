@@ -29,6 +29,8 @@ test('resetStateForNewGame recreates fresh runtime state for a new game', () => 
   ];
   state.includeItems = true;
   state.currentPlayerIndex = 1;
+  state.resumeTurnIndex = 0;
+  state.pendingExtraTurns = [{ playerIndex: 1 }];
   state.bags = previousBags;
   state.objectCardCycle = previousObjectCardCycle;
   state.uiLocked = true;
@@ -68,6 +70,8 @@ test('resetStateForNewGame recreates fresh runtime state for a new game', () => 
   assert.equal(returnedState, state);
   assert.equal(state.includeItems, true);
   assert.equal(state.currentPlayerIndex, 0);
+  assert.equal(state.resumeTurnIndex, null);
+  assert.deepEqual(state.pendingExtraTurns, []);
   assert.equal(state.rng, rng);
 
   assert.notEqual(state.bags, previousBags);

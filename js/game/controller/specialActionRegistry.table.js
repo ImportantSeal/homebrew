@@ -1,6 +1,7 @@
 import { ACTION_CODES } from '../../logic/actionEffectRegistry.js';
 import { drawTurnHand } from '../../logic/deck.js';
-import { recordGiveDrinks } from '../../stats.js';
+import { applyGiveEvent } from '../../logic/effects.js';
+import { nextRegularPlayerIndex } from '../../logic/turnOrder.js';
 import { resolveRng } from '../../utils/rng.js';
 import { createChoiceAction, createTargetPlayerChoiceAction } from './specialActionSupport.js';
 
@@ -26,8 +27,8 @@ function drink({ state, log, applyDrinkEvent }, index, amount, title) {
 
 function give({ state, log }, index, amount, title) {
   if (amount === 0) return;
-  recordGiveDrinks(state, index, amount);
   log(`${state.players[index].name} gives ${amount} (${title}).`);
+  applyGiveEvent(state, index, amount, log);
 }
 
 function handleFourOrFate() {
@@ -45,9 +46,42 @@ function handleFourOrFate() {
   ]);
 }
 
+function handleSafeOrSpicy() {
+  const title = 'Safe or Spicy';
+  return choose(title, 'Give 3, or flip a coin. Heads: give 6. Tails: drink 6.', [
+    option('give_3', 'Give 3', (ctx) => {
+      give(ctx, ctx.currentPlayerIndex, 3, title);
+      return { message: 'You give 3.' };
+    }),
+    option('flip_coin', 'Flip a coin', (ctx) => {
+      if (resolveRng(ctx.state.rng).nextFloat() < 0.5) {
+        give(ctx, ctx.currentPlayerIndex, 6, title);
+        return { message: 'Heads! You give 6.' };
+      }
+
+      drink(ctx, ctx.currentPlayerIndex, 6, title);
+      return { message: 'Tails! You drink 6.' };
+    })
+  ]);
+}
+
+function handleMobRule() {
+  const title = 'Mob Rule';
+  return choose(title, 'Everyone votes at the table: you drink 4 or give 4. Pick the majority result. On a tie, pick Drink and drink 2.', [
+    option('drink', 'Drink', ({ currentPlayer, log }) => {
+      log(`Mob Rule: ${currentPlayer.name} drinks 4 if Drink won or 2 if the vote was tied.`);
+      return { endTurn: true };
+    }, 'danger'),
+    option('give', 'Give', (ctx) => {
+      give(ctx, ctx.currentPlayerIndex, 4, title);
+      return { endTurn: true };
+    })
+  ]);
+}
+
 function handleSkipTheLine(context) {
   const title = 'Skip the Line';
-  const next = (context.currentPlayerIndex + 1) % context.state.players.length;
+  const next = nextRegularPlayerIndex(context.state);
   const player = context.state.players[next];
   return choose(title, `${player.name} skips their next turn and gives 16 as compensation.`, [
     option('skip', 'Skip the next turn', (ctx) => {
@@ -79,8 +113,18 @@ function handleCardSwap(context) {
   }, canSwap);
 }
 
+function handleDrawingStraws(context) {
+  return pickPlayer(context, 'Drawing Straws', 'On three, everyone points. Select the player with the most votes to give them an extra turn now.', ({ state }, index) => {
+    (state.pendingExtraTurns ??= []).unshift({ playerIndex: index });
+    return { endTurn: true };
+  });
+}
+
 export const tableSpecialActionHandlers = Object.freeze({
   [ACTION_CODES.FOUR_OR_FATE]: handleFourOrFate,
+  [ACTION_CODES.SAFE_OR_SPICY]: handleSafeOrSpicy,
+  [ACTION_CODES.MOB_RULE]: handleMobRule,
   [ACTION_CODES.SKIP_THE_LINE]: handleSkipTheLine,
-  [ACTION_CODES.CARD_SWAP]: handleCardSwap
+  [ACTION_CODES.CARD_SWAP]: handleCardSwap,
+  [ACTION_CODES.DRAWING_STRAWS]: handleDrawingStraws
 });

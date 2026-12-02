@@ -2,6 +2,7 @@ import { removePlayerStats } from '../../stats.js';
 import { cancelTargetedEffectSelection } from '../../logic/effects.js';
 import { resetMirrorState } from '../../logic/mirror.js';
 import { ensurePlayerColors } from '../../utils/playerColors.js';
+import { advanceTurnOrder } from '../../logic/turnOrder.js';
 import {
   FLOW_TRANSITIONS,
   transitionFlow,
@@ -136,6 +137,15 @@ export function createPlayerRemovalController({
     const wasCurrentPlayer = targetIndex === state.currentPlayerIndex;
     const removedName = targetPlayer.name || playerName(targetIndex);
     state.players.splice(targetIndex, 1);
+    if (Number.isInteger(state.resumeTurnIndex)) {
+      state.resumeTurnIndex = remapPlayerIndexAfterRemoval(state.resumeTurnIndex, targetIndex)
+        ?? targetIndex % state.players.length;
+    }
+    if (state.pendingExtraTurns?.length) {
+      state.pendingExtraTurns = state.pendingExtraTurns
+        .map(turn => ({ ...turn, playerIndex: remapPlayerIndexAfterRemoval(turn.playerIndex, targetIndex) }))
+        .filter(turn => Number.isInteger(turn.playerIndex));
+    }
     for (const player of state.players) {
       if (player.swappedHand?.from === removedName) delete player.swappedHand;
     }
@@ -158,6 +168,7 @@ export function createPlayerRemovalController({
     }
 
     if (wasCurrentPlayer) {
+      if (Number.isInteger(state.resumeTurnIndex)) advanceTurnOrder(state, log);
       updateTurn();
     } else {
       renderTurnHeader();
