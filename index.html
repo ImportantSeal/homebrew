@@ -687,9 +687,15 @@
       </div>
 
       <div class="modal__body duck-race-tool">
-        <div class="duck-race-tabs" role="tablist" aria-label="Duck Race mode">
-          <button id="duck-race-classic-tab" type="button" role="tab" aria-selected="true" aria-controls="duck-race-classic-course">Classic</button>
-          <button id="duck-race-players-tab" type="button" role="tab" aria-selected="false" aria-controls="duck-race-players-course" tabindex="-1">Custom Mode</button>
+        <div class="duck-race-controls">
+          <div class="duck-race-tabs" role="tablist" aria-label="Duck Race mode">
+            <button id="duck-race-classic-tab" type="button" role="tab" aria-selected="true" aria-controls="duck-race-classic-course">Classic</button>
+            <button id="duck-race-players-tab" type="button" role="tab" aria-selected="false" aria-controls="duck-race-players-course" tabindex="-1">Custom Mode</button>
+          </div>
+          <div id="duck-race-extra-controls" class="duck-race-extra-controls" hidden>
+            <button id="duck-race-add-extra" type="button">Add extra duck</button>
+            <button id="duck-race-remove-extra" type="button" disabled>Remove extra duck</button>
+          </div>
         </div>
 
         <div id="duck-race-classic-course" class="duck-race-course" role="tabpanel" aria-labelledby="duck-race-classic-tab" tabindex="0">

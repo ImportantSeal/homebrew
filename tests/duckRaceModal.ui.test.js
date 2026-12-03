@@ -29,6 +29,9 @@ function setupRace(t, state = { players: [] }) {
   const classicLanes = addElement(classicCourse, 'ul', { className: 'duck-race-lanes' });
   const playerLanes = addElement(playerCourse, 'ul', { className: 'duck-race-lanes' });
   const start = addElement(panel, 'button', { id: 'duck-race-start' });
+  const extraControls = addElement(panel, 'div', { id: 'duck-race-extra-controls' });
+  const addExtra = addElement(extraControls, 'button', { id: 'duck-race-add-extra' });
+  const removeExtra = addElement(extraControls, 'button', { id: 'duck-race-remove-extra' });
   const status = addElement(panel, 'p', { id: 'duck-race-status' });
   const timer = addElement(panel, 'span', { id: 'duck-race-timer' });
   const results = addElement(modal, 'dialog', { id: 'duck-race-winner' });
@@ -64,7 +67,8 @@ function setupRace(t, state = { players: [] }) {
   dom.click(toggle);
   return {
     dom, toggle, classicTab, playersTab, classicCourse, playerCourse, playerLanes,
-    start, status, timer, results, placements, closeResults, animation
+    start, status, timer, results, placements, closeResults, animation,
+    extraControls, addExtra, removeExtra
   };
 }
 
@@ -111,7 +115,7 @@ test('Duck Race reports individual crossing times and resets on replay', (t) => 
   assert.equal(animation.nextFrame, null);
 });
 
-test('Players mode races the current roster and Duck Race reopens in Classic', (t) => {
+test('Custom Mode races the current roster and Duck Race reopens in Classic', (t) => {
   const state = { players: [] };
   const { dom, toggle, classicTab, playersTab, classicCourse, playerCourse, playerLanes,
     start, status, results, placements, closeResults, animation } = setupRace(t, state);
@@ -152,4 +156,41 @@ test('Players mode races the current roster and Duck Race reopens in Classic', (
   assert.equal(classicTab.getAttribute('aria-selected'), 'true');
   dom.click(playersTab);
   assert.deepEqual(getLaneNames(), names.slice(0, -1));
+});
+
+test('Custom Mode adds and removes extra ducks and includes them in the results', (t) => {
+  const { dom, classicTab, playersTab, playerLanes, extraControls, addExtra, removeExtra,
+    start, results, placements, closeResults, animation } = setupRace(t, { players: [{ name: 'Aino' }] });
+  const getLaneNames = () => Array.from(playerLanes.children, (lane) =>
+    lane.querySelector('.duck-race-name').textContent
+  );
+
+  assert.equal(extraControls.hidden, true);
+  dom.click(playersTab);
+  assert.equal(extraControls.hidden, false);
+  assert.equal(removeExtra.disabled, true);
+  dom.click(addExtra);
+  dom.click(addExtra);
+  assert.deepEqual(getLaneNames(), ['Aino', 'extra1', 'extra2']);
+  dom.click(removeExtra);
+  assert.deepEqual(getLaneNames(), ['Aino', 'extra1']);
+
+  dom.click(classicTab);
+  dom.click(playersTab);
+  assert.deepEqual(getLaneNames(), ['Aino', 'extra1']);
+  dom.click(start);
+  assert.equal(addExtra.disabled, true);
+  assert.equal(removeExtra.disabled, true);
+  for (let elapsed = 100; elapsed <= 12000 && !results.open; elapsed += 100) {
+    animation.nextFrame(animation.clock + elapsed);
+  }
+  assert.equal(results.open, true);
+  assert.deepEqual(Array.from(placements.children, (place) =>
+    place.firstElementChild.firstElementChild.textContent
+  ), ['Aino', 'extra1']);
+
+  dom.click(closeResults);
+  dom.click(removeExtra);
+  assert.equal(removeExtra.disabled, true);
+  assert.deepEqual(getLaneNames(), ['Aino']);
 });

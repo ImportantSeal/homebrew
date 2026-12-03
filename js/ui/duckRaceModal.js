@@ -62,6 +62,9 @@ export function initDuckRaceModal({ state } = {}) {
   const courses = [document.getElementById('duck-race-classic-course'), document.getElementById('duck-race-players-course')];
   const [classicLanes, playerLanes] = courses.map((course) => course.querySelector('.duck-race-lanes'));
   const start = document.getElementById('duck-race-start');
+  const extraControls = document.getElementById('duck-race-extra-controls');
+  const addExtra = document.getElementById('duck-race-add-extra');
+  const removeExtra = document.getElementById('duck-race-remove-extra');
   const status = document.getElementById('duck-race-status');
   const timer = document.getElementById('duck-race-timer');
   const winnerDialog = document.getElementById('duck-race-winner');
@@ -74,6 +77,7 @@ export function initDuckRaceModal({ state } = {}) {
   let lanes = classicLanes;
   let ducks = classicDucks;
   let selectedTab = 0;
+  let extraDuckCount = 0;
   let frameId = null;
   let raceStartedAt = 0;
   let lastFrame = 0;
@@ -105,19 +109,50 @@ export function initDuckRaceModal({ state } = {}) {
     frameId = null;
     delete lanes.dataset.racing;
     start.disabled = false;
+    updateExtraButtons();
   }
 
-  function makePlayerDucks() {
+  function updateExtraButtons() {
+    addExtra.disabled = frameId !== null;
+    removeExtra.disabled = frameId !== null || extraDuckCount === 0;
+  }
+
+  function makeCustomDucks() {
     const players = state?.players ?? [];
-    const playerDucks = players.map((player, index) => {
+    const racers = players.map(({ name }, index) => ({ name, color: getPlayerColorByIndex(players, index) }));
+    const playerNames = new Set(racers.map(({ name }) => name.toLowerCase()));
+    let extraNumber = 1;
+    for (let index = 0; index < extraDuckCount; index += 1) {
+      while (playerNames.has(`extra${extraNumber}`)) extraNumber += 1;
+      racers.push({ name: `extra${extraNumber}`, color: getPlayerColorByIndex([], extraNumber) });
+      extraNumber += 1;
+    }
+    const customDucks = racers.map(({ name, color }) => {
       const lane = classicDucks[0].lane.cloneNode(true);
       lane.className = 'duck-race-lane duck-race-lane--player';
-      lane.querySelector('.duck-race-name').textContent = player.name;
-      lane.style.setProperty('--duck-color', getPlayerColorByIndex(players, index));
+      lane.querySelector('.duck-race-name').textContent = name;
+      lane.style.setProperty('--duck-color', color);
       return makeDuck(lane);
     });
-    playerLanes.replaceChildren(...playerDucks.map(({ lane }) => lane));
-    return playerDucks;
+    playerLanes.replaceChildren(...customDucks.map(({ lane }) => lane));
+    return customDucks;
+  }
+
+  function prepareRace() {
+    resetRace();
+    start.textContent = 'Start race';
+    start.disabled = ducks.length === 0;
+    status.textContent = ducks.length ? 'Ready' : 'Add a duck to start a race.';
+  }
+
+  function changeExtraDuckCount(change) {
+    const nextCount = extraDuckCount + change;
+    if (!isOpen() || selectedTab === 0 || frameId !== null || winnerDialog.open || nextCount < 0) return;
+    extraDuckCount = nextCount;
+    ducks = makeCustomDucks();
+    prepareRace();
+    updateExtraButtons();
+    if (removeExtra.disabled) addExtra.focus();
   }
 
   function selectTab(index) {
@@ -129,13 +164,11 @@ export function initDuckRaceModal({ state } = {}) {
       tab.tabIndex = selected ? 0 : -1;
       courses[tabIndex].hidden = !selected;
     });
+    extraControls.hidden = index === 0;
     lanes = index === 0 ? classicLanes : playerLanes;
-    ducks = index === 0 ? classicDucks : makePlayerDucks();
+    ducks = index === 0 ? classicDucks : makeCustomDucks();
     courses[index].scrollTop = 0;
-    resetRace();
-    start.textContent = 'Start race';
-    start.disabled = ducks.length === 0;
-    status.textContent = ducks.length ? 'Ready' : 'Add players to start a race.';
+    prepareRace();
   }
 
   function frame(now) {
@@ -187,6 +220,7 @@ export function initDuckRaceModal({ state } = {}) {
     raceStartedAt = performance.now();
     lastFrame = raceStartedAt;
     frameId = requestAnimationFrame(frame);
+    updateExtraButtons();
   }
 
   function open() {
@@ -233,6 +267,8 @@ export function initDuckRaceModal({ state } = {}) {
       tabs[nextTab].focus();
     });
   });
+  bindTap(addExtra, () => changeExtraDuckCount(1));
+  bindTap(removeExtra, () => changeExtraDuckCount(-1));
   bindTap(start, startRace);
   bindTap(winnerDialog.querySelector('button'), () => winnerDialog.close());
 

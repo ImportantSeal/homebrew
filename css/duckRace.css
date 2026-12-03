@@ -5,12 +5,19 @@
   padding: 0.85rem clamp(0.55rem, 2.2vw, 1.2rem) 1rem;
 }
 
-.duck-race-tabs {
-  display: flex;
+.duck-race-controls {
+  display: grid;
   gap: 0.4rem;
 }
 
-.duck-race-tabs button {
+.duck-race-tabs,
+.duck-race-extra-controls:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.duck-race-controls button {
   min-height: 2rem;
   padding: 0.25rem 0.7rem;
   border: 1px solid rgb(255 255 255 / 16%);
@@ -28,7 +35,12 @@
   color: #cff5f3;
 }
 
-.duck-race-tabs button:focus-visible,
+.duck-race-controls button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.duck-race-controls button:focus-visible,
 .duck-race-course:focus-visible {
   outline: 2px solid #b7e2e2;
   outline-offset: 2px;
