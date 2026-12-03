@@ -52,6 +52,7 @@ export function createUiSounds({
   const selectAudio = createAudio(selectSrc, BASE_VOLUMES.select);
   const wallHitAudio = createAudio(wallHitSrc, BASE_VOLUMES.wallHit);
   const cornerHitAudio = createAudio(cornerHitSrc, BASE_VOLUMES.cornerHit);
+  const wallHitVoices = wallHitAudio ? [wallHitAudio] : [];
   const warmupTargets = [dittoAudio, selectAudio, wallHitAudio, cornerHitAudio].filter(Boolean);
   let armed = false;
   let warmupDone = false;
@@ -63,7 +64,9 @@ export function createUiSounds({
   function applyVolume() {
     if (dittoAudio) dittoAudio.volume = BASE_VOLUMES.ditto * masterVolume;
     if (selectAudio) selectAudio.volume = BASE_VOLUMES.select * masterVolume;
-    if (wallHitAudio) wallHitAudio.volume = BASE_VOLUMES.wallHit * bomburVolume;
+    wallHitVoices.forEach((audio) => {
+      audio.volume = BASE_VOLUMES.wallHit * bomburVolume;
+    });
     if (cornerHitAudio) cornerHitAudio.volume = BASE_VOLUMES.cornerHit * bomburVolume;
   }
 
@@ -122,7 +125,15 @@ export function createUiSounds({
   }
 
   function playWallHit() {
-    safePlay(wallHitAudio, { muted: bomburMuted });
+    if (!wallHitAudio || bomburMuted || isReducedEffectsEnabled()) return;
+
+    let voice = wallHitVoices.find((audio) => audio.paused || audio.ended);
+    if (!voice) {
+      voice = wallHitAudio.cloneNode(true);
+      voice.volume = BASE_VOLUMES.wallHit * bomburVolume;
+      wallHitVoices.push(voice);
+    }
+    safePlay(voice);
   }
 
   function playCornerHit() {
