@@ -2,7 +2,6 @@ import { ACTION_CODES } from '../../logic/actionEffectRegistry.js';
 import { drawTurnHand } from '../../logic/deck.js';
 import { applyGiveEvent } from '../../logic/effects.js';
 import { nextRegularPlayerIndex } from '../../logic/turnOrder.js';
-import { resolveRng } from '../../utils/rng.js';
 import { createChoiceAction, createTargetPlayerChoiceAction } from './specialActionSupport.js';
 
 function option(id, label, run, variant = 'primary') {
@@ -21,48 +20,10 @@ function pickPlayer(context, title, message, onPick, isEligible = () => true) {
   };
 }
 
-function drink({ state, log, applyDrinkEvent }, index, amount, title) {
-  if (amount > 0) applyDrinkEvent(state, index, amount, title, log);
-}
-
 function give({ state, log }, index, amount, title) {
   if (amount === 0) return;
   log(`${state.players[index].name} gives ${amount} (${title}).`);
   applyGiveEvent(state, index, amount, log);
-}
-
-function handleFourOrFate() {
-  const title = 'Four or Fate';
-  return choose(title, 'Drink 4, or roll a d8 and drink the result.', [
-    option('drink_4', 'Drink 4', (ctx) => {
-      drink(ctx, ctx.currentPlayerIndex, 4, title);
-      return { message: 'You drink 4.' };
-    }, 'danger'),
-    option('roll_d8', 'Roll d8', (ctx) => {
-      const amount = Math.floor(resolveRng(ctx.state.rng).nextFloat() * 8) + 1;
-      drink(ctx, ctx.currentPlayerIndex, amount, title);
-      return { message: `You rolled ${amount}. Drink ${amount}.` };
-    })
-  ]);
-}
-
-function handleSafeOrSpicy() {
-  const title = 'Safe or Spicy';
-  return choose(title, 'Give 3, or flip a coin. Heads: give 6. Tails: drink 6.', [
-    option('give_3', 'Give 3', (ctx) => {
-      give(ctx, ctx.currentPlayerIndex, 3, title);
-      return { message: 'You give 3.' };
-    }),
-    option('flip_coin', 'Flip a coin', (ctx) => {
-      if (resolveRng(ctx.state.rng).nextFloat() < 0.5) {
-        give(ctx, ctx.currentPlayerIndex, 6, title);
-        return { message: 'Heads! You give 6.' };
-      }
-
-      drink(ctx, ctx.currentPlayerIndex, 6, title);
-      return { message: 'Tails! You drink 6.' };
-    })
-  ]);
 }
 
 function handleMobRule() {
@@ -121,8 +82,6 @@ function handleDrawingStraws(context) {
 }
 
 export const tableSpecialActionHandlers = Object.freeze({
-  [ACTION_CODES.FOUR_OR_FATE]: handleFourOrFate,
-  [ACTION_CODES.SAFE_OR_SPICY]: handleSafeOrSpicy,
   [ACTION_CODES.MOB_RULE]: handleMobRule,
   [ACTION_CODES.SKIP_THE_LINE]: handleSkipTheLine,
   [ACTION_CODES.CARD_SWAP]: handleCardSwap,

@@ -2,7 +2,6 @@ import { getCardDisplayValue } from '../../../utils/cardDisplay.js';
 import { resolveStatsLeaderboardTopic } from '../../../statsLeaderboard.js';
 import { runSpecialAction } from '../specialActions.js';
 import { drawObjectSubcard } from '../../../logic/objectCardCycle.js';
-import { ACTION_CODES } from '../../../logic/actionEffectRegistry.js';
 import {
   shouldTriggerPenaltyPreview,
   shouldWaitForPenaltyDeckRoll,
@@ -139,10 +138,7 @@ export function createObjectCardFlow({
     const explicitLeaderboardTopic = event?.leaderboardTopic || event?.statsTopic || event?.statsLeaderboardTopic;
     const leaderboardTopic = explicitLeaderboardTopic || resolveStatsLeaderboardTopic(subName, subInstruction);
     const countdownSeconds = event?.countdownSeconds ?? 0;
-    const hasBuiltInTool = countdownSeconds > 0
-      || action === ACTION_CODES.FOUR_OR_FATE
-      || action === ACTION_CODES.SAFE_OR_SPICY;
-    const toolHint = hasBuiltInTool || effectDef?.untilNextTurn ? '' : toolHintForCard(subName, subInstruction);
+    const toolHint = countdownSeconds > 0 || effectDef?.untilNextTurn ? '' : toolHintForCard(subName, subInstruction);
 
     if (event?.plinko && typeof window !== 'undefined') {
       const pendingPlinko = {

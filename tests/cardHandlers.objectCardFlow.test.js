@@ -21,7 +21,8 @@ function createHarness(event) {
   const calls = {
     flipCardAnimation: [],
     renderEffectsPanel: 0,
-    resetCards: 0
+    resetCards: 0,
+    flashToolsButton: 0
   };
 
   const flow = createObjectCardFlow({
@@ -52,6 +53,9 @@ function createHarness(event) {
     createEffect,
     startChoiceSelection: () => assert.fail('Unexpected card choice'),
     syncBackgroundScene: () => {},
+    flashToolsButton: () => {
+      calls.flashToolsButton += 1;
+    },
     flipCardAnimation: (cardEl, text) => {
       calls.flipCardAnimation.push({ cardEl, text });
     }
@@ -113,6 +117,26 @@ test('Two-Horse Race keeps its instructions and offers a Stats hint', () => {
   assert.equal(actionScreens[0].message, event.instruction);
   assert.ok(logs.some((line) => /Open Tools.*Stats/.test(line)));
 });
+
+for (const [cardName, toolName] of [['Safe or Spicy', 'Coin Flip'], ['Four or Fate', 'Dice']]) {
+  test(`${cardName} shows its instructions and flashes Tools when closed`, () => {
+    const parentCard = gameData.special;
+    const event = parentCard.subcategories.find(({ name }) => name === cardName);
+    const { state, logs, actionScreens, calls, flow } = createHarness(event);
+    state.rng = { nextFloat: () => assert.fail('Unexpected automatic roll') };
+
+    assert.equal(flow.handleObjectCardDraw({}, parentCard), true);
+    assert.equal(actionScreens.length, 1);
+    const [screen] = actionScreens;
+    assert.equal(screen.title, cardName);
+    assert.equal(screen.message, event.instruction);
+    assert.equal(screen.options.actions, undefined);
+    assert.ok(logs.includes(`Open Tools → ${toolName}.`));
+    assert.equal(calls.flashToolsButton, 0);
+    screen.options.onClose();
+    assert.equal(calls.flashToolsButton, 1);
+  });
+}
 
 test('wheel cards direct players to the Spin Wheel tool', () => {
   const wheelCards = [

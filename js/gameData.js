@@ -297,9 +297,9 @@ export const gameData = {
         effect: { type: EFFECT_TYPES.INFLATION, turns: 4, global: true }
       },
       { name: "Hitman", instruction: "Secretly write down a target. If someone else makes that player drink before your next turn, give 4. If not, drink 4." },
-      { name: "Four or Fate", instruction: "Drink 4, or roll a d8 and drink the result.", action: ACTION_CODES.FOUR_OR_FATE },
+      { name: "Four or Fate", instruction: "Drink 4, or roll a d8 and drink the result." },
       { name: "Feeling Lucky?", instruction: "Roll a d12 as many times as you want, adding up the total. Stop at 18–21 and give 4. End up under 18 or over 21 and drink 4." },
-      { name: "Safe or Spicy", instruction: "Choose one: give 3, or flip a coin. Heads: give 6. Tails: drink 6.", action: ACTION_CODES.SAFE_OR_SPICY },
+      { name: "Safe or Spicy", instruction: "Choose one: give 3, or flip a coin. Heads: give 6. Tails: drink 6." },
       {
         name: "Pressure Cooker",
         instruction: "A pot starts at 1 and grows by 1 every turn. On their own turn, any player can open it and flip a coin: heads, give the pot; tails, drink it. If nobody opens it within 7 turns, the last player drinks it.",

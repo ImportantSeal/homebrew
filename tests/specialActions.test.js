@@ -214,49 +214,6 @@ test('all configured action codes execute without throwing', () => {
   });
 });
 
-test('Four or Fate resolves both drink choices', () => {
-  const cases = [
-    { action: 'FOUR_OR_FATE', picks: ['drink_4'], taken: [4, 0, 0] },
-    { action: 'FOUR_OR_FATE', picks: ['roll_d8'], taken: [8, 0, 0] }
-  ];
-
-  for (const { action, picks, taken = [0, 0, 0], given = [0, 0, 0] } of cases) {
-    const state = createState();
-    state.rng = { nextFloat: () => 0.99 };
-    const { log } = createLogCollector();
-    const result = picks.reduce((step, id) => {
-      assert.ok(step.choice, `${action} is waiting for ${id}`);
-      return runChoice(step.choice, id, state, log);
-    }, runSpecialAction(action, createContext(state, log)));
-    assert.ok(result?.message, action);
-    assert.equal(result.choice, undefined, action);
-    const stats = getStatsSnapshot(state);
-    assert.deepEqual(stats.map((player) => player.drinksTaken), taken, action);
-    assert.deepEqual(stats.map((player) => player.drinksGiven), given, action);
-  }
-});
-
-test('Safe or Spicy handles the safe choice and both coin outcomes', () => {
-  const cases = [
-    { option: 'give_3', message: 'You give 3.', given: 3, taken: 0 },
-    { option: 'flip_coin', roll: 0.49, message: 'Heads! You give 6.', given: 6, taken: 0 },
-    { option: 'flip_coin', roll: 0.5, message: 'Tails! You drink 6.', given: 0, taken: 6 }
-  ];
-
-  for (const { option, roll, message, given, taken } of cases) {
-    const state = createState();
-    const { log } = createLogCollector();
-    let flips = 0;
-    state.rng = { nextFloat: () => { flips++; return roll; } };
-    const { choice } = runSpecialAction('SAFE_OR_SPICY', createContext(state, log));
-    assert.deepEqual(runChoice(choice, option, state, log), { message });
-    const [player] = getStatsSnapshot(state);
-    assert.equal(player.drinksGiven, given);
-    assert.equal(player.drinksTaken, taken);
-    assert.equal(flips, option === 'flip_coin' ? 1 : 0);
-  }
-});
-
 test('Mob Rule uses only Drink and Give to resolve the table vote', () => {
   const state = createState();
   const { lines, log } = createLogCollector();
