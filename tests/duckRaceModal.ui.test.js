@@ -5,7 +5,7 @@ import { initDuckRaceModal } from '../js/ui/duckRaceModal.js';
 import { systemRng } from '../js/utils/rng.js';
 import { installDom } from './domHarness.js';
 
-test('Duck Race reports individual crossing times and resets on replay', (t) => {
+function setupRace(t, state = { players: [] }) {
   const dom = installDom();
   t.after(dom.cleanup);
   const { document } = dom;
@@ -15,14 +15,19 @@ test('Duck Race reports individual crossing times and resets on replay', (t) => 
     element.id = id;
     element.className = className;
     element.textContent = text;
-    parent.append(element);
+    parent?.append(element);
     return element;
   }
 
   const toggle = addElement(document.body, 'button', { id: 'duck-race-toggle' });
   const modal = addElement(document.body, 'div', { id: 'duck-race-modal' });
   const panel = addElement(modal, 'div', { className: 'modal__panel' });
-  const lanes = addElement(panel, 'ul', { className: 'duck-race-lanes' });
+  const classicTab = addElement(panel, 'button', { id: 'duck-race-classic-tab' });
+  const playersTab = addElement(panel, 'button', { id: 'duck-race-players-tab' });
+  const classicCourse = addElement(panel, 'div', { id: 'duck-race-classic-course' });
+  const playerCourse = addElement(panel, 'div', { id: 'duck-race-players-course' });
+  const classicLanes = addElement(classicCourse, 'ul', { className: 'duck-race-lanes' });
+  const playerLanes = addElement(playerCourse, 'ul', { className: 'duck-race-lanes' });
   const start = addElement(panel, 'button', { id: 'duck-race-start' });
   const status = addElement(panel, 'p', { id: 'duck-race-status' });
   const timer = addElement(panel, 'span', { id: 'duck-race-timer' });
@@ -33,40 +38,55 @@ test('Duck Race reports individual crossing times and resets on replay', (t) => 
   results.showModal = () => { results.open = true; };
   results.close = () => { results.open = false; };
 
-  for (const [text, speed] of [['A', 1], ['B', 1.001], ['C', 0.7], ['D', 0.8]]) {
-    const lane = addElement(lanes, 'li', { className: 'duck-race-lane' });
+  function addLane(parent, text, speed) {
+    const lane = addElement(parent, 'li', { className: 'duck-race-lane' });
     lane.dataset.speedMultiplier = speed;
     addElement(lane, 'span', { className: 'duck-race-name', text });
     addElement(lane, 'span', { className: 'duck-race-runner' });
+    return lane;
   }
 
-  let nextFrame;
-  let clock = 1000;
+  for (const [text, speed] of [['A', 1], ['B', 1.001], ['C', 0.7], ['D', 0.8]]) {
+    const lane = addLane(classicLanes, text, speed);
+    lane.cloneNode = () => addLane(null, text, speed);
+  }
+
+  const animation = { nextFrame: null, clock: 1000 };
   t.mock.method(systemRng, 'nextFloat', () => 0.5);
-  t.mock.method(performance, 'now', () => clock);
+  t.mock.method(performance, 'now', () => animation.clock);
   t.mock.method(globalThis, 'requestAnimationFrame', (callback) => {
-    nextFrame = callback;
+    animation.nextFrame = callback;
     return 1;
   });
-  t.mock.method(globalThis, 'cancelAnimationFrame', () => { nextFrame = null; });
+  t.mock.method(globalThis, 'cancelAnimationFrame', () => { animation.nextFrame = null; });
 
-  initDuckRaceModal();
+  initDuckRaceModal({ state });
   dom.click(toggle);
+  return {
+    dom, toggle, classicTab, playersTab, classicCourse, playerCourse, playerLanes,
+    start, status, timer, results, placements, closeResults, animation
+  };
+}
+
+test('Duck Race reports individual crossing times and resets on replay', (t) => {
+  const { dom, start, status, timer, results, placements, closeResults, animation } = setupRace(t);
+  const advance = (elapsed) => animation.nextFrame(animation.clock + elapsed);
+
   dom.click(start);
   assert.equal(timer.textContent, '0.0 s');
-  for (let elapsed = 100; elapsed < 5000; elapsed += 100) nextFrame(clock + elapsed);
-  nextFrame(clock + 4999);
+  for (let elapsed = 100; elapsed < 5000; elapsed += 100) advance(elapsed);
+  advance(4999);
   assert.equal(timer.textContent, '4.9 s');
-  nextFrame(clock + 5000);
+  advance(5000);
   assert.equal(timer.textContent, '5.0 s');
 
   // The two fastest ducks cross in the same frame, in reverse lane order.
-  for (let elapsed = 5100; elapsed <= 11200; elapsed += 100) nextFrame(clock + elapsed);
+  for (let elapsed = 5100; elapsed <= 11200; elapsed += 100) advance(elapsed);
   assert.equal(status.textContent, 'B wins!');
   assert.equal(results.open, false);
   assert.equal(start.disabled, true);
 
-  for (let elapsed = 11300; elapsed <= 16000 && !results.open; elapsed += 100) nextFrame(clock + elapsed);
+  for (let elapsed = 11300; elapsed <= 16000 && !results.open; elapsed += 100) advance(elapsed);
   assert.equal(results.open, true);
   const resultRows = Array.from(placements.children, (place) =>
     Array.from(place.firstElementChild.children, (cell) => cell.textContent)
@@ -78,15 +98,58 @@ test('Duck Race reports individual crossing times and resets on replay', (t) => 
     ['C', '15.87 s']
   ]);
   assert.equal(timer.textContent, '15.9 s');
-  assert.equal(nextFrame, null);
+  assert.equal(animation.nextFrame, null);
 
   dom.click(closeResults);
-  clock = 20000;
+  animation.clock = 20000;
   dom.click(start);
   assert.equal(placements.childElementCount, 0);
   assert.equal(timer.textContent, '0.0 s');
-  nextFrame(clock + 300);
+  advance(300);
   assert.equal(timer.textContent, '0.3 s');
-  dom.keydown(document, 'Escape');
-  assert.equal(nextFrame, null);
+  dom.keydown(dom.document, 'Escape');
+  assert.equal(animation.nextFrame, null);
+});
+
+test('Players mode races the current roster and Duck Race reopens in Classic', (t) => {
+  const state = { players: [] };
+  const { dom, toggle, classicTab, playersTab, classicCourse, playerCourse, playerLanes,
+    start, status, results, placements, closeResults, animation } = setupRace(t, state);
+  const getLaneNames = () => Array.from(playerLanes.children, (lane) =>
+    lane.querySelector('.duck-race-name').textContent
+  );
+
+  assert.equal(classicTab.getAttribute('aria-selected'), 'true');
+  assert.equal(playerCourse.hidden, true);
+  dom.keydown(classicTab, 'ArrowRight');
+  assert.equal(playersTab.getAttribute('aria-selected'), 'true');
+  assert.equal(classicCourse.hidden, true);
+  assert.equal(start.disabled, true);
+
+  dom.click(classicTab);
+  dom.click(start);
+  const names = ['Aino', 'Örn', 'Lee & Kai', '<Ada>', 'Sam'];
+  state.players = names.map((name) => ({ name }));
+  dom.click(playersTab);
+  assert.equal(animation.nextFrame, null);
+  assert.equal(start.disabled, false);
+  assert.deepEqual(getLaneNames(), names);
+
+  dom.click(start);
+  for (let elapsed = 100; elapsed <= 12000 && !results.open; elapsed += 100) {
+    animation.nextFrame(animation.clock + elapsed);
+  }
+  assert.equal(results.open, true);
+  assert.equal(status.textContent, 'Aino wins!');
+  assert.deepEqual(Array.from(placements.children, (place) =>
+    place.firstElementChild.firstElementChild.textContent
+  ), names);
+
+  dom.click(closeResults);
+  dom.click(toggle);
+  state.players.pop();
+  dom.click(toggle);
+  assert.equal(classicTab.getAttribute('aria-selected'), 'true');
+  dom.click(playersTab);
+  assert.deepEqual(getLaneNames(), names.slice(0, -1));
 });
