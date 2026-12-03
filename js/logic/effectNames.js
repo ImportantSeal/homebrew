@@ -22,6 +22,8 @@ const EFFECT_TITLES = Object.freeze({
   [EFFECT_TYPES.DOUBLE_DRINKS]: "Double Drinks",
   [EFFECT_TYPES.TRADING_PLACES]: "Trading Places",
   [EFFECT_TYPES.OPPOSITE_DAY]: "Opposite Day",
+  [EFFECT_TYPES.INFLATION]: "Inflation",
+  [EFFECT_TYPES.PRESSURE_COOKER]: "Pressure Cooker",
   [EFFECT_TYPES.FORMAL_DINNER]: "Formal Dinner",
   [EFFECT_TYPES.GUARDIAN_ANGEL]: "Guardian Angel",
   [EFFECT_TYPES.MEAT_SHIELD]: "Meat Shield",

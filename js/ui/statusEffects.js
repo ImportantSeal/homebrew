@@ -27,6 +27,8 @@ function effectIcon(type) {
     case EFFECT_TYPES.DOUBLE_DRINKS: return "x2";
     case EFFECT_TYPES.TRADING_PLACES: return "\u{1F500}";
     case EFFECT_TYPES.OPPOSITE_DAY: return "\u{1F504}";
+    case EFFECT_TYPES.INFLATION: return "+1";
+    case EFFECT_TYPES.PRESSURE_COOKER: return "\u{1F372}";
     case EFFECT_TYPES.FORMAL_DINNER: return "\u{1F37D}";
     case EFFECT_TYPES.GUARDIAN_ANGEL: return "\u{1F607}";
     case EFFECT_TYPES.MEAT_SHIELD: return "\u{1F6E1}";
@@ -72,6 +74,10 @@ function effectDescription(state, eff) {
     }
     case EFFECT_TYPES.OPPOSITE_DAY:
       return "Every Give becomes Drink and every Drink becomes Give.";
+    case EFFECT_TYPES.INFLATION:
+      return "Every Drink and Give amount is 1 higher.";
+    case EFFECT_TYPES.PRESSURE_COOKER:
+      return "The pot starts at 1 and grows by 1 every turn. On your turn, you may open it and flip a coin: heads, give the pot; tails, drink it. Click Remove after opening it. If it stays closed until time runs out, the last player drinks the pot.";
     case EFFECT_TYPES.FORMAL_DINNER:
       return "Address each other as 'Sir' or 'Madam'. Anyone who slips drinks 2.";
     case EFFECT_TYPES.GUARDIAN_ANGEL: {
@@ -216,6 +222,8 @@ function effectAppliesTo(state, eff) {
       return `Bank owner: ${state.players?.[eff.sourceIndex]?.name ?? "Player"}`;
     case EFFECT_TYPES.NAMELESS:
     case EFFECT_TYPES.OPPOSITE_DAY:
+    case EFFECT_TYPES.INFLATION:
+    case EFFECT_TYPES.PRESSURE_COOKER:
     case EFFECT_TYPES.FORMAL_DINNER:
       return "Applies to: Everyone";
     case EFFECT_TYPES.LEFT_HAND:

@@ -150,6 +150,14 @@ export const gameData = {
         { name: "Two-Horse Race", instruction: "Pick two players and guess who has taken more drinks. Check Stats. Right: give 2. Wrong: drink 4.", minPlayers: 2 },
         { name: "Final Girl", instruction: "Pick another player and describe a horror movie scenario. They say what they would do, then the group votes on whether they survive. Survive: you drink 2. Die: they drink 2.", minPlayers: 2 },
         { name: "Dare Back", instruction: "Dare another player. They do it or dare you back. If they dare you back, do their dare or drink 4. If they do neither, they drink 3.", minPlayers: 2 },
+        { name: "Mild Toxic Trait", instruction: 'Share a mild "toxic trait" you have, like replying three days late. Anyone who shares it drinks 1. If nobody does, you drink 2.' },
+        { name: "Hard No", instruction: "Name something you would never try, no matter what. Anyone who would try it drinks 1." },
+        { name: "Overrated Ritual", instruction: "Name a tradition or trend you think is overrated. Anyone who disagrees drinks 1." },
+        { name: "Bad Habit Defender", instruction: "Share a bad habit you refuse to break and defend it in one sentence. If the group is convinced, give 2. If not, drink 2." },
+        { name: "Explain Yourselves", instruction: "Name something lots of people do that you don't understand. Anyone who does it has to defend it or drink 2." },
+        { name: "Conspiracy Corner", instruction: "Share a harmless conspiracy theory you half-believe. Anyone who also kind of believes it drinks 1. If nobody does, drink 2." },
+        { name: "Small Joys", instruction: "Name a tiny thing that makes you irrationally happy. Anyone who feels the same drinks 1. If nobody does, drink 2." },
+        { name: "Tiny Crisis", instruction: "Name a tiny thing that ruins your whole day. Anyone who relates drinks 1. If nobody does, drink 2." },
       ]
     }
   ],
@@ -267,6 +275,15 @@ export const gameData = {
       { name: "Birth Order", instruction: "Only children drink 2. Oldest siblings give 2. Youngest siblings drink 2. Middle children are safe." },
       { name: "Weekly Lowlights", instruction: "Everyone shares the worst moment of their week. The group picks the winner, who gives 3.", minPlayers: 2 },
       { name: "Who's Who", instruction: "Describe a player in three words without naming them. On three, everyone else points at who they think it is. Each correct guesser gives 2. Each wrong guesser drinks 1. If nobody is right, you drink 3.", minPlayers: 2 },
+      { name: "Survival Clock", instruction: "Name something to live without, like your phone, coffee or heating. On three, everyone says how long they'd last. The shortest time drinks 2. The longest has to justify it, and if the others don't buy it, they drink 3.", minPlayers: 2 },
+      { name: "New Law", instruction: "Propose one new law, serious or ridiculous. Everyone votes for or against at once. If it passes, give 3. If it fails, drink 3.", minPlayers: 2 },
+      { name: "Deal Breaker", instruction: 'Describe a perfect partner, job or apartment with one fatal flaw. On three, everyone votes "deal" or "no deal". The minority drinks 2.', minPlayers: 2 },
+      { name: "Ladder", instruction: "Going clockwise, each player drinks 1 more than the previous player, starting with you at 1. On your turn you can take a shot instead, which resets the count to 1. It ends after everyone has had two turns.", minPlayers: 2 },
+      { name: "Countdown", instruction: "Start at 15. Going clockwise, each player lowers the number by 1, 2 or 3 and drinks the amount they took off. Whoever brings it to 0 also takes a shot.", minPlayers: 2 },
+      { name: "Bomb", instruction: 'Secretly pick a number from 1 to 30. Going clockwise, players name a number, and you answer "higher" or "lower". Whoever hits the bomb drinks 5.', minPlayers: 2 },
+      { name: "Hit Me Baby One More Time", instruction: "Starting with you and going clockwise, each player rolls a d12 as many times as they want, adding up the total. Stop whenever you like. Go over 21 and you bust: drink 4. When everyone has played, the highest total gives 5. If the highest total is tied, all tied players give 5.", minPlayers: 2 },
+      { name: "Mulligan", instruction: "Everyone rolls a d12. Starting with you and going clockwise, each player can reroll as many times as they want, but every reroll costs 1 sip. Only your last roll counts. The lowest final roll drinks 4.", minPlayers: 2 },
+      { name: "Weird Flex", instruction: "Name something weird you do. On three, everyone shows thumbs up if they do it too. If nobody does, drink 3. If everyone does, give 3.", minPlayers: 2 },
 
     ]
   },
@@ -274,9 +291,20 @@ export const gameData = {
   special: {
     name: "Special Card",
     subcategories: [
+      {
+        name: "Inflation",
+        instruction: "For 4 turns, every Drink and Give amount is 1 higher.",
+        effect: { type: EFFECT_TYPES.INFLATION, turns: 4, global: true }
+      },
       { name: "Hitman", instruction: "Secretly write down a target. If someone else makes that player drink before your next turn, give 4. If not, drink 4." },
       { name: "Four or Fate", instruction: "Drink 4, or roll a d8 and drink the result.", action: ACTION_CODES.FOUR_OR_FATE },
+      { name: "Feeling Lucky?", instruction: "Roll a d12 as many times as you want, adding up the total. Stop at 18–21 and give 4. End up under 18 or over 21 and drink 4." },
       { name: "Safe or Spicy", instruction: "Choose one: give 3, or flip a coin. Heads: give 6. Tails: drink 6.", action: ACTION_CODES.SAFE_OR_SPICY },
+      {
+        name: "Pressure Cooker",
+        instruction: "A pot starts at 1 and grows by 1 every turn. On their own turn, any player can open it and flip a coin: heads, give the pot; tails, drink it. If nobody opens it within 7 turns, the last player drinks it.",
+        effect: { type: EFFECT_TYPES.PRESSURE_COOKER, turns: 7, global: true }
+      },
       { name: "Second Opinion", instruction: "Spin the wheel. You may drink 3 to spin again and keep the second result." },
       { name: "Wheel Veto", instruction: "Spin the wheel. Any one player may veto the result. If someone does, they spin instead and perform the new result. Otherwise, follow your original result.", minPlayers: 2 },
       { name: "Witching Hour", instruction: "If it's after midnight, everybody drinks 3. If not, you give 3." },
