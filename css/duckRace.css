@@ -6,19 +6,18 @@
 }
 
 .duck-race-tabs {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
   gap: 0.4rem;
 }
 
 .duck-race-tabs button {
-  min-height: 2.75rem;
-  padding: 0.4rem 0.65rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.7rem;
   border: 1px solid rgb(255 255 255 / 16%);
-  border-radius: 0.65rem;
+  border-radius: 0.5rem;
   background: rgb(255 255 255 / 6%);
   color: var(--text);
-  font: 800 0.9rem var(--font-display);
+  font: 800 0.875rem var(--font-display);
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -69,6 +68,7 @@
 .duck-race-tool .duck-race-lanes {
   position: relative;
   isolation: isolate;
+  overflow: clip;
   margin: 0;
   list-style: none;
   background: linear-gradient(105deg, #145467, #1f7381 60%, #216171);
