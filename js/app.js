@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initTimerModal();
   initCoinFlipModal({ state });
   initPlinkoModal({ state });
-  initDuckRaceModal();
+  initDuckRaceModal({ state });
   initRouletteModal({
     playClick: gameController.playRouletteClick,
     playShot: gameController.playRouletteShot

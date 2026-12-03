@@ -1,7 +1,20 @@
 import { systemRng } from '../utils/rng.js';
 import { bindTap } from '../utils/tap.js';
+import { getPlayerColorByIndex } from '../utils/playerColors.js';
 import { lockModalScroll, unlockModalScroll } from './modalScrollLock.js';
 import { openGameMenu } from './settingsMenu.js';
+
+function makeDuck(lane, speedMultiplier = 1) {
+  return {
+    lane,
+    name: lane.querySelector('.duck-race-name').textContent,
+    runner: lane.querySelector('.duck-race-runner'),
+    speedMultiplier,
+    position: 0,
+    speed: 0,
+    paceLeft: 0
+  };
+}
 
 function advanceRace(ducks, finishOrder, remaining, frameEnd) {
   while (remaining > 0 && finishOrder.length < ducks.length) {
@@ -39,29 +52,32 @@ function advanceRace(ducks, finishOrder, remaining, frameEnd) {
   }
 }
 
-export function initDuckRaceModal() {
+export function initDuckRaceModal({ state } = {}) {
   const modal = document.getElementById('duck-race-modal');
   const toggle = document.getElementById('duck-race-toggle');
   if (!modal || !toggle) return;
 
   const panel = modal.querySelector('.modal__panel');
-  const lanes = modal.querySelector('.duck-race-lanes');
+  const tabs = [document.getElementById('duck-race-classic-tab'), document.getElementById('duck-race-players-tab')];
+  const courses = [document.getElementById('duck-race-classic-course'), document.getElementById('duck-race-players-course')];
+  const [classicLanes, playerLanes] = courses.map((course) => course.querySelector('.duck-race-lanes'));
   const start = document.getElementById('duck-race-start');
+  const extraControls = document.getElementById('duck-race-extra-controls');
+  const addExtra = document.getElementById('duck-race-add-extra');
+  const removeExtra = document.getElementById('duck-race-remove-extra');
   const status = document.getElementById('duck-race-status');
   const timer = document.getElementById('duck-race-timer');
   const winnerDialog = document.getElementById('duck-race-winner');
   const placements = document.getElementById('duck-race-placements');
   const settingsToggle = document.getElementById('settings-toggle');
-  const ducks = Array.from(lanes.querySelectorAll('.duck-race-lane'), (lane) => ({
-    lane,
-    name: lane.querySelector('.duck-race-name').textContent,
-    runner: lane.querySelector('.duck-race-runner'),
-    speedMultiplier: Number(lane.dataset.speedMultiplier ?? 1),
-    position: 0,
-    speed: 0,
-    paceLeft: 0
-  }));
+  const classicDucks = Array.from(classicLanes.querySelectorAll('.duck-race-lane'), (lane) =>
+    makeDuck(lane, Number(lane.dataset.speedMultiplier ?? 1))
+  );
   const finishOrder = [];
+  let lanes = classicLanes;
+  let ducks = classicDucks;
+  let selectedTab = 0;
+  let extraDuckCount = 0;
   let frameId = null;
   let raceStartedAt = 0;
   let lastFrame = 0;
@@ -93,6 +109,66 @@ export function initDuckRaceModal() {
     frameId = null;
     delete lanes.dataset.racing;
     start.disabled = false;
+    updateExtraButtons();
+  }
+
+  function updateExtraButtons() {
+    addExtra.disabled = frameId !== null;
+    removeExtra.disabled = frameId !== null || extraDuckCount === 0;
+  }
+
+  function makeCustomDucks() {
+    const players = state?.players ?? [];
+    const racers = players.map(({ name }, index) => ({ name, color: getPlayerColorByIndex(players, index) }));
+    const playerNames = new Set(racers.map(({ name }) => name.toLowerCase()));
+    let extraNumber = 1;
+    for (let index = 0; index < extraDuckCount; index += 1) {
+      while (playerNames.has(`extra${extraNumber}`)) extraNumber += 1;
+      racers.push({ name: `extra${extraNumber}`, color: getPlayerColorByIndex([], extraNumber) });
+      extraNumber += 1;
+    }
+    const customDucks = racers.map(({ name, color }) => {
+      const lane = classicDucks[0].lane.cloneNode(true);
+      lane.className = 'duck-race-lane duck-race-lane--player';
+      lane.querySelector('.duck-race-name').textContent = name;
+      lane.style.setProperty('--duck-color', color);
+      return makeDuck(lane);
+    });
+    playerLanes.replaceChildren(...customDucks.map(({ lane }) => lane));
+    return customDucks;
+  }
+
+  function prepareRace() {
+    resetRace();
+    start.textContent = 'Start race';
+    start.disabled = ducks.length === 0;
+    status.textContent = ducks.length ? 'Ready' : 'Add a duck to start a race.';
+  }
+
+  function changeExtraDuckCount(change) {
+    const nextCount = extraDuckCount + change;
+    if (!isOpen() || selectedTab === 0 || frameId !== null || winnerDialog.open || nextCount < 0) return;
+    extraDuckCount = nextCount;
+    ducks = makeCustomDucks();
+    prepareRace();
+    updateExtraButtons();
+    if (removeExtra.disabled) addExtra.focus();
+  }
+
+  function selectTab(index) {
+    stopRace();
+    selectedTab = index;
+    tabs.forEach((tab, tabIndex) => {
+      const selected = tabIndex === index;
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      courses[tabIndex].hidden = !selected;
+    });
+    extraControls.hidden = index === 0;
+    lanes = index === 0 ? classicLanes : playerLanes;
+    ducks = index === 0 ? classicDucks : makeCustomDucks();
+    courses[index].scrollTop = 0;
+    prepareRace();
   }
 
   function frame(now) {
@@ -135,7 +211,7 @@ export function initDuckRaceModal() {
   }
 
   function startRace() {
-    if (!isOpen() || frameId !== null || winnerDialog.open) return;
+    if (!isOpen() || frameId !== null || winnerDialog.open || ducks.length === 0) return;
     resetRace();
     lanes.dataset.racing = 'true';
     status.textContent = 'Racing…';
@@ -144,12 +220,11 @@ export function initDuckRaceModal() {
     raceStartedAt = performance.now();
     lastFrame = raceStartedAt;
     frameId = requestAnimationFrame(frame);
+    updateExtraButtons();
   }
 
   function open() {
-    resetRace();
-    start.textContent = 'Start race';
-    status.textContent = 'Ready';
+    selectTab(0);
     modal.classList.add('is-open');
     modal.setAttribute('aria-hidden', 'false');
     toggle.setAttribute('aria-expanded', 'true');
@@ -179,6 +254,21 @@ export function initDuckRaceModal() {
     close();
     openGameMenu();
   });
+  tabs.forEach((tab, index) => {
+    bindTap(tab, () => {
+      if (index !== selectedTab) selectTab(index);
+      tab.focus();
+    });
+    tab.addEventListener('keydown', (event) => {
+      const nextTab = { ArrowLeft: 1 - index, ArrowRight: 1 - index, Home: 0, End: 1 }[event.key];
+      if (nextTab === undefined) return;
+      event.preventDefault();
+      if (nextTab !== selectedTab) selectTab(nextTab);
+      tabs[nextTab].focus();
+    });
+  });
+  bindTap(addExtra, () => changeExtraDuckCount(1));
+  bindTap(removeExtra, () => changeExtraDuckCount(-1));
   bindTap(start, startRace);
   bindTap(winnerDialog.querySelector('button'), () => winnerDialog.close());
 

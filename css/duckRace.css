@@ -1,7 +1,49 @@
 .duck-race-tool {
   display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 0.9rem;
   padding: 0.85rem clamp(0.55rem, 2.2vw, 1.2rem) 1rem;
+}
+
+.duck-race-controls {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.duck-race-tabs,
+.duck-race-extra-controls:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.duck-race-controls button {
+  min-height: 2rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: 0.5rem;
+  background: rgb(255 255 255 / 6%);
+  color: var(--text);
+  font: 800 0.875rem var(--font-display);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.duck-race-tabs button[aria-selected="true"] {
+  border-color: #63a3ad;
+  background: #10414c;
+  color: #cff5f3;
+}
+
+.duck-race-controls button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.duck-race-controls button:focus-visible,
+.duck-race-course:focus-visible {
+  outline: 2px solid #b7e2e2;
+  outline-offset: 2px;
 }
 
 .duck-race-course {
@@ -9,13 +51,16 @@
   --duck-start: calc(var(--duck-size) + 0.45rem);
   --duck-finish: 1.3rem;
   --duck-checker: 0.6rem;
-  overflow: hidden;
+  overflow: hidden auto;
   border: 1px solid #498b94;
   border-radius: 0.85rem;
   background: #0d404b;
 }
 
 .duck-race-markers {
+  position: sticky;
+  z-index: 3;
+  top: 0;
   display: flex;
   justify-content: space-between;
   padding: 0.48rem 0.55rem 0.46rem;
@@ -35,6 +80,7 @@
 .duck-race-tool .duck-race-lanes {
   position: relative;
   isolation: isolate;
+  overflow: clip;
   margin: 0;
   list-style: none;
   background: linear-gradient(105deg, #145467, #1f7381 60%, #216171);
@@ -78,20 +124,28 @@
 .duck-race-lane--yellow { --duck-color: #ffdd66; --duck-shadow: #d98e1c; --duck-delay: -310ms; }
 .duck-race-lane--mint { --duck-color: #72f1cd; --duck-shadow: #299c8b; --duck-delay: -470ms; }
 
+.duck-race-tool .duck-race-lane--player {
+  --duck-shadow: color-mix(in srgb, var(--duck-color), #102538 32%);
+  padding-bottom: calc(0.55rem + var(--duck-size) * 0.76);
+}
+
 .duck-race-name {
   position: relative;
   z-index: 2;
   display: inline-flex;
   align-items: center;
   gap: 0.36rem;
+  max-width: 100%;
   padding: 0.21rem 0.48rem;
   border-radius: 0.32rem;
   background: #0a3845;
   color: #eefbf9;
   font: 800 clamp(0.68rem, 2.6vw, 0.83rem) var(--font-display);
+  overflow-wrap: anywhere;
 }
 
 .duck-race-name::before {
+  flex-shrink: 0;
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
@@ -235,6 +289,8 @@
   position: fixed;
   inset: 0;
   width: min(24rem, calc(100vw - 1.5rem));
+  max-height: calc(100% - 1.5rem);
+  overflow-y: auto;
   margin: auto;
   padding: 1.3rem;
   border: 1px solid #568691;
@@ -275,6 +331,7 @@
   display: flex;
   justify-content: space-between;
   gap: 0.75rem;
+  overflow-wrap: anywhere;
 }
 
 .duck-race-finish-time {
