@@ -20,6 +20,7 @@ let actionHandler = null;
 let actionButtonUnbinds = [];
 let countdownInterval = null;
 let dismissible = true;
+const deferredDialogs = [];
 const VALID_VARIANTS = new Set(['normal', 'ditto', 'penalty', 'choice', 'savior']);
 const VALID_ACTION_VARIANTS = new Set(['primary', 'secondary', 'danger']);
 
@@ -148,6 +149,7 @@ function closeModal(restoreFocus = true) {
   clearActionButtons(actionsEl);
 
   const handler = closeHandler;
+  returnFocusEl = null;
   closeHandler = null;
   actionHandler = null;
   dismissible = true;
@@ -159,7 +161,9 @@ function closeModal(restoreFocus = true) {
     }
   }
 
-  returnFocusEl = null;
+  if (!isOpen(modal) && deferredDialogs.length > 0) {
+    showCardActionModal(deferredDialogs.shift());
+  }
 }
 
 export function initCardActionModal() {
@@ -185,18 +189,7 @@ export function initCardActionModal() {
   initialized = true;
 }
 
-export function showCardActionModal({
-  title = 'Card Action',
-  message = '',
-  fallbackMessage = 'Check Card History for details.',
-  variant = 'normal',
-  dismissible: canDismiss = true,
-  actions = [],
-  countdownSeconds = 0,
-  closeLabel = 'Close',
-  onClose = null,
-  onAction = null
-} = {}) {
+export function showCardActionModal(options = {}) {
   initCardActionModal();
 
   const {
@@ -209,6 +202,24 @@ export function showCardActionModal({
     closeBottomEl
   } = refs();
   if (!modal || !panel || !messageEl || !actionsEl) return;
+
+  if (options.deferIfOpen && isOpen(modal)) {
+    deferredDialogs.push(options);
+    return;
+  }
+
+  const {
+    title = 'Card Action',
+    message = '',
+    fallbackMessage = 'Check Card History for details.',
+    variant = 'normal',
+    dismissible: canDismiss = true,
+    actions = [],
+    countdownSeconds = 0,
+    closeLabel = 'Close',
+    onClose = null,
+    onAction = null
+  } = options;
 
   const safeTitle = String(title || '').trim() || 'Card Action';
   const fallback = String(fallbackMessage || '').trim();
@@ -277,6 +288,8 @@ export function showCardActionModal({
           keepOpen = true;
           console.error('Card action modal option handler failed.', err);
         }
+
+        if (!actionsEl.contains(button)) return;
 
         if (keepOpen || action.closeOnSelect === false) {
           toggleActionButtonsDisabled(actionsEl, false);

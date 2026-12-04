@@ -2,9 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createChoiceFlow } from '../js/game/controller/cardHandlers/choiceFlow.js';
+import { runSpecialAction } from '../js/game/controller/specialActions.js';
+import { advanceTurnOrder } from '../js/logic/turnOrder.js';
 import { importFresh, installDom } from './domHarness.js';
 
-function createHarness() {
+function createHarness({
+  showAction = () => {},
+  advanceTurn = (state) => {
+    state.currentPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
+  }
+} = {}) {
   const state = {
     choiceSelection: { active: false, pending: null },
     currentPlayerIndex: 0,
@@ -30,13 +37,14 @@ function createHarness() {
     rollPenaltyCard: () => {},
     openActionScreen: (title, message, options = {}) => {
       actionScreens.push({ title, message, options });
+      showAction({ title, message, ...options });
     },
     resetCards: () => {
       counts.resetCards += 1;
     },
     nextPlayer: () => {
       counts.nextPlayer += 1;
-      state.currentPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
+      advanceTurn(state, (line) => logs.push(String(line)));
     },
     unlockUI: () => {
       counts.unlockUI += 1;
@@ -50,6 +58,24 @@ function createHarness() {
   });
 
   return { state, logs, actionScreens, counts, flow };
+}
+
+function addCardActionModal(document) {
+  const modal = document.createElement('div');
+  modal.id = 'card-action-modal';
+  const panel = document.createElement('div');
+  panel.className = 'modal__panel';
+  const title = document.createElement('h2');
+  title.id = 'card-action-title';
+  const message = document.createElement('div');
+  message.id = 'card-action-message';
+  const actions = document.createElement('div');
+  actions.id = 'card-action-actions';
+  panel.append(title, message, actions);
+  modal.appendChild(panel);
+  document.body.appendChild(modal);
+  document.body.matches = () => false;
+  return { modal, title, message, actions };
 }
 
 test('choice flow runs selection and advances turn', () => {
@@ -104,18 +130,7 @@ test('card action countdown reveals the portrait options after 30 seconds', asyn
     const { showCardActionModal, closeCardActionModal } = await importFresh('../js/ui/cardActionModal.js', import.meta.url);
     t.mock.timers.enable({ apis: ['Date', 'setInterval'], now: 0 });
 
-    const modal = dom.document.createElement('div');
-    modal.id = 'card-action-modal';
-    const panel = dom.document.createElement('div');
-    panel.className = 'modal__panel';
-    const message = dom.document.createElement('div');
-    message.id = 'card-action-message';
-    const actions = dom.document.createElement('div');
-    actions.id = 'card-action-actions';
-    panel.append(message, actions);
-    modal.appendChild(panel);
-    dom.document.body.appendChild(modal);
-    dom.document.activeElement = null;
+    const { message, actions } = addCardActionModal(dom.document);
 
     showCardActionModal({
       title: 'Speed Portrait',
@@ -136,4 +151,79 @@ test('card action countdown reveals the portrait options after 30 seconds', asyn
   } finally {
     dom.cleanup();
   }
+});
+
+test('Bombur waits for Drawing Straws to give the selected player an extra turn', async (t) => {
+  const dom = installDom();
+  t.after(dom.cleanup);
+  const { showCardActionModal, closeCardActionModal } = await importFresh('../js/ui/cardActionModal.js', import.meta.url);
+  const { modal, title, actions } = addCardActionModal(dom.document);
+  const { state, counts, flow } = createHarness({
+    showAction: showCardActionModal,
+    advanceTurn: advanceTurnOrder
+  });
+  state.players.push({ name: 'B' }, { name: 'C' });
+  const { choice } = runSpecialAction('DRAWING_STRAWS', { state });
+  assert.equal(flow.startChoiceSelection(choice), true);
+
+  showCardActionModal({
+    title: 'Corner Hit',
+    message: 'Everyone takes 1 shot.',
+    variant: 'penalty',
+    deferIfOpen: true
+  });
+
+  assert.equal(title.textContent, 'Drawing Straws');
+  assert.equal(state.choiceSelection.active, true);
+  const playerButton = actions.querySelectorAll('button')[2];
+  assert.equal(playerButton.textContent, 'C');
+  dom.click(playerButton);
+  await dom.flush();
+
+  assert.equal(state.choiceSelection.active, false);
+  assert.equal(state.currentPlayerIndex, 2);
+  assert.equal(state.resumeTurnIndex, 1);
+  assert.equal(counts.nextPlayer, 1);
+  assert.equal(title.textContent, 'Corner Hit');
+  assert.equal(modal.classList.contains('is-open'), true);
+
+  closeCardActionModal();
+  assert.equal(modal.classList.contains('is-open'), false);
+});
+
+test('a deferred Bombur dialog waits for a follow-up choice and its result', async (t) => {
+  const dom = installDom();
+  t.after(dom.cleanup);
+  const { showCardActionModal, closeCardActionModal } = await importFresh('../js/ui/cardActionModal.js', import.meta.url);
+  const { title, actions } = addCardActionModal(dom.document);
+
+  showCardActionModal({
+    title: 'Choose an action',
+    dismissible: false,
+    actions: [{ id: 'target', label: 'Pick a target' }],
+    onAction: () => {
+      showCardActionModal({
+        title: 'Pick a target',
+        dismissible: false,
+        actions: [{ id: 'target_b', label: 'B' }],
+        onAction: () => {
+          showCardActionModal({ title: 'Result' });
+          return false;
+        }
+      });
+      return false;
+    }
+  });
+  showCardActionModal({ title: 'Corner Hit', deferIfOpen: true });
+
+  dom.click(actions.querySelector('button'));
+  await dom.flush();
+  assert.equal(title.textContent, 'Pick a target');
+  dom.click(actions.querySelector('button'));
+  await dom.flush();
+  assert.equal(title.textContent, 'Result');
+
+  closeCardActionModal();
+  assert.equal(title.textContent, 'Corner Hit');
+  closeCardActionModal();
 });

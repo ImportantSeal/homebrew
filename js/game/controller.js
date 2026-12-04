@@ -564,6 +564,7 @@ const dvdBouncer = createDvdBouncer({
       `Bombur landed perfectly on ${cornerLabel}. Everyone takes 1 shot.`,
       {
         variant: 'penalty',
+        deferIfOpen: true,
         closeLabel: 'Cheers'
       }
     );
