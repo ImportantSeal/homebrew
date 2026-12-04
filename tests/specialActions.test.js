@@ -153,7 +153,7 @@ test('PENALTY_ALL_MANUAL queues one shared penalty roll for all players', () => 
   assert.equal(state.penaltyGroup?.mode, 'shared');
   assert.deepEqual(state.penaltyGroup?.queue, [0, 1, 2]);
   assert.equal(state.penaltyGroup?.cursor, 0);
-  assert.ok(lines.some((line) => line.includes('Fun for whole family: roll the Penalty Deck once')));
+  assert.ok(lines.some((line) => line.includes('Fun for Whole Family: roll the Penalty Deck once')));
 });
 
 test('SHARE_PENALTY_LOCKED arms share flow and keeps turn pending', () => {

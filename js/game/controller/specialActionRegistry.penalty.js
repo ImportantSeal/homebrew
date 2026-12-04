@@ -164,7 +164,7 @@ function handlePenaltyAllManual(context) {
     log,
     allPlayerIndexes(state),
     currentPlayerIndex,
-    "Fun for whole family: roll the Penalty Deck once; the same penalty applies to everyone."
+    "Fun for Whole Family: roll the Penalty Deck once; the same penalty applies to everyone."
   );
   return { endTurn: false };
 }

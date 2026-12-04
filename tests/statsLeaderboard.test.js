@@ -66,7 +66,7 @@ test('resolveStatsLeaderboardTopic maps known stats cards and mystery pick wordi
   assert.equal(
     resolveStatsLeaderboardTopic(
       'Least Drunk Drinks',
-      'The player with the fewest drinks so far drinks one.'
+      'The player with the fewest drinks so far drinks 1.'
     ),
     'drinks_taken_min'
   );

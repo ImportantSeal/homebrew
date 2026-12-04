@@ -46,7 +46,7 @@ export const gameData = {
         { name: "Hot Take", instruction: "Share one hot take. Vote: if the majority disagrees, drink 2; otherwise give 2." },
         { name: "Riddle Me", instruction: "Ask a riddle. First correct solver gives 2. If nobody solves it, you drink 2." },
         { name: "Guess the Number", instruction: "Hold 1-5 fingers behind your back. Closest guess gives 1; exact guess gives 2." },
-        { name: "No hands", instruction: "Take a shot without using your hands." },
+        { name: "No Hands", instruction: "Take a shot without using your hands." },
         { name: "Biggest Red Flag", instruction: "Share one big red flag in relationships." },
         { name: "Biggest Green Flag", instruction: "Share one big green flag in relationships." },
         { name: "Red Flag Redemption", instruction: "Name one red flag you used to have but fixed. If you cannot name one, drink 2." },
@@ -206,8 +206,8 @@ export const gameData = {
       { name: "Lowest Fingers", instruction: "Everyone secretly chooses 0–5 fingers. Reveal together. Lowest number drinks 2. Anyone who matches another player drinks 1 extra." },
       { name: "Glance & Sip", instruction: "Everyone looks at the same person (count to 3). Most looked-at drinks 3." },
       { name: "Show Most Recent Picture", instruction: "Everyone shows their most recent picture." },
-      { name: "Race to the bottom", instruction: "The last player to finish their drink must take a shot." },
-      { name: "Hands up", instruction: "Last player to raise a hand drinks as many sips as there are hands in the room." },
+      { name: "Race to the Bottom", instruction: "The last player to finish their drink must take a shot." },
+      { name: "Hands Up", instruction: "Last player to raise a hand drinks as many sips as there are hands in the room." },
       { name: "Group Selfie", instruction: "Take a group selfie together." },
       { name: "Fast Hands", instruction: "First player to take a sip gives 4 drinks total to others." },
       { name: "Matching Drink Check", instruction: "Everyone drinking the same beverage as you drinks 1. If nobody matches, you drink 1." },
@@ -217,8 +217,8 @@ export const gameData = {
       { name: "Five-Word Movie Pitch", instruction: "Describe a movie in exactly five words. First correct guess gives 4. If nobody guesses, you drink 2." },
       { name: "Drinking Pot (d20)", instruction: "Everyone commits 1-6 drinks to the pot. Then everyone rolls a d20; the lowest roll drinks the entire pot. If there is a tie for lowest, tied players re-roll until one loser remains." },
       { name: "Share a Secret", instruction: "Everyone shares one secret. If your secret is voted lame, drink 1." },
-      { name: "On your feet!", instruction: "Everyone stands up. Last one standing drinks 1." },
-      { name: "Hear me out", instruction: "Everyone reveals their 'hear me out' crush." },
+      { name: "On Your Feet!", instruction: "Everyone stands up. Last one standing drinks 1." },
+      { name: "Hear Me Out", instruction: "Everyone reveals their 'hear me out' crush." },
       { name: "Two Truths and a Lie", instruction: "Say two truths and one lie. Everyone that guesses the lie correctly gives 1." },
       { name: "Unpopular Opinion", instruction: "Share one unpopular opinion. If nobody agrees, drink 1. If everyone agrees, drink 3." },
       { name: "Silent Agreement", instruction: "State one opinion. Everyone who agrees drinks 1. No discussion." },
@@ -319,13 +319,13 @@ export const gameData = {
       { name: "Mini King", instruction: "Everyone adds to the King's Cup. You drink the King's Cup." },
       { name: "Everybody Drink", instruction: "Everybody drinks 1 and clinks glasses.", action: ACTION_CODES.EVERYBODY_DRINK_CLINK },
       { name: "Double Social", instruction: "Everyone drinks two." },
-      { name: "Youngest Drinks", instruction: "The youngest player drinks one." },
-      { name: "Respect Your Elders", instruction: "The oldest player drinks one." },
+      { name: "Youngest Drinks", instruction: "The youngest player drinks 1." },
+      { name: "Respect Your Elders", instruction: "The oldest player drinks 1." },
       { name: "Shield Check", instruction: "If you hold any item, give 2. If you hold none, drink 2.", itemRelated: true },
       { name: "Crowd Tax", instruction: "If there are 6+ players, everybody drinks 2. Otherwise, everybody drinks 1." },
       {
-        name: "Quick Notification Curse (6 Rounds)",
-        instruction: "For the next 6 rounds, if your phone gets a notification, you drink 1.",
+        name: "Quick Notification Curse (6 Turns)",
+        instruction: "For the next 6 turns, if your phone gets a notification, you drink 1.",
         effect: { type: EFFECT_TYPES.NOTIFICATION_CURSE, turns: 6 }
       },
       {
@@ -566,7 +566,7 @@ export const gameData = {
       },
       {
         name: "Lightweight Tax",
-        instruction: "The player with the fewest drinks so far drinks one.",
+        instruction: "The player with the fewest drinks so far drinks 1.",
         leaderboardTopic: "drinks_taken_min"
       },
       {
@@ -580,9 +580,9 @@ export const gameData = {
         instruction: "The drunkest player gives out 3 drinks.",
         leaderboardTopic: "drinks_taken_max"
       },
-      { name: "Table for One", instruction: "All single players drink one." },
+      { name: "Table for One", instruction: "All single players drink 1." },
       { name: "Love Tax", instruction: "All players in a relationship drink 2." },
-      { name: "Flush Fund", instruction: "The player who last used the bathroom drinks one." },
+      { name: "Flush Fund", instruction: "The player who last used the bathroom drinks 1." },
       { name: "Lilo and Stitch", instruction: "If you have siblings, drink as many sips as the total number of your siblings." },
       { name: "Sloth", instruction: "Lie on your back and drink." },
       { name: "To The Western Sky", instruction: "The player to your left must drink." },
@@ -592,7 +592,7 @@ export const gameData = {
       { name: "Battery Debt", instruction: "Everyone shows phone battery %. Lowest battery drinks the difference to the highest battery (rounded down, max 8)." },
       {
         name: "Notification Curse",
-        instruction: "For the next 10 rounds, if your phone gets a notification, you drink 1.",
+        instruction: "For the next 10 turns, if your phone gets a notification, you drink 1.",
         effect: { type: EFFECT_TYPES.NOTIFICATION_CURSE, turns: 10 }
       },
       { name: "Most Recent Sip", instruction: "The person who last took a sip drinks 3." },
@@ -612,23 +612,23 @@ export const gameData = {
         effect: { type: EFFECT_TYPES.LIE_MODE, turns: 4, needsTarget: true }
       },
       {
-        name: "Domino Curse (6 Rounds)",
-        instruction: "Pick one player (you may choose yourself). For the next 6 rounds, whenever they drink, all other players drink 1.",
+        name: "Domino Curse (6 Turns)",
+        instruction: "Pick one player (you may choose yourself). For the next 6 turns, whenever they drink, all other players drink 1.",
         effect: { type: EFFECT_TYPES.DOMINO_CURSE, turns: 6, needsTarget: true }
       },
       {
-        name: "Nemesis Mark (3 Rounds)",
-        instruction: "Pick one nemesis for 3 rounds. Whenever they drink, you may give 1.",
+        name: "Nemesis Mark (3 Turns)",
+        instruction: "Pick one nemesis for 3 turns. Whenever they drink, you may give 1.",
         effect: { type: EFFECT_TYPES.NEMESIS_MARK, turns: 3, needsTarget: true }
       },
       {
-        name: "Forbidden Word (8 Rounds)",
-        instruction: "Set one forbidden word for 8 rounds. Anyone saying it drinks 1.",
+        name: "Forbidden Word (8 Turns)",
+        instruction: "Set one forbidden word for 8 turns. Anyone saying it drinks 1.",
         effect: { type: EFFECT_TYPES.FORBIDDEN_WORD, turns: 8 }
       },
       {
-        name: "Question Master (6 Rounds)",
-        instruction: "You are Question Master for 6 rounds. If someone answers your question directly, they drink 2.",
+        name: "Question Master (6 Turns)",
+        instruction: "You are Question Master for 6 turns. If someone answers your question directly, they drink 2.",
         effect: { type: EFFECT_TYPES.QUESTION_MASTER, turns: 6 }
       },
       {
@@ -646,9 +646,9 @@ export const gameData = {
         instruction: "Reveal a Penalty card now and share that same penalty with one other player.",
         action: ACTION_CODES.SHARE_PENALTY_LOCKED
       },
-      { name: "Fun for whole family", instruction: "Roll the Penalty deck once. The same penalty applies to all players.", action: ACTION_CODES.PENALTY_ALL_MANUAL },
-      { name: "Water break", instruction: "Drink some water... or take a shot, it's your life." },
-      { name: "Little unfair", instruction: "If you have an item, give out 3 drinks. If not, drink 3.", itemRelated: true },
+      { name: "Fun for Whole Family", instruction: "Roll the Penalty deck once. The same penalty applies to all players.", action: ACTION_CODES.PENALTY_ALL_MANUAL },
+      { name: "Water Break", instruction: "Drink some water... or take a shot, it's your life." },
+      { name: "Little Unfair", instruction: "If you have an item, give out 3 drinks. If not, drink 3.", itemRelated: true },
       {
         name: "Clean Sheet Punishment",
         instruction: "If your Penalties are 0, draw a Penalty Card.",
@@ -803,7 +803,7 @@ export const gameData = {
       },
       {
         name: "King's Tax",
-        instruction: "Choose a temporary king for six rounds (you may choose yourself). Anyone who interrupts the king drinks 2.",
+        instruction: "Choose a temporary king for six turns (you may choose yourself). Anyone who interrupts the king drinks 2.",
         effect: { type: EFFECT_TYPES.KINGS_TAX, turns: 6, needsTarget: true }
       },
       {
@@ -883,12 +883,12 @@ export const gameData = {
         effect: { type: EFFECT_TYPES.NO_PHONE_TOUCH, turns: 10 }
       },
       {
-        name: "Drink Buddy (Pick a target)",
+        name: "Drink Buddy (Pick a Target)",
         instruction: "Pick a player (you may choose yourself). For the next 6 turns, that player drinks whenever YOU drink.",
         effect: { type: EFFECT_TYPES.DRINK_BUDDY, turns: 6, needsTarget: true }
       },
       {
-        name: "Ditto Magnet (Pick a target)",
+        name: "Ditto Magnet (Pick a Target)",
         instruction: "Pick a player (you may choose yourself). For the next 5 turns, if Ditto triggers for anyone, they take a Shot.",
         effect: { type: EFFECT_TYPES.DITTO_MAGNET, turns: 5, needsTarget: true }
       }

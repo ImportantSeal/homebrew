@@ -76,7 +76,7 @@ test('isPenaltyCardInstructionText matches single and group penalty instructions
 test('shouldTriggerPenaltyPreview only for immediate penalty reveal instructions', () => {
   assert.equal(
     shouldTriggerPenaltyPreview(
-      'Fun for whole family',
+      'Fun for Whole Family',
       'Roll the Penalty deck. The penalty applies to all players.',
       ''
     ),
@@ -101,7 +101,7 @@ test('shouldTriggerPenaltyPreview only for immediate penalty reveal instructions
   assert.equal(
     shouldTriggerPenaltyPreview(
       'Notification Curse',
-      "For the next 10 rounds, 'notification' means taking a Penalty card.",
+      "For the next 10 turns, 'notification' means taking a Penalty card.",
       ''
     ),
     false
@@ -136,7 +136,7 @@ test('shouldWaitForPenaltyDeckRoll matches only immediate penalty deck instructi
   assert.equal(
     shouldWaitForPenaltyDeckRoll(
       'Notification Curse',
-      "For the next 10 rounds, 'notification' means taking a Penalty card.",
+      "For the next 10 turns, 'notification' means taking a Penalty card.",
       ''
     ),
     false
