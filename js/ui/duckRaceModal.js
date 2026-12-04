@@ -1,8 +1,10 @@
 import { systemRng } from '../utils/rng.js';
+import { createBag } from '../utils/random.js';
 import { bindTap } from '../utils/tap.js';
 import { getPlayerColorByIndex } from '../utils/playerColors.js';
 import { lockModalScroll, unlockModalScroll } from './modalScrollLock.js';
 import { openGameMenu } from './settingsMenu.js';
+import { DUCK_RACE_HATS } from './duckRaceHats.js';
 
 function makeDuck(lane, speedMultiplier = 1) {
   return {
@@ -74,6 +76,8 @@ export function initDuckRaceModal({ state } = {}) {
     makeDuck(lane, Number(lane.dataset.speedMultiplier ?? 1))
   );
   const finishOrder = [];
+  const hatBag = createBag(DUCK_RACE_HATS);
+  const customHats = [];
   let lanes = classicLanes;
   let ducks = classicDucks;
   let selectedTab = 0;
@@ -127,11 +131,26 @@ export function initDuckRaceModal({ state } = {}) {
       racers.push({ name: `extra${extraNumber}`, color: getPlayerColorByIndex([], extraNumber) });
       extraNumber += 1;
     }
-    const customDucks = racers.map(({ name, color }) => {
+    const customDucks = racers.map(({ name, color }, index) => {
       const lane = classicDucks[0].lane.cloneNode(true);
       lane.className = 'duck-race-lane duck-race-lane--player';
       lane.querySelector('.duck-race-name').textContent = name;
       lane.style.setProperty('--duck-color', color);
+      customHats[index] ??= hatBag.next();
+      const hat = document.createElement('span');
+      hat.className = 'duck-race-hat';
+      hat.dataset.hat = customHats[index];
+      const duck = lane.querySelector('.duck-race-duck');
+      if (hat.dataset.hat === 'tiny-duck') {
+        const tinyDuck = duck.cloneNode(true);
+        tinyDuck.classList.add('duck-race-duck--tiny');
+        hat.append(tinyDuck);
+      } else if (hat.dataset.hat === 'viking-helmet') {
+        const shell = document.createElement('span');
+        shell.className = 'duck-race-viking-shell';
+        hat.append(shell);
+      }
+      duck.append(hat);
       return makeDuck(lane);
     });
     playerLanes.replaceChildren(...customDucks.map(({ lane }) => lane));
@@ -224,6 +243,8 @@ export function initDuckRaceModal({ state } = {}) {
   }
 
   function open() {
+    hatBag.reset();
+    customHats.length = 0;
     selectTab(0);
     modal.classList.add('is-open');
     modal.setAttribute('aria-hidden', 'false');

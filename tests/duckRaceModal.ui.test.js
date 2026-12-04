@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { initDuckRaceModal } from '../js/ui/duckRaceModal.js';
+import { DUCK_RACE_HATS } from '../js/ui/duckRaceHats.js';
 import { systemRng } from '../js/utils/rng.js';
 import { installDom } from './domHarness.js';
 
@@ -41,11 +42,20 @@ function setupRace(t, state = { players: [] }) {
   results.showModal = () => { results.open = true; };
   results.close = () => { results.open = false; };
 
+  function addDuck(parent) {
+    const duck = addElement(parent, 'span', { className: 'duck-race-duck' });
+    addElement(duck, 'span', { className: 'duck-race-duck__head' });
+    addElement(duck, 'span', { className: 'duck-race-duck__wing' });
+    duck.cloneNode = () => addDuck(null);
+    return duck;
+  }
+
   function addLane(parent, text, speed) {
     const lane = addElement(parent, 'li', { className: 'duck-race-lane' });
     lane.dataset.speedMultiplier = speed;
     addElement(lane, 'span', { className: 'duck-race-name', text });
-    addElement(lane, 'span', { className: 'duck-race-runner' });
+    const runner = addElement(lane, 'span', { className: 'duck-race-runner' });
+    addDuck(runner);
     return lane;
   }
 
@@ -193,4 +203,43 @@ test('Custom Mode adds and removes extra ducks and includes them in the results'
   dom.click(removeExtra);
   assert.equal(removeExtra.disabled, true);
   assert.deepEqual(getLaneNames(), ['Aino']);
+});
+
+test('Duck Race deals hats to Custom ducks once per opening', (t) => {
+  const players = ['Aino', 'Kai'].map((name) => ({ name }));
+  const { dom, toggle, classicTab, playersTab, classicCourse, playerLanes, addExtra,
+    start } = setupRace(t, { players });
+  const hats = () => Array.from(playerLanes.children, (lane) =>
+    lane.querySelector('.duck-race-hat').dataset.hat
+  );
+
+  assert.equal(classicCourse.querySelector('.duck-race-hat'), null);
+  dom.click(playersTab);
+  const initial = hats();
+  dom.click(addExtra);
+  const withExtra = hats();
+  assert.deepEqual(withExtra.slice(0, 2), initial);
+  assert.equal(new Set(withExtra).size, 3);
+  assert.ok(withExtra.every((hat) => DUCK_RACE_HATS.includes(hat)));
+  dom.click(classicTab);
+  dom.click(playersTab);
+  assert.deepEqual(hats(), withExtra);
+  dom.click(start);
+  assert.deepEqual(hats(), withExtra);
+
+  systemRng.nextFloat.mock.mockImplementation(() => 0);
+  dom.click(toggle);
+  dom.click(toggle);
+  assert.equal(classicCourse.querySelector('.duck-race-hat'), null);
+  dom.click(playersTab);
+  assert.notDeepEqual(hats(), withExtra);
+
+  for (let index = withExtra.length; index < DUCK_RACE_HATS.length; index += 1) {
+    dom.click(addExtra);
+  }
+  assert.deepEqual(new Set(hats()), new Set(DUCK_RACE_HATS));
+  const tinyDuck = playerLanes.querySelector('.duck-race-duck--tiny');
+  assert.equal(tinyDuck.parentNode.dataset.hat, 'tiny-duck');
+  assert.ok(tinyDuck.querySelector('.duck-race-duck__head'));
+  assert.equal(tinyDuck.querySelector('.duck-race-hat'), null);
 });
