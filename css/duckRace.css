@@ -126,7 +126,10 @@
 
 .duck-race-tool .duck-race-lane--player {
   --duck-shadow: color-mix(in srgb, var(--duck-color), #102538 32%);
-  padding-bottom: calc(0.55rem + var(--duck-size) * 0.76);
+  display: flex;
+  align-items: flex-end;
+  min-height: calc(1.2rem + var(--duck-size) * 1.3);
+  padding-bottom: 0.15rem;
 }
 
 .duck-race-name {
@@ -142,6 +145,12 @@
   color: #eefbf9;
   font: 800 clamp(0.68rem, 2.6vw, 0.83rem) var(--font-display);
   overflow-wrap: anywhere;
+}
+
+.duck-race-lane--player .duck-race-name {
+  z-index: 3;
+  padding-block: 0.14rem;
+  line-height: 1;
 }
 
 .duck-race-name::before {
@@ -167,6 +176,10 @@
   bottom: 0.29rem;
   height: calc(var(--duck-size) * 0.76);
   pointer-events: none;
+}
+
+.duck-race-lane--player .duck-race-runner {
+  bottom: 0.95rem;
 }
 
 .duck-race-runner::before {
@@ -238,7 +251,364 @@
   transform: rotate(9deg);
 }
 
-.duck-race-lanes[data-racing] .duck-race-duck {
+.duck-race-hat {
+  position: absolute;
+  z-index: 1;
+  filter: drop-shadow(0 1px 1px rgb(10 25 37 / 42%));
+  pointer-events: none;
+}
+
+.duck-race-hat::before,
+.duck-race-hat::after {
+  position: absolute;
+  content: '';
+}
+
+.duck-race-hat[data-hat="cowboy"] {
+  inset: -35% 4% 78% 29%;
+  transform: rotate(-8deg);
+}
+
+.duck-race-hat[data-hat="cowboy"]::before {
+  inset: 0 22% 13%;
+  border-radius: 30% 26% 12% 12%;
+  background:
+    radial-gradient(ellipse at 42% 0, #713824 0 20%, transparent 42%),
+    linear-gradient(#e2a35d, #a9512d 70%, #62331e 72% 88%, #c07a43 90%);
+}
+
+.duck-race-hat[data-hat="cowboy"]::after {
+  inset: 54% 0 0;
+  border-radius: 0 0 48% 40% / 0 0 80% 75%;
+  background: linear-gradient(172deg, #f3ba73, #c17a3e 60%, #8c472b);
+  clip-path: polygon(0 4%, 14% 18%, 25% 51%, 57% 59%, 81% 38%, 98% 0, 100% 44%, 90% 78%, 64% 99%, 31% 96%, 7% 66%);
+}
+
+.duck-race-hat[data-hat="fedora"] {
+  inset: -28% 8% 79% 32%;
+  transform: rotate(-8deg);
+}
+
+.duck-race-hat[data-hat="fedora"]::before {
+  inset: 1% 26% 21% 19%;
+  border-radius: 33% 24% 14% 12%;
+  background:
+    radial-gradient(ellipse at 57% 5%, #343350 0 16%, transparent 39%),
+    linear-gradient(106deg, #a9a8b9, #575873 72%, #363851);
+}
+
+.duck-race-hat[data-hat="fedora"]::after {
+  inset: 63% 0 0;
+  border-radius: 42% 51% 32% 38%;
+  background: linear-gradient(#28243c 0 36%, #918ca9 40%, #4c4864);
+}
+
+.duck-race-hat[data-hat="santa"] {
+  inset: -55% 18% 78% 23%;
+  transform: rotate(-8deg);
+}
+
+.duck-race-hat[data-hat="santa"]::before {
+  inset: 8% 7% 12% 15%;
+  background: linear-gradient(135deg, #f96765, #d52d40 65%, #a32238);
+  clip-path: polygon(22% 0, 100% 100%, 9% 100%);
+}
+
+.duck-race-hat[data-hat="santa"]::after {
+  inset: 0;
+  background:
+    radial-gradient(circle closest-side, #fffdf6 68%, #d7ecf2 92%, transparent 100%) 27% 0 / 24% 25% no-repeat,
+    radial-gradient(ellipse closest-side, #fffdf6 65%, #cce3ec 96%, transparent 100%) 100% 100% / 86% 32% no-repeat;
+}
+
+.duck-race-duck:has(> [data-hat="racing-helmet"])::after,
+.duck-race-duck:has(> [data-hat="racing-helmet"]) > .duck-race-duck__head {
+  visibility: hidden;
+}
+
+.duck-race-hat[data-hat="racing-helmet"] {
+  inset: -13% -1% 32% 35%;
+  border-radius: 54% 46% 35% 43% / 55% 52% 32% 41%;
+  background:
+    radial-gradient(ellipse at 33% 18%, rgb(255 255 255 / 85%), transparent 36%),
+    linear-gradient(124deg, #148bb2 0 32%, #e8fbff 33% 42%, #5abbe0 43% 48%, #1685af 49% 100%);
+  box-shadow: inset 0 -2px #146087;
+}
+
+.duck-race-hat[data-hat="racing-helmet"]::before {
+  inset: 31% 0 28% 24%;
+  border-radius: 48% 23% 30% 43% / 47% 50% 32% 40%;
+  background: linear-gradient(163deg, #162e4e 12%, #467c9d 36%, #19314d 52%, #0c1932 80%);
+  box-shadow: inset 0 -1px #8cd8e1;
+}
+
+.duck-race-hat[data-hat="racing-helmet"]::after {
+  inset: 75% 15% 13% 64%;
+  border-radius: 30%;
+  background: repeating-linear-gradient(90deg, #0b567a 0 22%, transparent 22% 38%);
+  transform: rotate(-5deg);
+}
+
+.duck-race-hat[data-hat="beanie"] {
+  inset: -40% 14% 78% 37%;
+  background: radial-gradient(circle at 46% 17%, #ffa6bf 0 14%, #e86999 15% 20%, transparent 21%);
+  transform: rotate(-9deg);
+}
+
+.duck-race-hat[data-hat="beanie"]::before {
+  inset: 25% 4% 12%;
+  border-radius: 54% 50% 19% 17% / 85% 83% 18% 14%;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 11%, rgb(88 26 104 / 20%) 12% 17%),
+    linear-gradient(120deg, #ef81b2, #c74786 65%, #972c6c);
+}
+
+.duck-race-hat[data-hat="beanie"]::after {
+  inset: 70% 0 0;
+  border-radius: 20% 18% 25% 25%;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 8%, rgb(125 30 88 / 26%) 9% 12%),
+    linear-gradient(#ffacc9, #dc6098);
+}
+
+.duck-race-hat[data-hat="ushanka"] {
+  inset: -29% 10% 64% 33%;
+  transform: rotate(-5deg);
+}
+
+.duck-race-hat[data-hat="ushanka"]::before {
+  inset: 0 1% 32% 0;
+  border-radius: 48% 43% 16% 26% / 65% 54% 26% 30%;
+  background: linear-gradient(105deg, #735743 0 65%, #c7a984 67% 91%, #a78263);
+  box-shadow: inset 0 -2px rgb(61 37 26 / 35%);
+}
+
+.duck-race-hat[data-hat="ushanka"]::after {
+  inset: 33% 52% 0 12%;
+  border-radius: 41% 28% 46% 31%;
+  background: linear-gradient(115deg, #e1c4a0, #ad8b69);
+  box-shadow: inset -1px -1px #8b6951;
+  transform: rotate(12deg);
+}
+
+.duck-race-hat[data-hat="baseball-cap"] {
+  inset: -26% -2% 76% 34%;
+  transform: rotate(-7deg);
+}
+
+.duck-race-hat[data-hat="baseball-cap"]::before {
+  inset: 0 18% 15% 5%;
+  border-radius: 59% 56% 17% 23% / 79% 78% 21% 16%;
+  background: linear-gradient(110deg, #2ac5a5, #179783 65%, #178374);
+}
+
+.duck-race-hat[data-hat="baseball-cap"]::after {
+  inset: 68% 0 0 50%;
+  border-radius: 12% 56% 40% 14%;
+  background: linear-gradient(#50cfb1, #13786d);
+  transform: rotate(7deg);
+}
+
+.duck-race-hat[data-hat="party-cone"] {
+  inset: -56% 8% 77% 41%;
+  transform: rotate(9deg);
+}
+
+.duck-race-hat[data-hat="party-cone"]::before {
+  inset: 12% 0 0;
+  border-radius: 0 0 45% 45% / 0 0 11% 11%;
+  background:
+    radial-gradient(circle at 54% 36%, #bff5e7 0 5%, transparent 6%),
+    radial-gradient(circle at 40% 62%, #ffd669 0 6%, transparent 7%),
+    radial-gradient(circle at 66% 78%, #f9a7cd 0 6%, transparent 7%),
+    radial-gradient(circle at 28% 87%, #bff5e7 0 5%, transparent 6%),
+    linear-gradient(110deg, #b37bff, #6941b5);
+  clip-path: polygon(48% 0, 100% 100%, 0 100%);
+}
+
+.duck-race-hat[data-hat="party-cone"]::after {
+  inset: 0 41% auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffd669;
+}
+
+.duck-race-hat[data-hat="hard-hat"] {
+  inset: -29% -1% 76% 32%;
+  transform: rotate(-5deg);
+}
+
+.duck-race-hat[data-hat="hard-hat"]::before {
+  inset: 0 16% 12% 4%;
+  border-radius: 54% 49% 14% 19% / 82% 79% 19% 23%;
+  background:
+    radial-gradient(ellipse at 48% 22%, #fff8ac 0 13%, transparent 28%),
+    linear-gradient(102deg, #e1a018 0 28%, #ffe56c 30% 42%, #f0bf16 44% 73%, #dc8d11 75%);
+}
+
+.duck-race-hat[data-hat="hard-hat"]::after {
+  inset: 69% 0 0;
+  border-radius: 26% 62% 44% 29%;
+  background: linear-gradient(#ffe47a 30%, #e8a416 68%, #aa6610);
+}
+
+.duck-race-hat[data-hat="wizard-hat"] {
+  inset: -64% 3% 77% 28%;
+  transform: rotate(-7deg);
+}
+
+.duck-race-hat[data-hat="wizard-hat"]::before {
+  inset: 0 10% 12% 14%;
+  background:
+    radial-gradient(circle at 53% 44%, #fff1a7 0 4%, transparent 5%),
+    radial-gradient(circle at 47% 68%, #ffdc85 0 5%, transparent 6%),
+    radial-gradient(circle at 69% 76%, #fff1a7 0 4%, transparent 5%),
+    linear-gradient(110deg, #998dfe, #4a3c95 67%, #262456);
+  clip-path: polygon(0 13%, 40% 0, 53% 5%, 68% 47%, 100% 100%, 15% 100%, 34% 50%, 42% 24%);
+}
+
+.duck-race-hat[data-hat="wizard-hat"]::after {
+  inset: 76% 0 0;
+  border-radius: 45% 48% 45% 41%;
+  background: linear-gradient(#aba0ff, #5749a8 50%, #352a73);
+}
+
+.duck-race-hat[data-hat="viking-helmet"] {
+  inset: -33% 12% 78% 32%;
+  transform: rotate(-6deg);
+}
+
+.duck-race-viking-shell {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: 53% 48% 19% 18% / 80% 78% 20% 20%;
+  background:
+    radial-gradient(circle at 24% 83%, #fff0a9 0 5%, transparent 6%),
+    radial-gradient(circle at 76% 82%, #fff0a9 0 5%, transparent 6%),
+    linear-gradient(180deg, transparent 0 72%, #d8a964 74%, #89623d 100%),
+    linear-gradient(103deg, #818a9c, #cad4e0 47%, #5b6276);
+}
+
+.duck-race-hat[data-hat="viking-helmet"]::before,
+.duck-race-hat[data-hat="viking-helmet"]::after {
+  clip-path: polygon(3% 0, 21% 22%, 41% 38%, 66% 46%, 86% 54%, 97% 70%, 100% 88%, 78% 100%, 57% 94%, 37% 81%, 21% 62%, 10% 41%);
+}
+
+.duck-race-hat[data-hat="viking-helmet"]::before {
+  inset: -31% -10% 36% 54%;
+  background: linear-gradient(123deg, #f8e6ba 15%, #c8ac83 62%, #9c8060);
+  transform: scaleX(-1);
+}
+
+.duck-race-hat[data-hat="viking-helmet"]::after {
+  z-index: 2;
+  inset: -41% 45% 21% -5%;
+  background: linear-gradient(132deg, #fff5d8 22%, #e6cc98 59%, #a88a64);
+}
+
+.duck-race-hat[data-hat="halo"] {
+  inset: -40% 15% auto 36%;
+  height: 24%;
+  border: max(1px, calc(var(--duck-size) * 0.045)) solid #ffd552;
+  border-radius: 50%;
+  box-shadow: inset 0 1px #fffaaf, 0 0 4px #ffdd73;
+  transform: rotate(-9deg);
+}
+
+.duck-race-hat[data-hat="traffic-cone"] {
+  inset: -55% 9% 76% 35%;
+}
+
+.duck-race-hat[data-hat="traffic-cone"]::before {
+  inset: 0 12% 15%;
+  border-radius: 10% 10% 22% 22%;
+  background: linear-gradient(108deg, transparent 45%, rgb(167 68 20 / 37%)),
+    linear-gradient(#ff922e 0 36%, #fff6db 38% 57%, #f27521 59%);
+  clip-path: polygon(43% 0, 58% 0, 100% 100%, 0 100%);
+}
+
+.duck-race-hat[data-hat="traffic-cone"]::after {
+  inset: 81% 0 0;
+  border-radius: 15%;
+  background: linear-gradient(#fda540, #c55d22);
+}
+
+.duck-race-hat[data-hat="sauna-hat"] {
+  inset: -39% 11% 76% 35%;
+  transform: rotate(-7deg);
+}
+
+.duck-race-hat[data-hat="sauna-hat"]::before {
+  inset: 11% 0 0;
+  border-radius: 48% 48% 21% 18% / 88% 89% 19% 16%;
+  background:
+    repeating-linear-gradient(124deg, transparent 0 2px, rgb(111 94 75 / 14%) 2px 3px),
+    linear-gradient(100deg, #d8cbb8 0 42%, #8d7e71 44% 48%, #c0ae97 50% 74%, #a28f7b);
+  clip-path: polygon(25% 0, 75% 0, 100% 100%, 0 100%);
+}
+
+.duck-race-hat[data-hat="sauna-hat"]::after {
+  inset: 0 41% 78%;
+  border: max(1px, calc(var(--duck-size) * 0.025)) solid #9a7f64;
+  border-radius: 45% 49% 33% 34%;
+}
+
+.duck-race-hat[data-hat="sleep-mask"] {
+  inset: 15% 15% 64% 40%;
+}
+
+.duck-race-hat[data-hat="sleep-mask"]::before {
+  inset: 35% 20% 30% 0;
+  border-radius: 22%;
+  background: #5e4d84;
+  transform: rotate(8deg);
+}
+
+.duck-race-hat[data-hat="sleep-mask"]::after {
+  inset: 0 0 0 44%;
+  border-radius: 46% 41% 48% 34%;
+  background: linear-gradient(155deg, #c6b7f2, #8f76c2 67%, #715899);
+  box-shadow: inset 0 -1px #594577;
+}
+
+.duck-race-hat[data-hat="bucket"] {
+  inset: -31% 14% 77% 34%;
+  transform: rotate(-10deg);
+}
+
+.duck-race-hat[data-hat="bucket"]::before {
+  inset: 0 3% 7%;
+  border-radius: 20% 20% 15% 19%;
+  background:
+    linear-gradient(#aacbd6 0 14%, transparent 16%),
+    linear-gradient(100deg, #637f95, #b0d1db 43%, #6f94a7 68%, #496a80);
+  clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%);
+}
+
+.duck-race-hat[data-hat="bucket"]::after {
+  inset: 77% -4% -27%;
+  border-radius: 35% 36% 31% 34%;
+  background:
+    linear-gradient(#c0dbe4, #688b9c 65%, #405e73) center top / 100% 46% no-repeat,
+    radial-gradient(ellipse 49% 92% at 50% 0, transparent 71%, #527082 74% 89%, #afceda 91% 95%, transparent 98%)
+      24% 100% / 61% 86% no-repeat;
+}
+
+.duck-race-hat[data-hat="tiny-duck"] {
+  inset: -52% 0 84% 38%;
+}
+
+.duck-race-duck--tiny {
+  --duck-color: #ffe278;
+  --duck-shadow: #d99825;
+  inset: auto auto 0 0;
+  height: calc(var(--duck-size) * 0.76);
+  transform: scale(0.52);
+  transform-origin: bottom left;
+}
+
+.duck-race-lanes[data-racing] .duck-race-runner > .duck-race-duck {
   animation: var(--duck-waddle, duck-race-waddle 640ms ease-in-out infinite);
   animation-delay: var(--duck-delay, 0ms);
 }
