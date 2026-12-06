@@ -8,6 +8,10 @@ const TOPIC_DEFINITIONS = {
     positiveOnly: true,
     valueOf: (entry) => Number(entry?.drinksTaken || 0)
   },
+  drinks_taken_top_two: {
+    label: 'Top two by drinks taken',
+    buttonLabel: 'Show top 2 drinkers'
+  },
   drinks_taken_min: {
     label: 'Least drinks taken',
     buttonLabel: 'Show least-drinks leaderboard',
@@ -253,6 +257,14 @@ function buildTrainingWheelsMessage(snapshot) {
     + `Second fewest: ${secondFewest.playerName} (${formatValue(secondFewest.drinksTaken)}).`;
 }
 
+function buildTwoHorseRaceMessage(snapshot) {
+  if (snapshot.length < 2) return 'Two-Horse Race needs at least two players.';
+
+  const topTwo = [...snapshot].sort((a, b) => b.drinksTaken - a.drinksTaken).slice(0, 2);
+  const results = topTwo.map(({ playerName, drinksTaken }) => `${playerName} (${formatValue(drinksTaken)})`);
+  return `Two-Horse Race: ${results.join(', ')}.`;
+}
+
 export function normalizeStatsLeaderboardTopic(topic) {
   return normalizeTopic(topic);
 }
@@ -278,6 +290,10 @@ export function buildStatsLeaderboardMessage(stateObj, topic, options = {}) {
 
   if (normalized === 'drinks_taken_spread') {
     return buildDrinksSpreadMessage(snapshot);
+  }
+
+  if (normalized === 'drinks_taken_top_two') {
+    return buildTwoHorseRaceMessage(snapshot);
   }
 
   if (normalized === 'drinks_taken_bottom_gap') {

@@ -124,7 +124,7 @@ test('choice flow keeps a result message open after advancing the turn', () => {
   assert.equal(actionScreens[1].message, 'You rolled 8.');
 });
 
-test('card action countdown reveals the portrait options after 30 seconds', async (t) => {
+test('card action countdown reveals the options after 30 seconds', async (t) => {
   const dom = installDom();
   try {
     const { showCardActionModal, closeCardActionModal } = await importFresh('../js/ui/cardActionModal.js', import.meta.url);
@@ -133,8 +133,8 @@ test('card action countdown reveals the portrait options after 30 seconds', asyn
     const { message, actions } = addCardActionModal(dom.document);
 
     showCardActionModal({
-      title: 'Speed Portrait',
-      message: 'Choose whether to keep the portrait.',
+      title: 'Timed Choice',
+      message: 'Choose an option after the countdown.',
       countdownSeconds: 30,
       actions: [{ id: 'keep', label: 'Keep it' }]
     });

@@ -141,13 +141,18 @@ export const gameData = {
 
         { name: "Mind Meld", instruction: "You and another player count to three and each say a random word. Then count again and both say a word that links the two. Keep going until you say the same word. You have three tries after the first words. Match: you each give 2. No match: you each drink 2." },
         { name: "Bartender", instruction: "Make a drink for another player. They taste it and rate it from 0 to 5 stars. Give out as many drinks as the stars you got." },
-        { name: "Speed Portrait", instruction: "Draw another player in 30 seconds. They choose: keep it and you give 4, or reject it and you drink 4.", countdownSeconds: 30 },
+        { name: "Speed Portrait", instruction: "Draw another player. Use a 30-second timer if you like. If they keep the portrait, give 4. If they reject it, drink 4." },
         { name: "Mystery Price", instruction: "Pick a player and secretly write down a number from 1 to 6. They either drink 3, or take the hidden number without seeing it first." },
         { name: "Left or Right", instruction: "Secretly split 7 drinks between your two hands. Pick a player. They choose a hand and drink that many. You drink the rest." },
         { name: "Wrong Shoes", instruction: "If you swapped lives with the player on your left, what part of their everyday life would be hardest for you? They decide if you're right. Right = they drink 2. Wrong = they give 2.", minPlayers: 2 },
         { name: "Elephant Memory", instruction: "Name the first card drawn this game without checking Card History. Right = give 8. Wrong = drink 2." },
         { name: "Mutual Friend", instruction: "Pick another player and name someone you both know. Each secretly choose one word to describe that person, then reveal your words. Match: you both give 3. No match: you both drink 2.", minPlayers: 2 },
-        { name: "Two-Horse Race", instruction: "Pick two players and guess who has taken more drinks. Check Stats. Right: give 2. Wrong: drink 4.", minPlayers: 2 },
+        {
+          name: "Two-Horse Race",
+          instruction: "Guess which two players have taken the most drinks. Reveal the top two in Card History or check Stats. Get both right and give 2. Otherwise, drink 4.",
+          leaderboardTopic: "drinks_taken_top_two",
+          minPlayers: 2
+        },
         { name: "Final Girl", instruction: "Pick another player and describe a horror movie scenario. They say what they would do, then the group votes on whether they survive. Survive: you drink 2. Die: they drink 2.", minPlayers: 2 },
         { name: "Dare Back", instruction: "Dare another player. They do it or dare you back. If they dare you back, do their dare or drink 4. If they do neither, they drink 3.", minPlayers: 2 },
         { name: "Mild Toxic Trait", instruction: 'Share a mild "toxic trait" you have, like replying three days late. Anyone who shares it drinks 1. If nobody does, you drink 2.' },
@@ -268,8 +273,7 @@ export const gameData = {
       { name: "Highest Alone", instruction: "Everyone shows 1-5 fingers. Matching numbers drink 2. The highest unmatched number gives that many." },
       { name: "Spin the Bottle", instruction: "Spin a bottle. The player it points at drinks as many as there are players in the circle.", minPlayers: 2 },
       { name: "Trust Fall", instruction: "Everyone secretly chooses Trust or Betray, then reveals at the same time. If everyone chooses Trust, everyone drinks 1. If exactly one player chooses Betray, they give 6. If two or more choose Betray, each of them drinks 6.", minPlayers: 2 },
-      { name: "Coin Royale", instruction: "Everyone still in calls heads or tails, then flip the coin. Anyone who called wrong drinks 1 and is out. Repeat until one player is left. The winner gives 4. If everyone is out at once, redo the flip with the same players.", minPlayers: 2 },
-      { name: "Drawing Straws", instruction: "On three, everyone points at who should get an extra turn. Select the player with the most votes. They take an extra turn now, then the regular turn order resumes.", minPlayers: 2, action: ACTION_CODES.DRAWING_STRAWS },
+      { name: "Coin Royale", instruction: "Everyone calls heads or tails, then flip a coin. Anyone who guessed wrong drinks 1 and is out. Keep flipping with the remaining players until only one is left. The last one standing gives 4. If everyone guesses wrong, flip again with the same players.", minPlayers: 2 },      { name: "Drawing Straws", instruction: "On three, everyone points at who should get an extra turn. Select the player with the most votes. They take an extra turn now, then the regular turn order resumes.", minPlayers: 2, action: ACTION_CODES.DRAWING_STRAWS },
       { name: "Wheel Party", instruction: "Everyone spins the wheel once and follows their own result." },
       { name: "Mob Rule", instruction: "Everyone votes: you drink 4 or give 4. The majority decides. Tie: you drink 2.", minPlayers: 2, action: ACTION_CODES.MOB_RULE },
       { name: "Birth Order", instruction: "Only children drink 2. Oldest siblings give 2. Youngest siblings drink 2. Middle children are safe." },
@@ -460,7 +464,7 @@ export const gameData = {
       },
       {
         name: "Duck Race: Golden Race",
-        instruction: "Open Duck Race in Tools. Everyone picks a duck and bets 1–4 drinks. Start the race. If your duck wins, give double your bet. If not, drink double your bet."
+        instruction: "Open Duck Race in Tools. Everyone picks a duck and bets 1–6 drinks. Start the race. If your duck wins, give double your bet. If not, drink double your bet."
       },
       {
         name: "Duck It All",
@@ -701,7 +705,7 @@ export const gameData = {
       {
         name: "Double or Nothing (d6)",
         instruction:
-          "Drink 4 first. Then roll a d6: on 4-6, give 8 drinks total; on 1-3, drink 8 more.",
+          "Drink 4, or go double or nothing: roll a d6. On 4-6, you drink nothing. On 1-3, you drink 8.",
         action: ACTION_CODES.DOUBLE_OR_NOTHING_D6
       },
 

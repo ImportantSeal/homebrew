@@ -83,7 +83,7 @@ test('object card flow logs and opens action screen for simple subcard', () => {
   assert.ok(logs.some((line) => line.includes('Quick Test - Do something fun')));
 });
 
-test('table cards show instructions without a choice menu and retain the portrait timer', () => {
+test('table cards show instructions without a choice menu or countdown', () => {
   const decks = [...gameData.socialCards, gameData.crowdChallenge, gameData.special];
   const names = [
     'Mind Meld', 'Left or Right', 'Bartender', 'Speed Portrait', 'Mystery Price',
@@ -102,19 +102,21 @@ test('table cards show instructions without a choice menu and retain the portrai
     assert.equal(actionScreens[0].message, event.instruction, name);
     assert.equal(actionScreens[0].options.variant, 'normal', name);
     assert.equal(actionScreens[0].options.actions, undefined, name);
-    assert.equal(actionScreens[0].options.countdownSeconds, name === 'Speed Portrait' ? 30 : 0, name);
-    assert.ok(!logs.some((line) => line.includes('Open Tools')), name);
+    assert.equal(actionScreens[0].options.countdownSeconds, 0, name);
+    const toolHints = logs.filter((line) => line.includes('Open Tools'));
+    assert.deepEqual(toolHints, name === 'Speed Portrait' ? ['Open Tools \u2192 Timer.'] : [], name);
   }
 });
 
-test('Two-Horse Race keeps its instructions and offers a Stats hint', () => {
+test('Two-Horse Race offers a top-two leaderboard and a Stats hint', () => {
   const parentCard = gameData.socialCards.find((card) => card.subcategories.some(({ name }) => name === 'Two-Horse Race'));
   const event = parentCard.subcategories.find(({ name }) => name === 'Two-Horse Race');
-  const { state, logs, actionScreens, flow } = createHarness(event);
+  const { state, logs, logEntries, actionScreens, flow } = createHarness(event);
   state.players.push({ name: 'B', inventory: [] });
 
   assert.equal(flow.handleObjectCardDraw({}, parentCard), true);
   assert.equal(actionScreens[0].message, event.instruction);
+  assert.equal(logEntries[0].options.leaderboardTopic, 'drinks_taken_top_two');
   assert.ok(logs.some((line) => /Open Tools.*Stats/.test(line)));
 });
 

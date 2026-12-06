@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   buildStatsLeaderboardMessage,
+  getStatsLeaderboardButtonLabel,
   resolveStatsLeaderboardTopic
 } from '../js/statsLeaderboard.js';
 
@@ -112,6 +113,19 @@ test('buildStatsLeaderboardMessage prints related leaders', () => {
 
   const mix = buildStatsLeaderboardMessage(state, 'mix_total_max');
   assert.match(mix, /^Leaderboard \(Highest Drink \+ Give total\): Beni \(9\)\.$/);
+});
+
+test('Two-Horse Race reveals the two highest drink counts in descending order', () => {
+  const state = createMockState();
+  state.stats.players[2].drinksTaken = 6;
+  const topic = 'drinks_taken_top_two';
+
+  assert.equal(getStatsLeaderboardButtonLabel(topic), 'Show top 2 drinkers');
+  assert.equal(buildStatsLeaderboardMessage(state, topic), 'Two-Horse Race: Caro (6), Aino (5).');
+
+  state.stats.players[0].drinksTaken = 0;
+  state.stats.players[1].drinksTaken = 0;
+  assert.equal(buildStatsLeaderboardMessage(state, topic), 'Two-Horse Race: Caro (6), Aino (0).');
 });
 
 test('buildStatsLeaderboardMessage prints player-specific stat counts', () => {
