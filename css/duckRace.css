@@ -10,6 +10,24 @@
   gap: 0.4rem;
 }
 
+.modal--duck-race:has(#duck-race-players-tab[aria-selected="true"]) .modal__panel {
+  height: min(94dvh, 48rem, calc(15rem + max(1, var(--duck-count, 1)) * 5.3rem));
+  max-height: none;
+  margin-top: 3dvh;
+}
+
+.duck-race-tool:has(#duck-race-players-course:not([hidden])) {
+  flex-basis: 0;
+  grid-template-rows: auto minmax(5rem, 1fr) auto;
+  gap: 0.6rem;
+  scrollbar-gutter: auto;
+}
+
+.duck-race-tool:has(#duck-race-players-course:not([hidden])) .duck-race-controls {
+  display: flex;
+  flex-wrap: wrap;
+}
+
 .duck-race-tabs,
 .duck-race-extra-controls:not([hidden]) {
   display: flex;
@@ -55,6 +73,24 @@
   border: 1px solid #498b94;
   border-radius: 0.85rem;
   background: #0d404b;
+}
+
+#duck-race-players-course {
+  container-type: size;
+  --duck-marker-height: 2rem;
+  --duck-lane-padding: 1.2rem;
+  --duck-lane-space: calc((100cqh - var(--duck-marker-height)) / max(1, var(--duck-count, 1)));
+  --duck-size: clamp(
+    1.35rem,
+    calc((var(--duck-lane-space) - var(--duck-lane-padding) - 1px) / 1.3),
+    clamp(2.1rem, 7vw, 3.15rem)
+  );
+}
+
+#duck-race-players-course .duck-race-markers {
+  height: var(--duck-marker-height);
+  align-items: center;
+  padding-block: 0;
 }
 
 .duck-race-markers {
@@ -128,7 +164,7 @@
   --duck-shadow: color-mix(in srgb, var(--duck-color), #102538 32%);
   display: flex;
   align-items: flex-end;
-  min-height: calc(1.2rem + var(--duck-size) * 1.3);
+  min-height: calc(var(--duck-lane-padding) + var(--duck-size) * 1.3);
   padding-bottom: 0.15rem;
 }
 

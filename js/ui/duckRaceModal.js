@@ -154,6 +154,7 @@ export function initDuckRaceModal({ state } = {}) {
       return makeDuck(lane);
     });
     playerLanes.replaceChildren(...customDucks.map(({ lane }) => lane));
+    modal.style.setProperty('--duck-count', String(customDucks.length));
     return customDucks;
   }
 

@@ -76,7 +76,7 @@ function setupRace(t, state = { players: [] }) {
   initDuckRaceModal({ state });
   dom.click(toggle);
   return {
-    dom, toggle, classicTab, playersTab, classicCourse, playerCourse, playerLanes,
+    dom, modal, toggle, classicTab, playersTab, classicCourse, playerCourse, playerLanes,
     start, status, timer, results, placements, closeResults, animation,
     extraControls, addExtra, removeExtra
   };
@@ -127,7 +127,7 @@ test('Duck Race reports individual crossing times and resets on replay', (t) => 
 
 test('Custom Mode races the current roster and Duck Race reopens in Classic', (t) => {
   const state = { players: [] };
-  const { dom, toggle, classicTab, playersTab, classicCourse, playerCourse, playerLanes,
+  const { dom, modal, toggle, classicTab, playersTab, classicCourse, playerCourse, playerLanes,
     start, status, results, placements, closeResults, animation } = setupRace(t, state);
   const getLaneNames = () => Array.from(playerLanes.children, (lane) =>
     lane.querySelector('.duck-race-name').textContent
@@ -148,6 +148,7 @@ test('Custom Mode races the current roster and Duck Race reopens in Classic', (t
   assert.equal(animation.nextFrame, null);
   assert.equal(start.disabled, false);
   assert.deepEqual(getLaneNames(), names);
+  assert.equal(modal.style.getPropertyValue('--duck-count'), '5');
 
   dom.click(start);
   for (let elapsed = 100; elapsed <= 12000 && !results.open; elapsed += 100) {
@@ -166,10 +167,11 @@ test('Custom Mode races the current roster and Duck Race reopens in Classic', (t
   assert.equal(classicTab.getAttribute('aria-selected'), 'true');
   dom.click(playersTab);
   assert.deepEqual(getLaneNames(), names.slice(0, -1));
+  assert.equal(modal.style.getPropertyValue('--duck-count'), '4');
 });
 
 test('Custom Mode adds and removes extra ducks and includes them in the results', (t) => {
-  const { dom, classicTab, playersTab, playerLanes, extraControls, addExtra, removeExtra,
+  const { dom, modal, classicTab, playersTab, playerLanes, extraControls, addExtra, removeExtra,
     start, results, placements, closeResults, animation } = setupRace(t, { players: [{ name: 'Aino' }] });
   const getLaneNames = () => Array.from(playerLanes.children, (lane) =>
     lane.querySelector('.duck-race-name').textContent
@@ -179,11 +181,14 @@ test('Custom Mode adds and removes extra ducks and includes them in the results'
   dom.click(playersTab);
   assert.equal(extraControls.hidden, false);
   assert.equal(removeExtra.disabled, true);
+  assert.equal(modal.style.getPropertyValue('--duck-count'), '1');
   dom.click(addExtra);
   dom.click(addExtra);
   assert.deepEqual(getLaneNames(), ['Aino', 'extra1', 'extra2']);
+  assert.equal(modal.style.getPropertyValue('--duck-count'), '3');
   dom.click(removeExtra);
   assert.deepEqual(getLaneNames(), ['Aino', 'extra1']);
+  assert.equal(modal.style.getPropertyValue('--duck-count'), '2');
 
   dom.click(classicTab);
   dom.click(playersTab);
