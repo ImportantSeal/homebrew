@@ -18,7 +18,7 @@ function toolHintForCard(...parts) {
   if (/\b(wheel|spin|spinning)\b/.test(text) && !/\bspin (?:the |a )?bottle\b/.test(text)) {
     return 'Open Tools \u2192 Spin Wheel.';
   }
-  if (/\bplinko\b/.test(text) && /\bd8\b/.test(text)) return 'Open Tools \u2192 Dice, then Tools \u2192 Plinko.';
+  if (/\bplinko\b/.test(text) && /\bd\d+\b/.test(text)) return 'Open Tools \u2192 Dice, then Tools \u2192 Plinko.';
   if (/\bplinko\b/.test(text)) return 'Open Tools \u2192 Plinko.';
   if (/\b(roll|re-roll|d6|d12|d20)\b|\b1\s*[-\u2013]\s*10\b/.test(text)) return 'Open Tools \u2192 Dice.';
   if (/\bstats?\b|drinks (taken|given)/.test(text)) return 'Open Tools \u2192 Stats.';

@@ -489,8 +489,8 @@ export const gameData = {
       },
       {
         name: "Ball Pit Party",
-        instruction: "Roll a d4, then open Plinko and drop that many balls. Perform every result.",
-        plinko: { mode: "d4", dropLimit: 4 }
+        instruction: "Roll a d4, then open Plinko and drop as many balls as you like. Perform every result.",
+        plinko: { mode: "d4" }
       },
       {
         name: "Plan B",

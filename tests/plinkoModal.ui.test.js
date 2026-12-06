@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { gameData } from '../js/gameData.js';
 import { importFresh, installDom } from './domHarness.js';
 
 function append(parent, ...children) {
@@ -322,6 +323,41 @@ test('resolved card Plinko completes its turn exactly once when closed', async (
     harness.cleanup();
   }
 });
+
+for (const [cardName, ballCount] of [
+  ['Ball Pit Party', 3],
+  ['Ball Pit Party', 5],
+  ['Plan B', 1],
+  ['Double or Nothing', 2]
+]) {
+  test(`${cardName} can finish after ${ballCount} landed ball(s)`, async () => {
+    const harness = await createHarness();
+    const { dom, refs, matter } = harness;
+    const card = gameData.special.subcategories.find(({ name }) => name === cardName);
+    let completionCount = 0;
+
+    try {
+      activateCardPlinko(dom, () => {
+        completionCount += 1;
+      }, { name: card.name, instruction: card.instruction, dropLimit: undefined, ...card.plinko });
+
+      dom.click(refs.toggle);
+      for (let index = 0; index < ballCount; index += 1) {
+        dom.click(refs.drop);
+      }
+
+      const balls = matter.droppedBalls();
+      assert.equal(balls.length, ballCount);
+      for (const ball of balls) matter.resolveLatestBall(6, ball);
+      assert.equal(refs.summary.querySelector('[data-plinko-total]').textContent, String(ballCount));
+
+      dom.click(refs.close);
+      assert.equal(completionCount, 1);
+    } finally {
+      harness.cleanup();
+    }
+  });
+}
 
 test('a later generic Plinko session does not reuse card completion', async () => {
   const harness = await createHarness();

@@ -343,20 +343,10 @@ function syncDropButton() {
   }
 }
 
-function requiredDropsForCompletion() {
-  if (!activeCardRule) return 0;
-  if (activeCardRule.mode === 'd8') return 1;
-  if (activeCardRule.mode === 'double-or-nothing') return dropsStarted === 2 ? 3 : 1;
-  if (activeCardRule.mode === 'ball-storm') return dropLimit();
-
-  const configuredLimit = Number(activeCardRule.dropLimit);
-  return Number.isFinite(configuredLimit) ? Math.max(1, Math.floor(configuredLimit)) : 1;
-}
-
 function isCardSessionComplete() {
   if (!activeCardRule) return true;
-  const requiredDrops = requiredDropsForCompletion();
-  return dropsStarted >= requiredDrops && outcomes.length === dropsStarted;
+  if (outcomes.length === 0 || outcomes.length !== dropsStarted) return false;
+  return activeCardRule.mode !== 'ball-storm' || dropsStarted === dropLimit();
 }
 
 function createRuntime() {
