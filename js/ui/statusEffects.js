@@ -7,6 +7,9 @@ import { isActiveEffect } from '../logic/effects.js';
 import { countTurnsUntilPlayer } from '../logic/turnOrder.js';
 import { isEffectSelectionActive } from '../logic/flowMachine.js';
 
+const VISIBLE_EFFECT_COUNT = 3;
+let effectsListObserver;
+
 function el(tag, className, text) {
   const n = document.createElement(tag);
   if (className) n.className = className;
@@ -342,41 +345,35 @@ function remainingEffectTurns(state, effect) {
 }
 
 function buildEffectCard(state, eff, onRemoveEffect) {
-  const card = el("div", "effect-card");
-  card.dataset.type = eff.type || "GENERIC";
-
-  const left = el("div", "effect-left");
-  const icon = el("div", "effect-icon", effectIcon(eff.type));
-  left.appendChild(icon);
-
-  const mid = el("div", "effect-mid");
-  mid.appendChild(el("div", "effect-title", effectTitle(eff.type)));
-  const desc = el("div", "effect-desc");
-  setPlayerColoredText(desc, effectDescription(state, eff), state.players);
-  mid.appendChild(desc);
-
-  const applies = el("div", "effect-applies");
-  setPlayerColoredText(applies, effectAppliesTo(state, eff), state.players);
-  mid.appendChild(applies);
-
-  const right = el("div", "effect-right");
+  const title = effectTitle(eff.type);
   const remaining = remainingEffectTurns(state, eff);
-  right.appendChild(el("div", "effect-remaining", `${remaining} turn${remaining === 1 ? "" : "s"} left`));
+  const card = el("li", "effect-card");
+  if (!eff.untilNextTurn && remaining <= 2) card.classList.add("is-warning");
+
+  const icon = el("span", "effect-icon", effectIcon(eff.type));
+  icon.setAttribute('aria-hidden', 'true');
+  const content = el("div", "effect-content");
+  const heading = el("div", "effect-heading");
+  heading.append(
+    el("span", "effect-title", title),
+    el("span", "effect-remaining", `${remaining} turn${remaining === 1 ? "" : "s"} left`)
+  );
 
   if (eff.type !== EFFECT_TYPES.BANK && typeof onRemoveEffect === "function") {
     const removeBtn = el("button", "effect-remove", "Remove");
     removeBtn.type = "button";
-    removeBtn.title = "End this effect manually";
-    removeBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      onRemoveEffect({ effect: eff, label: effectTitle(eff.type) });
-    });
-    right.appendChild(removeBtn);
+    removeBtn.setAttribute('aria-label', `Remove ${title}`);
+    removeBtn.addEventListener('click', () => onRemoveEffect({ effect: eff, label: title }));
+    heading.appendChild(removeBtn);
   }
 
-  card.appendChild(left);
-  card.appendChild(mid);
-  card.appendChild(right);
+  const desc = el("p", "effect-desc");
+  setPlayerColoredText(desc, effectDescription(state, eff), state.players);
+
+  const applies = el("p", "effect-applies");
+  setPlayerColoredText(applies, effectAppliesTo(state, eff), state.players);
+
+  content.append(heading, desc, applies);
 
   if (!eff.untilNextTurn) {
     const total = Math.max(1, Number(eff.totalTurns || eff.remainingTurns || 1));
@@ -385,11 +382,29 @@ function buildEffectCard(state, eff, onRemoveEffect) {
     const fill = el("span", "effect-bar-fill");
     fill.style.width = `${pct}%`;
     bar.appendChild(fill);
-    card.appendChild(bar);
-    if (remaining <= 2) card.classList.add("is-warning");
+    content.appendChild(bar);
   }
 
+  card.append(icon, content);
   return card;
+}
+
+function fitStatusEffects(root, list) {
+  const visibleCards = Array.from(list.children).slice(0, VISIBLE_EFFECT_COUNT);
+  const updateHeight = () => {
+    const top = visibleCards[0].getBoundingClientRect().top;
+    const bottom = visibleCards.at(-1).getBoundingClientRect().bottom;
+    if (bottom > top) {
+      const visibleBottom = bottom - root.getBoundingClientRect().top + root.scrollTop;
+      root.style.setProperty('--effects-visible-bottom', `${visibleBottom}px`);
+    }
+  };
+
+  updateHeight();
+  if (typeof ResizeObserver === 'function') {
+    effectsListObserver = new ResizeObserver(updateHeight);
+    visibleCards.forEach((card) => effectsListObserver.observe(card));
+  }
 }
 
 function createStatusEffectsSignature(state) {
@@ -443,35 +458,18 @@ export function renderStatusEffects(state, options = {}) {
 
   const hasPendingPick = isEffectSelectionActive(state);
   const fragment = document.createDocumentFragment();
+  const list = el("ul", "effects-list");
+  const needsScroll = effects.length > VISIBLE_EFFECT_COUNT;
 
-  // --- Active Effects section ---
-  if (effects.length > 0 || hasPendingPick) {
-    // Pending selection hint
-    if (hasPendingPick) {
-      const pending = state.effectSelection?.pending;
-      const pendingCard = el("div", "effect-card is-pending");
-      const pendingLeft = el("div", "effect-left");
-      const pendingIcon = pending?.type ? effectIcon(pending.type) : "\u{1F3AF}";
-      pendingLeft.appendChild(el("div", "effect-icon", pendingIcon));
-      pendingCard.appendChild(pendingLeft);
+  if (hasPendingPick) {
+    const type = state.effectSelection?.pending?.type;
+    const effect = type ? ` for ${effectTitle(type)}` : '';
+    fragment.appendChild(el("p", "effect-pending", `Pick a target${effect} from the player menu.`));
+  }
 
-      const mid = el("div", "effect-mid");
-      mid.appendChild(el("div", "effect-title", "Pick a target"));
-      mid.appendChild(el("div", "effect-desc", "Choose a player from the open player menu to finish this effect."));
-      mid.appendChild(el("div", "effect-applies", pending?.type ? `Effect: ${effectTitle(pending.type)}` : "Effect: \u2014"));
-      pendingCard.appendChild(mid);
-
-      const right = el("div", "effect-right");
-      right.appendChild(el("div", "effect-remaining", "Waiting..."));
-      pendingCard.appendChild(right);
-
-      pendingCard.appendChild(el("div", "effect-bar")).appendChild(el("span", "effect-bar-fill"));
-      fragment.appendChild(pendingCard);
-    }
-
-    effects.forEach(eff => {
-      fragment.appendChild(buildEffectCard(state, eff, onRemoveEffect));
-    });
+  if (effects.length > 0) {
+    effects.forEach(eff => list.appendChild(buildEffectCard(state, eff, onRemoveEffect)));
+    fragment.appendChild(list);
   }
 
   // --- Player statuses (Shield / etc.) ---
@@ -530,7 +528,16 @@ export function renderStatusEffects(state, options = {}) {
     fragment.appendChild(statusWrap);
   }
 
+  const scrollTop = root.scrollTop;
+  effectsListObserver?.disconnect();
+  effectsListObserver = undefined;
+  root.classList.toggle('is-scrollable', needsScroll);
+  if (needsScroll) root.setAttribute('tabindex', '0');
+  else root.removeAttribute('tabindex');
+  root.style.removeProperty('--effects-visible-bottom');
   root.replaceChildren(fragment);
+  if (needsScroll) fitStatusEffects(root, list);
+  root.scrollTop = scrollTop;
   root.dataset.renderSignature = renderSignature;
   root.dataset.rendered = 'true';
 }

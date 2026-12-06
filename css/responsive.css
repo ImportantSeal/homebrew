@@ -194,98 +194,14 @@
   }
 
   .effects-panel {
-    flex: 1 1 auto;
     gap: 0.35rem;
     margin-top: 0;
     padding: 0;
   }
 
-  .effects-panel__header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.2rem;
-  }
-
-  .effects-panel__hint {
-    font-size: 0.9rem;
-    line-height: 1.25;
-  }
-
-  .status-effects {
-    min-height: 0;
-    max-height: none;
-  }
-
   .history-section {
     max-height: 11rem;
     -webkit-overflow-scrolling: touch;
-  }
-
-  .effect-card {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas:
-      "icon text"
-      "meta meta"
-      "bar bar";
-    align-items: start;
-    gap: 0.55rem;
-    padding: 0.58rem 0.62rem;
-  }
-
-  .effect-left {
-    grid-area: icon;
-    align-self: center;
-  }
-
-  .effect-icon {
-    width: 1.8rem;
-    height: 1.8rem;
-    font-size: 1rem;
-  }
-
-  .effect-mid {
-    grid-area: text;
-    min-width: 0;
-  }
-
-  .effect-title {
-    font-size: 1rem;
-    line-height: 1.08;
-  }
-
-  .effect-desc {
-    margin-top: 0.1rem;
-    font-size: 0.9rem;
-    line-height: 1.22;
-  }
-
-  .effect-applies {
-    margin-top: 0.16rem;
-    font-size: 0.84rem;
-    line-height: 1.18;
-  }
-
-  .effect-right {
-    grid-area: meta;
-    width: 100%;
-    justify-content: flex-start;
-    gap: 0.4rem;
-    margin-top: 0.1rem;
-  }
-
-  .effect-remaining {
-    font-size: 0.84rem;
-    padding: 0.18rem 0.5rem;
-  }
-
-  .effect-remove {
-    font-size: 0.82rem;
-    padding: 0.22rem 0.58rem;
-  }
-
-  .effect-bar {
-    grid-area: bar;
-    margin-top: 0.35rem;
   }
 
   .left-panel {

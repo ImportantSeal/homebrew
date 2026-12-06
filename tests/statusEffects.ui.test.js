@@ -13,6 +13,94 @@ function numberedAmounts(text) {
   ).sort();
 }
 
+test('active cards display their descriptions and keep manual removal available', () => {
+  const dom = installDom();
+
+  try {
+    const panel = dom.document.createElement('div');
+    panel.id = 'status-effects';
+    dom.document.body.appendChild(panel);
+    const leftHand = createEffect('LEFT_HAND', 3);
+    const bank = createEffect('BANK', undefined, { sourceIndex: 0, untilNextTurn: true });
+    const removals = [];
+
+    renderStatusEffects({ players: [{ name: 'Alice', shield: true }], effects: [bank, leftHand] }, {
+      onRemoveEffect: (data) => removals.push(data)
+    });
+
+    const cards = panel.querySelectorAll('.effect-card');
+    assert.deepEqual(Array.from(cards, (card) => card.querySelector('.effect-title').textContent), [
+      'The Bank', 'Left Hand Rule'
+    ]);
+    assert.equal(panel.querySelector('dialog'), null);
+    assert.match(cards[1].querySelector('.effect-desc').textContent, /LEFT hand/);
+    dom.click(cards[1].querySelector('.effect-remove'));
+    assert.deepEqual(removals, [{ effect: leftHand, label: 'Left Hand Rule' }]);
+    assert.match(panel.querySelector('.status-chip').textContent, /Shield/);
+  } finally {
+    dom.cleanup();
+  }
+});
+
+test('the fourth effect triggers scrolling and the limit follows the first three card heights', (t) => {
+  const dom = installDom();
+  t.after(dom.cleanup);
+  const originalObserver = globalThis.ResizeObserver;
+  const observedCards = [];
+  let resize;
+  globalThis.ResizeObserver = class {
+    constructor(callback) { resize = callback; }
+    observe(card) { observedCards.push(card); }
+    disconnect() { observedCards.length = 0; }
+  };
+  t.after(() => {
+    if (originalObserver === undefined) delete globalThis.ResizeObserver;
+    else globalThis.ResizeObserver = originalObserver;
+  });
+
+  const panel = dom.document.createElement('div');
+  panel.id = 'status-effects';
+  dom.document.body.appendChild(panel);
+  panel.setBoundingClientRect({ top: 90 });
+  const effects = ['LEFT_HAND', 'NO_PHONE_TOUCH', 'INFLATION', 'FORMAL_DINNER']
+    .map((type) => createEffect(type, 4));
+  const state = { players: [{ name: 'Alice', shield: true }], effects: [] };
+
+  for (let count = 1; count <= effects.length; count += 1) {
+    state.effects = effects.slice(0, count);
+    renderStatusEffects(state);
+    const list = panel.querySelector('.effects-list');
+    assert.equal(list.childElementCount, count);
+    assert.equal(panel.classList.contains('is-scrollable'), count === 4);
+    assert.equal(panel.getAttribute('tabindex'), count === 4 ? '0' : null);
+    assert.equal(list.getAttribute('tabindex'), null);
+  }
+
+  const list = panel.querySelector('.effects-list');
+  assert.deepEqual(observedCards, Array.from(list.children).slice(0, 3));
+  observedCards[0].setBoundingClientRect({ top: 100, bottom: 145 });
+  observedCards[1].setBoundingClientRect({ top: 150, bottom: 205 });
+  observedCards[2].setBoundingClientRect({ top: 210, bottom: 270 });
+  resize();
+  assert.equal(panel.style.getPropertyValue('--effects-visible-bottom'), '180px');
+  assert.match(panel.querySelector('.status-chip').textContent, /Shield/);
+
+  panel.scrollTop = 30;
+  observedCards[0].setBoundingClientRect({ top: 70, bottom: 115 });
+  observedCards[2].setBoundingClientRect({ top: 180, bottom: 255 });
+  resize();
+  assert.equal(panel.style.getPropertyValue('--effects-visible-bottom'), '195px');
+
+  state.effects[0].remainingTurns -= 1;
+  renderStatusEffects(state);
+  assert.equal(panel.scrollTop, 30);
+
+  state.effects.pop();
+  renderStatusEffects(state);
+  assert.equal(observedCards.length, 0);
+  assert.equal(panel.style.getPropertyValue('--effects-visible-bottom'), '');
+});
+
 test('active effects show the same numbered drink and give amounts as their cards', () => {
   const dom = installDom();
 
