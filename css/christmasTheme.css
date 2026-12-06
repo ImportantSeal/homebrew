@@ -166,6 +166,19 @@ html[data-christmas-theme="on"] {
   overflow: visible;
 }
 
+/* The hats extend to the right, so each card must paint above its right neighbor. */
+[data-christmas-theme="on"] .card-container {
+  isolation: isolate;
+}
+
+[data-christmas-theme="on"] .card-container > .card:nth-child(1) {
+  z-index: 2;
+}
+
+[data-christmas-theme="on"] .card-container > .card:nth-child(2) {
+  z-index: 1;
+}
+
 [data-christmas-theme="on"] .card__inner {
   border-radius: inherit;
 }
@@ -180,6 +193,7 @@ html[data-christmas-theme="on"] {
 [data-christmas-theme="on"] .card__inner::after {
   content: "";
   position: absolute;
+  z-index: 1;
   top: 0;
   width: clamp(1.45rem, 31%, 3rem);
   aspect-ratio: 40 / 34;
@@ -191,12 +205,12 @@ html[data-christmas-theme="on"] {
 
 [data-christmas-theme="on"] .card__inner::before {
   right: 0;
-  transform: translate3d(43%, -65%, 1px) rotate(45deg);
+  transform: translate3d(43%, -65%, 4px) rotate(45deg);
 }
 
 [data-christmas-theme="on"] .card__inner::after {
   left: 0;
-  transform: translate3d(-35%, -65%, -1px) rotateY(180deg) rotate(45deg);
+  transform: translate3d(-35%, -65%, -4px) rotateY(180deg) rotate(45deg);
 }
 
 [data-christmas-theme="on"] .dvd-bouncer:has(> .dvd-bouncer__image) {
