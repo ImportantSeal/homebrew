@@ -7,6 +7,7 @@ import { getPenaltyDisplayValue, getPenaltySpec } from './penaltySchema.js';
 import { addEffect, applyGiveEvent, createEffect } from './effects.js';
 import { EFFECT_TYPES } from './actionEffectRegistry.js';
 import { nextRegularPlayerIndex } from './turnOrder.js';
+import { revealDittoCard } from '../animations.js';
 
 const ITEM_DITTO_TYPES = new Set(['LOSE_ONE_ITEM_ALL', 'STEAL_RANDOM_ITEM']);
 const TRAP_DITTO_TYPE = 'TRAP_CARD';
@@ -309,19 +310,7 @@ export function activateDitto(state, cardElement, cardIndex, log, sourceCard = n
   const originalCard = sourceCard ?? state?.currentCards?.[cardIndex] ?? cardElement?.dataset?.value ?? null;
   state.dittoActive[cardIndex] = true;
   cardElement.dataset.value = "Ditto";
-
-  // mark kind for CSS (badge + strip + ditto image)
-  cardElement.dataset.kind = "ditto";
-
-  // keep DOM clean: no inline background-image; CSS handles the visual
-  const front = cardElement.querySelector('.card__front');
-  if (front) {
-    front.textContent = "";
-    front.removeAttribute('style');
-  }
-
-  // ensure it's showing front
-  cardElement.classList.add('show-front');
+  revealDittoCard(cardElement);
 
   logDitto(log, "Ditto effect activated! Click again to confirm.");
 

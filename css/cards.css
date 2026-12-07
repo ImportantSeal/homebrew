@@ -520,6 +520,71 @@ body.modal-open .card:focus-visible {
   --strip: linear-gradient(90deg, rgba(168,85,247,0.80), rgba(255,79,216,0.20));
 }
 .card[data-kind="ditto"] .card__front {
-  background: url('../images/ditto.png') center/cover no-repeat;
+  --ditto-image: url('../images/ditto.png') center / cover no-repeat;
+  --ditto-art: var(--ditto-image);
+  background: var(--ditto-art);
   color: #0b1020;
+}
+
+.card-ditto-reveal {
+  --ditto-reveal-duration: 660ms;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--ditto-art);
+  animation: card-ditto-morph var(--ditto-reveal-duration) ease-in-out both;
+}
+
+.card-ditto-reveal::before,
+.card-ditto-reveal::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.card-ditto-reveal::before {
+  inset: -10%;
+  background: radial-gradient(ellipse at center,
+    transparent 34%, rgba(80, 31, 119, 0.24) 39%, rgba(226, 242, 255, 0.74) 43%, transparent 48%,
+    transparent 56%, rgba(255, 221, 255, 0.48) 60%, transparent 65%);
+  animation: card-ditto-ripple var(--ditto-reveal-duration) ease-out both;
+}
+
+.card-ditto-reveal::after {
+  inset: -12%;
+  background: linear-gradient(164deg,
+    transparent 34%, rgba(214, 235, 255, 0.24) 45%, rgba(255, 242, 255, 0.62) 49%,
+    transparent 53%, rgba(238, 216, 255, 0.28) 56%, transparent 62%);
+  animation: card-ditto-reflection var(--ditto-reveal-duration) ease-out both;
+}
+
+@keyframes card-ditto-morph {
+  0% { opacity: 0; transform: scale(1.13, 0.83) skewX(9deg); }
+  24% { opacity: 0.74; transform: translateX(-3%) scale(1.17, 1.05) skewX(-8deg); }
+  48% { opacity: 1; transform: translateX(2%) scale(1.09, 1.13) skewX(5deg); }
+  71% { transform: scale(1.065, 1.035) skewX(-2deg); }
+  87% { transform: scale(1.025, 1.045) skewX(1deg); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes card-ditto-ripple {
+  0% { opacity: 0; transform: scale(0.18, 0.10); }
+  26% { opacity: 0.9; }
+  70% { opacity: 0.28; }
+  100% { opacity: 0; transform: scale(1.85, 1.55); }
+}
+
+@keyframes card-ditto-reflection {
+  0% { opacity: 0; transform: translateY(-45%) skewY(-6deg); }
+  25% { opacity: 0.85; }
+  78%, 100% { opacity: 0; transform: translateY(48%) skewY(4deg); }
+}
+
+[data-reduced-effects="true"] .card-ditto-reveal {
+  --ditto-reveal-duration: 480ms;
+}
+
+[data-reduced-effects="true"] .card-ditto-reveal::after {
+  display: none;
 }

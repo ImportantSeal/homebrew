@@ -150,7 +150,8 @@ html[data-christmas-theme="on"] {
 }
 
 [data-christmas-theme="on"] .card[data-kind="ditto"] .card__front {
-  background: var(--card-frost), url('../images/ditto.png') center / cover no-repeat;
+  --ditto-art: var(--card-frost), var(--ditto-image);
+  background: var(--ditto-art);
 }
 
 [data-christmas-theme="on"] .card__back {

@@ -68,6 +68,7 @@ function getCardInnerElement(cardElement) {
 
 export function flipCardAnimation(cardElement, finalText) {
   const front = getCardFrontElement(cardElement);
+  front?._finishDittoReveal?.();
   const inner = getCardInnerElement(cardElement);
   const flipDurationMs = resolveFlipDurationMs(cardElement);
   markAnimating(inner || cardElement, 'transform', flipDurationMs);
@@ -112,6 +113,49 @@ export function flipCardAnimation(cardElement, finalText) {
     cardElement.classList.add('show-front');
     cardElement.dataset.value = finalText;
   }, Math.max(120, Math.round(flipDurationMs * 0.5)));
+}
+
+export function revealDittoCard(cardElement) {
+  const front = getCardFrontElement(cardElement);
+  front?._finishDittoReveal?.();
+
+  const animate = front && typeof window !== 'undefined' && !shouldReduceMotion()
+    && cardElement.classList.contains('show-front');
+  if (animate) {
+    // Keep the original face visible beneath the moving Ditto artwork.
+    const source = window.getComputedStyle(front);
+    const { background, color } = source;
+    const badge = source.getPropertyValue('--badge');
+    const strip = source.getPropertyValue('--strip');
+    front.style.background = background;
+    front.style.color = color;
+    front.style.setProperty('--badge', badge);
+    front.style.setProperty('--strip', strip);
+
+    const reveal = front.ownerDocument.createElement('span');
+    reveal.className = 'card-ditto-reveal';
+    reveal.setAttribute('aria-hidden', 'true');
+
+    const finish = () => {
+      if (front._finishDittoReveal !== finish) return;
+      front.textContent = '';
+      front.removeAttribute('style');
+      delete front._finishDittoReveal;
+    };
+    front._finishDittoReveal = finish;
+    reveal.addEventListener('animationend', (event) => {
+      if (event.animationName === 'card-ditto-morph') finish();
+    });
+    reveal.addEventListener('animationcancel', finish);
+    front.appendChild(reveal);
+  } else if (front) {
+    front.textContent = '';
+    front.removeAttribute('style');
+  }
+
+  cardElement._flipToken = (cardElement._flipToken || 0) + 1;
+  cardElement.dataset.kind = 'ditto';
+  cardElement.classList.add('show-front');
 }
 
 const DEFAULT_IMPACT_DURATION_MS = 460;

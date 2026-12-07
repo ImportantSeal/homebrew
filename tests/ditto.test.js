@@ -62,7 +62,7 @@ test('PENALTY_ALL summary includes blocked shield count when relevant', () => {
 
 test('activateDitto stores source card for trap effects', () => {
   const state = createBaseState();
-  state.rng = { nextFloat: () => 0.99 };
+  state.rng = { nextFloat: () => 0.55 };
   const sourceCard = { type: 'plain', name: 'Give 2', give: { amount: 2 } };
   const front = { textContent: 'Give 2', removeAttribute: () => {} };
   const cardEl = {
@@ -77,6 +77,7 @@ test('activateDitto stores source card for trap effects', () => {
   assert.equal(state.dittoPending[0].sourceCard, sourceCard);
   assert.equal(cardEl.dataset.value, 'Ditto');
   assert.equal(cardEl.dataset.kind, 'ditto');
+  assert.equal(front.textContent, '');
 });
 
 test('TRAP_CARD turns Give into a drink for current player', () => {
