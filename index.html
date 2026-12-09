@@ -127,7 +127,10 @@
           </details>
         </header>
 
-        <div class="turn-indicator" id="turn-indicator">Player's Turn</div>
+        <div class="turn-status">
+          <div class="turn-indicator" id="turn-indicator" role="status" tabindex="-1">Player's Turn</div>
+          <button id="undo-turn-button" class="rules-button" type="button" hidden>Undo turn</button>
+        </div>
 
         <div
           class="next-action-notification"

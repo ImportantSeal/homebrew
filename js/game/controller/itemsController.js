@@ -23,7 +23,8 @@ export function createItemsController({
   log,
   renderTurnHeader,
   renderEffectsPanel,
-  updateTurn
+  updateTurn,
+  onItemUsed = null
 }) {
   function renderItems() {
     if (!state.includeItems) return;
@@ -49,6 +50,8 @@ export function createItemsController({
         return;
       }
 
+      if (!state.players[playerIndex]?.inventory?.[itemIndex]) return;
+      onItemUsed?.();
       useItem(
         state,
         playerIndex,

@@ -147,6 +147,21 @@ export function getLastHistoryEntry() {
   return text || null;
 }
 
+export function captureHistoryView() {
+  return Array.from(document.getElementById('card-history')?.children ?? []);
+}
+
+export function restoreHistoryView(entries) {
+  const container = document.getElementById('card-history');
+  if (!container) return;
+
+  container.replaceChildren(...entries);
+  container.querySelector('.history-entry.is-latest')?.classList.remove('is-latest');
+  container.lastElementChild?.classList.add('is-latest');
+  const scroller = container.closest('.history-section') || container;
+  scroller.scrollTop = scroller.scrollHeight;
+}
+
 export function clearHistoryEntries(state) {
   if (state && typeof state === 'object') {
     state.cardHistory = [];

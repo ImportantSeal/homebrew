@@ -34,6 +34,7 @@ export function createPenaltyFlow({
   rollPenaltyCard,
   hidePenaltyCard,
   syncBackgroundScene,
+  onPenaltyDeckAction = null,
   onSaviorTriggered = null
 }) {
   const sharePenaltyFlow = createSharePenaltyFlow({
@@ -111,7 +112,9 @@ export function createPenaltyFlow({
       });
     }
 
+    const hand = state.currentCards;
     setTimeout(() => {
+      if (state.currentCards !== hand) return;
       resetCards({ keepPenaltyOpen: isRedrawLockedPenaltyOpen(state) });
     }, timing.REDRAW_REFRESH_MS);
   }
@@ -139,6 +142,7 @@ export function createPenaltyFlow({
       return;
     }
 
+    onPenaltyDeckAction?.();
     redrawGame();
     const p = currentPlayer();
     log(`${p.name} used Redraw to reveal penalty card and refresh cards.`);
@@ -260,6 +264,7 @@ export function createPenaltyFlow({
     }
 
     if (!state.penaltyShown) {
+      onPenaltyDeckAction?.();
       lockUI();
       rollPenaltyCard(state, log, PENALTY_SOURCES.DECK, applyDrinkEvent);
 

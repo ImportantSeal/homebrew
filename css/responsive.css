@@ -176,8 +176,12 @@
     margin-top: 0.2rem;
   }
 
-  .turn-indicator {
+  .turn-status {
     width: 100%;
+  }
+
+  .turn-indicator {
+    flex: 1;
     margin: 0.5rem 0 0.85rem;
   }
 

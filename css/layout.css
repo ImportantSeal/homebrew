@@ -631,7 +631,22 @@
   }
 }
 
+.turn-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  max-width: 100%;
+}
+
+.turn-status > button {
+  flex-shrink: 0;
+  min-height: 2.75rem;
+}
+
 .turn-indicator {
+  min-width: 0;
+  overflow-wrap: anywhere;
   margin: 0.75rem 0 1.1rem;
   padding: 0.5rem 0.9rem;
   border-radius: 0.85rem;

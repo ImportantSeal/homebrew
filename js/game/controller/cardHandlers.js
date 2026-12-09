@@ -60,6 +60,7 @@ export function createCardHandlers({
   resetCards,
   openActionScreen,
   onCardSelected = null,
+  onPenaltyDeckAction = null,
   onDittoTriggered = null,
   onSaviorTriggered = null,
   rng = systemRng,
@@ -103,6 +104,7 @@ export function createCardHandlers({
     rollPenaltyCard,
     hidePenaltyCard,
     syncBackgroundScene,
+    onPenaltyDeckAction,
     onSaviorTriggered
   });
 
