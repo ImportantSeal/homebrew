@@ -118,16 +118,22 @@
           </div>
 
           <div id="turn-order" class="turn-order"></div>
-          <details id="turn-add-player" class="turn-add-player">
-            <summary class="rules-button">+ Add Player</summary>
-            <form id="turn-add-player-form" class="turn-add-player__form">
-              <input id="turn-player-input" type="text" aria-label="Player name" placeholder="Enter player name" required>
-              <button class="btn btn--primary" type="submit">Add</button>
-            </form>
-          </details>
+          <div class="turn-controls">
+            <details id="turn-add-player" class="turn-add-player">
+              <summary class="rules-button">+ Add Player</summary>
+              <form id="turn-add-player-form" class="turn-add-player__form">
+                <input id="turn-player-input" type="text" aria-label="Player name" placeholder="Enter player name" required>
+                <button class="btn btn--primary" type="submit">Add</button>
+              </form>
+            </details>
+            <button id="undo-turn-button" class="rules-button undo-turn-button" type="button" hidden>
+              <span class="button-icon" aria-hidden="true">&#8630;</span>
+              Undo turn
+            </button>
+          </div>
         </header>
 
-        <div class="turn-indicator" id="turn-indicator">Player's Turn</div>
+        <div class="turn-indicator" id="turn-indicator" role="status" tabindex="-1">Player's Turn</div>
 
         <div
           class="next-action-notification"

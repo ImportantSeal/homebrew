@@ -8,6 +8,7 @@ import { applyPlayerColor } from '../utils/playerColors.js';
 
 const cache = new Map();
 const listeners = {
+  undoTurnUnbind: null,
   redrawUnbind: null,
   penaltyRefreshUnbind: null,
   penaltyDeckUnbind: null,
@@ -44,6 +45,20 @@ export function setTurnIndicatorText(text) {
   if (!didChange) return;
 
   restartClassAnimation(el, 'turn-indicator--pulse');
+}
+
+export function setUndoTurnAvailable(available) {
+  const button = getEl('undo-turn-button');
+  if (button) button.hidden = !available;
+}
+
+export function focusTurnIndicator() {
+  getEl('turn-indicator')?.focus();
+}
+
+export function bindUndoTurnClick(handler) {
+  listeners.undoTurnUnbind?.();
+  listeners.undoTurnUnbind = bindTap(getEl('undo-turn-button'), handler);
 }
 
 export function setPenaltyDrawIndicator(details = null) {

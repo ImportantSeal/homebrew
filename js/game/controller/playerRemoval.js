@@ -120,6 +120,7 @@ export function createPlayerRemovalController({
   renderItems,
   renderEffectsPanel,
   updateTurn,
+  onPlayersChanged = null,
   syncPenaltyDeckSizeToCards,
   isPenaltyFlowActive,
   minPlayers = 2
@@ -166,6 +167,8 @@ export function createPlayerRemovalController({
     if (removedEffects > 0) {
       log(`${removedEffects} effect${removedEffects === 1 ? '' : 's'} ended because of player removal.`);
     }
+
+    onPlayersChanged?.();
 
     if (wasCurrentPlayer) {
       if (Number.isInteger(state.resumeTurnIndex)) advanceTurnOrder(state, log);

@@ -5,7 +5,7 @@ import { addHistoryEntry, clearHistoryEntries } from '../cardHistory.js';
 import { addPlayerStats, resetStats } from '../stats.js';
 
 import { createBag } from '../utils/random.js';
-import { systemRng } from '../utils/rng.js';
+import { resolveRng } from '../utils/rng.js';
 import { ensurePlayerColors, getPlayerColorByIndex } from '../utils/playerColors.js';
 
 import { dealTurnCards } from '../logic/deck.js';
@@ -28,7 +28,7 @@ import { enableLeaveGuard } from '../navigationGuard.js';
 
 import { initCards, renderCards } from '../ui/cards.js';
 import { renderTurnOrder } from '../ui/turnOrder.js';
-import { showCardActionModal } from '../ui/cardActionModal.js';
+import { isCardActionModalOpen, showCardActionModal } from '../ui/cardActionModal.js';
 import { setBaseBackgroundScene, syncBackgroundScene } from '../ui/backgroundScene.js';
 import { createDvdBouncer, isDvdBouncerAvailable } from '../ui/dvdBouncer.js';
 import { createUiSounds } from '../ui/sounds.js';
@@ -37,6 +37,9 @@ import { playSaviorEffect } from '../ui/saviorEffect.js';
 import {
   showGameContainer,
   setTurnIndicatorText,
+  focusTurnIndicator,
+  setUndoTurnAvailable,
+  bindUndoTurnClick,
   setPenaltyDrawIndicator,
   setNextActionNotification,
   getCardContainerEl,
@@ -69,6 +72,7 @@ import { createEffectsPanelController } from './controller/effectsPanel.js';
 import { createCardHandlers } from './controller/cardHandlers.js';
 import { createItemsController } from './controller/itemsController.js';
 import { createPlayerRemovalController } from './controller/playerRemoval.js';
+import { createTurnUndo } from './controller/turnUndo.js';
 
 const TIMING = {
   PENALTY_UNLOCK_MS: 350,
@@ -176,6 +180,7 @@ export function createGameController({ initialState = createInitialState() } = {
   let penaltyDeckSizeSyncBound = false;
   let penaltyDeckSizeSyncFrame = 0;
   let lastPenaltyDeckWidth = '';
+  const turnUndo = createTurnUndo(state, setUndoTurnAvailable);
 
 function resolveHistoryLogKind(options = {}) {
   if (options && typeof options === 'object' && typeof options.kind === 'string') {
@@ -471,7 +476,8 @@ function bindPenaltyDeckSizeSync() {
 const effectsPanelController = createEffectsPanelController({
   state,
   log,
-  playerName
+  playerName,
+  onManualChange: turnUndo.forgetPreviousTurn
 });
 
 function renderEffectsPanel() {
@@ -484,7 +490,8 @@ const { renderItems } = createItemsController({
   log,
   renderTurnHeader,
   renderEffectsPanel,
-  updateTurn
+  updateTurn: finishTurn,
+  onItemUsed: turnUndo.forgetPreviousTurn
 });
 
 const { onTurnOrderPlayerRemoveClick } = createPlayerRemovalController({
@@ -495,13 +502,12 @@ const { onTurnOrderPlayerRemoveClick } = createPlayerRemovalController({
   renderItems,
   renderEffectsPanel,
   updateTurn,
+  onPlayersChanged: resetUndoAfterRosterChange,
   syncPenaltyDeckSizeToCards: schedulePenaltyDeckSizeSync,
   isPenaltyFlowActive
 });
 
-const rng = {
-  nextFloat: () => (state.rng ?? systemRng).nextFloat()
-};
+const { rng } = turnUndo;
 
 const uiSounds = createUiSounds();
 const savedAudioPrefs = loadAudioPrefs();
@@ -535,7 +541,11 @@ const { onRedrawClick, onPenaltyRefreshClick, onPenaltyDeckClick, onCardClick } 
   renderTurnOrder,
   resetCards,
   openActionScreen,
-  onCardSelected: () => uiSounds.playSelect(),
+  onCardSelected: () => {
+    turnUndo.forgetPreviousTurn();
+    uiSounds.playSelect();
+  },
+  onPenaltyDeckAction: turnUndo.forgetPreviousTurn,
   onDittoTriggered: () => uiSounds.playDitto(),
   onSaviorTriggered: ({ playerIndex, everybody = false } = {}) => {
     playSaviorEffect({
@@ -591,7 +601,8 @@ function syncBomburBouncer() {
 
 function startGame() {
   cancelTargetedEffectSelection(state);
-  resetStateForNewGame(state);
+  turnUndo.reset(state.rng === rng ? undefined : resolveRng(state.rng));
+  resetStateForNewGame(state, { rng });
   enableLeaveGuard();
   ensurePlayerColors(state.players);
   clearHistoryEntries(state);
@@ -614,6 +625,7 @@ function initGameView() {
 }
 
 function setupEventListeners() {
+  bindUndoTurnClick(undoTurn);
   bindRedrawClick(onRedrawClick);
   bindPenaltyRefreshClick(onPenaltyRefreshClick);
   bindPenaltyDeckClick(onPenaltyDeckClick);
@@ -681,6 +693,7 @@ function addPlayerToGame(name) {
 
   addPlayerStats(state, state.players.length - 1);
   log(`${player.name} joined the game.`);
+  resetUndoAfterRosterChange();
   renderTurnHeader();
   renderItems();
   schedulePenaltyDeckSizeSync();
@@ -718,7 +731,7 @@ function jumpToPlayerTurn(targetIndex) {
   state.currentPlayerIndex = targetIndex;
 
   log(`Turn manually switched: ${fromName} -> ${toName}.`);
-  updateTurn();
+  finishTurn();
 }
 
 function nextPlayer() {
@@ -735,14 +748,38 @@ function nextPlayer() {
     delete p[repeat];
     if (!nextExtraTurn || nextExtraTurn.message) {
       log(message);
-      updateTurn();
+      finishTurn();
       return;
     }
     state.pendingExtraTurns.splice(1, 0, { playerIndex: state.currentPlayerIndex, message });
   }
 
   advanceTurnOrder(state, log);
+  finishTurn();
+}
+
+function finishTurn() {
+  turnUndo.finishTurn();
   updateTurn();
+}
+
+function undoTurn() {
+  if (state.uiLocked || isCardActionModalOpen() || !turnUndo.restore()) return;
+
+  syncBackgroundScene(state);
+  renderTurnHeader();
+  renderItems();
+  renderEffectsPanel();
+  renderCards(state);
+  schedulePenaltyDeckSizeSync();
+  focusTurnIndicator();
+}
+
+function resetUndoAfterRosterChange() {
+  turnUndo.forgetTurnStart();
+  if (isChoiceSelectionActive(state) || isEffectSelectionActive(state)
+      || isPenaltyFlowActive() || state.plinkoPending || state.dittoActive.some(Boolean)) return;
+  turnUndo.captureTurnStart();
 }
 
 function updateTurn() {
@@ -759,6 +796,7 @@ function updateTurn() {
     log(`${player.name} draws ${swapped.from}'s set of cards (Card Swap).`);
   }
   resetCards({ hand: swapped?.hand });
+  turnUndo.captureTurnStart();
   schedulePenaltyDeckSizeSync();
 }
 

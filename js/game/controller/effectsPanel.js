@@ -3,7 +3,7 @@ import { EFFECT_TYPES } from '../../logic/actionEffectRegistry.js';
 
 import { effectLabelForLog } from './helpers.js';
 
-export function createEffectsPanelController({ state, log, playerName }) {
+export function createEffectsPanelController({ state, log, playerName, onManualChange }) {
   function renderEffectsPanel() {
     renderStatusEffects(state, {
       onRemoveEffect: handleManualEffectRemoval,
@@ -18,6 +18,7 @@ export function createEffectsPanelController({ state, log, playerName }) {
     const targetName = typeof effect.targetIndex === "number" ? playerName(effect.targetIndex) : null;
 
     if (effect.type === EFFECT_TYPES.NO_SWEARING || effect.type === EFFECT_TYPES.NO_PHONE_TOUCH) {
+      onManualChange?.();
       state.effects = (state.effects || []).filter(e => e && e.id !== effect.id);
       log(`${readable} closed manually.`);
       renderEffectsPanel();
@@ -30,6 +31,7 @@ export function createEffectsPanelController({ state, log, playerName }) {
 
     if (!window.confirm(confirmText)) return;
 
+    onManualChange?.();
     state.effects = (state.effects || []).filter(e => e && e.id !== effect.id);
     log(`${readable}${targetName ? ` for ${targetName}` : ""} removed manually.`);
     renderEffectsPanel();
@@ -45,6 +47,7 @@ export function createEffectsPanelController({ state, log, playerName }) {
 
     if (!window.confirm(`Remove ${readable} from ${name}?`)) return;
 
+    onManualChange?.();
     delete player[key];
     log(`${readable} removed from ${name}.`);
     renderEffectsPanel();

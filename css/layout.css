@@ -515,11 +515,31 @@
   flex-wrap: wrap;
   gap: 0.35rem;
 }
-.turn-add-player {
+.turn-controls {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 0.45rem;
   margin-top: 0.45rem;
 }
+
+.turn-add-player {
+  min-width: 0;
+}
+
+.turn-add-player > summary,
+.undo-turn-button:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+}
+
+.undo-turn-button {
+  flex-shrink: 0;
+}
+
 .turn-add-player > summary {
-  display: inline-block;
   list-style: none;
 }
 .turn-add-player > summary::-webkit-details-marker {
@@ -632,6 +652,9 @@
 }
 
 .turn-indicator {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
   margin: 0.75rem 0 1.1rem;
   padding: 0.5rem 0.9rem;
   border-radius: 0.85rem;
