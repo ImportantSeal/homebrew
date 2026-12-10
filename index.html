@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/christmasTheme.css">
-  <link rel="stylesheet" href="css/testiTheme.css">
+  <link rel="stylesheet" href="css/chromaticPreview.css">
 </head>
 <body>
   <div class="christmas-snow" aria-hidden="true" hidden></div>
@@ -62,17 +62,17 @@
           <span>Christmas theme</span>
         </label>
         <label class="setup-checkbox">
-          <input class="settings-switch" type="checkbox" role="switch" data-theme-toggle="testi">
-          <span>Testi theme</span>
+          <input class="settings-switch" type="checkbox" role="switch" data-theme-toggle="chromatic-preview">
+          <span>Chromatic Preview</span>
         </label>
       </div>
     </div>
   </div>
 
-  <dialog class="theme-start-warning" data-theme-start-warning="testi" role="alertdialog"
-    aria-labelledby="testi-warning-title" aria-describedby="testi-warning-message">
-    <h2 id="testi-warning-title">Testi theme is in development</h2>
-    <p id="testi-warning-message">Some parts may look unfinished, and you may encounter bugs.</p>
+  <dialog class="theme-start-warning" data-theme-start-warning="chromatic-preview" role="alertdialog"
+    aria-labelledby="chromatic-preview-warning-title" aria-describedby="chromatic-preview-warning-message">
+    <h2 id="chromatic-preview-warning-title">Chromatic Preview is in development</h2>
+    <p id="chromatic-preview-warning-message">Some parts may look unfinished, and you may encounter bugs.</p>
     <form method="dialog" class="theme-start-warning__actions">
       <button class="btn btn--primary theme-start-warning__back" value="back" autofocus>Back to setup</button>
       <button class="btn btn--primary" value="start">Start anyway</button>
@@ -227,9 +227,9 @@
         <label class="settings-toggle-row">
           <span class="settings-row-main">
             <span class="settings-row-icon" aria-hidden="true">&#9670;</span>
-            <span class="settings-toggle-row__text">Testi theme</span>
+            <span class="settings-toggle-row__text">Chromatic Preview</span>
           </span>
-          <input class="settings-switch" type="checkbox" role="switch" data-theme-toggle="testi">
+          <input class="settings-switch" type="checkbox" role="switch" data-theme-toggle="chromatic-preview">
         </label>
 
         <section class="settings-section" aria-labelledby="settings-tools-title">

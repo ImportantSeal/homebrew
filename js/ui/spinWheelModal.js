@@ -77,19 +77,29 @@ function getResultLabel(index) {
   return WHEEL_RESULTS[index]?.label || 'Unknown';
 }
 
-function createWheelProps(state) {
+function readWheelAppearance(box) {
+  const styles = window.getComputedStyle(box);
+  const colors = styles.getPropertyValue('--wheel-segment-colors').trim().split(/\s*,\s*/);
+  const ink = styles.getPropertyValue('--wheel-segment-ink').trim();
+
   return {
-    items: WHEEL_RESULTS.map(({ label, backgroundColor, labelColor }) => ({
-      label,
-      backgroundColor,
-      labelColor
-    })),
-    itemLabelFont: 'Montserrat, Plus Jakarta Sans, Arial, sans-serif',
+    items: WHEEL_RESULTS.map((result, index) => colors[index] ? {
+      label: result.label,
+      backgroundColor: colors[index],
+      labelColor: ink || result.labelColor
+    } : result),
+    itemLabelFont: ink ? styles.getPropertyValue('--font-display').trim() : 'Montserrat, Plus Jakarta Sans, Arial, sans-serif',
+    itemLabelStrokeWidth: ink ? 0 : 1
+  };
+}
+
+function createWheelProps(state, appearance) {
+  return {
+    ...appearance,
     itemLabelFontSizeMax: 28,
     itemLabelRadius: 0.84,
     itemLabelRadiusMax: 0.34,
     itemLabelStrokeColor: 'rgba(255, 255, 255, 0.55)',
-    itemLabelStrokeWidth: 1,
     lineColor: 'rgba(7, 10, 20, 0.58)',
     lineWidth: 1.5,
     borderColor: 'rgba(255, 255, 255, 0.82)',
@@ -113,7 +123,7 @@ function ensureWheel(state) {
   if (!box) return null;
 
   if (!wheel) {
-    wheel = new Wheel(box, createWheelProps(state));
+    wheel = new Wheel(box, createWheelProps(state, readWheelAppearance(box)));
   }
 
   wheel.resize();
@@ -131,6 +141,13 @@ function openModal(state) {
   lockModalScroll();
   setResult('Ready');
   setSpinning(false);
+  const { box } = refs();
+  if (wheel && box) {
+    const appearance = readWheelAppearance(box);
+    wheel.items = appearance.items;
+    wheel.itemLabelFont = appearance.itemLabelFont;
+    wheel.itemLabelStrokeWidth = appearance.itemLabelStrokeWidth;
+  }
   ensureWheel(state);
   panel?.focus?.();
 }

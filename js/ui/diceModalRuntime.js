@@ -1,6 +1,7 @@
 const DICEBOX_VERSION = '1.1.4';
 const DICEBOX_ORIGIN = `https://cdn.jsdelivr.net/npm/@3d-dice/dice-box@${DICEBOX_VERSION}/dist/`;
 const DICEBOX_ASSET_PATH = 'assets/';
+const DICEBOX_DEFAULT_COLOR = '#2e8555';
 const MIN_TRAY_PX = 80;
 const TRAY_LAYOUT_WAIT_FRAMES = 45;
 const RECENT_LAYOUT_CHANGE_MS = 700;
@@ -18,6 +19,7 @@ const DICE3D_WARMING_MESSAGE = '3D dice warming up. If fallback appears, roll on
 let diceBox = null;
 let diceBoxInitPromise = null;
 let currentDiceScale = null;
+let currentDiceColor = null;
 let isModalOpen = false;
 let pendingSoftReset = false;
 let lastLayoutChangeAt = 0;
@@ -112,7 +114,16 @@ export async function getDiceBox() {
     resetDiceBoxInstance();
   }
 
-  if (diceBox) return diceBox;
+  const tray = document.getElementById('dice-box');
+  const themeColor = (tray && window.getComputedStyle?.(tray)?.getPropertyValue('--dice-color').trim())
+    || DICEBOX_DEFAULT_COLOR;
+  if (diceBox) {
+    if (themeColor !== currentDiceColor) {
+      await diceBox.updateConfig({ themeColor });
+      currentDiceColor = themeColor;
+    }
+    return diceBox;
+  }
 
   if (!diceBoxInitPromise) {
     diceBoxInitPromise = (async () => {
@@ -131,9 +142,11 @@ export async function getDiceBox() {
         origin: DICEBOX_ORIGIN,
         offscreen: false,
         theme: 'default',
+        themeColor,
         scale
       });
       currentDiceScale = scale;
+      currentDiceColor = themeColor;
 
       await withTimeout(diceBox.init(), DICEBOX_INIT_TIMEOUT_MS, 'initializing 3D dice');
       diceInitFailureCount = 0;
@@ -142,6 +155,7 @@ export async function getDiceBox() {
       diceBox = null;
       diceBoxInitPromise = null;
       currentDiceScale = null;
+      currentDiceColor = null;
       diceInitFailureCount += 1;
       if (diceInitFailureCount > DICEBOX_INIT_RETRY_LIMIT) {
         dice3dDisabled = true;
@@ -159,6 +173,7 @@ export function resetDiceBoxInstance() {
   diceBox = null;
   diceBoxInitPromise = null;
   currentDiceScale = null;
+  currentDiceColor = null;
   markLayoutChange(true);
 }
 

@@ -20,8 +20,8 @@ function installThemeDom(t, preferences = {}) {
   }
 
   const christmas = addSwitch('christmas');
-  const testi = addSwitch('testi');
-  const testiInTools = addSwitch('testi');
+  const preview = addSwitch('chromatic-preview');
+  const previewInTools = addSwitch('chromatic-preview');
   const future = addSwitch('future');
 
   const storage = new Map(Object.entries(preferences));
@@ -35,26 +35,26 @@ function installThemeDom(t, preferences = {}) {
     toggle.dispatchEvent({ type: 'change' });
   }
 
-  return { root, window, storage, christmas, testi, testiInTools, future, change };
+  return { root, window, storage, christmas, preview, previewInTools, future, change };
 }
 
 test('theme switches share one selection across setup and tools', (t) => {
-  const { root, storage, christmas, testi, testiInTools, future, change } = installThemeDom(t);
+  const { root, storage, christmas, preview, previewInTools, future, change } = installThemeDom(t);
   initThemes();
 
   assert.equal(root.dataset.theme, 'christmas');
   assert.equal(christmas.checked, true);
 
-  change(testiInTools, true);
-  assert.equal(root.dataset.theme, 'testi');
-  assert.equal(storage.get('homebrew.theme'), 'testi');
-  assert.equal(testi.checked, true);
+  change(previewInTools, true);
+  assert.equal(root.dataset.theme, 'chromatic-preview');
+  assert.equal(storage.get('homebrew.theme'), 'chromatic-preview');
+  assert.equal(preview.checked, true);
   assert.equal(christmas.checked, false);
 
-  change(testi, false);
+  change(preview, false);
   assert.equal(root.dataset.theme, 'base');
   assert.equal(storage.get('homebrew.theme'), 'base');
-  assert.equal(testiInTools.checked, false);
+  assert.equal(previewInTools.checked, false);
 
   change(future, true);
   assert.equal(root.dataset.theme, 'future');
@@ -63,22 +63,23 @@ test('theme switches share one selection across setup and tools', (t) => {
 
 for (const [preferences, expected] of [
   [{ 'homebrew.christmasTheme': 'false' }, 'base'],
-  [{ 'homebrew.christmasTheme': 'true', 'homebrew.theme': 'testi' }, 'testi'],
+  [{ 'homebrew.christmasTheme': 'true', 'homebrew.theme': 'chromatic-preview' }, 'chromatic-preview'],
+  [{ 'homebrew.theme': 'testi' }, 'chromatic-preview'],
   [{ 'homebrew.theme': 'base' }, 'base'],
   [{ 'homebrew.theme': 'unavailable' }, 'christmas']
 ]) {
   test(`theme initialization restores "${expected}" from ${JSON.stringify(preferences)}`, (t) => {
-    const { root, christmas, testi, testiInTools } = installThemeDom(t, preferences);
+    const { root, christmas, preview, previewInTools } = installThemeDom(t, preferences);
     initThemes();
     assert.equal(root.dataset.theme, expected);
     assert.equal(christmas.checked, expected === 'christmas');
-    assert.equal(testi.checked, expected === 'testi');
-    assert.equal(testiInTools.checked, expected === 'testi');
+    assert.equal(preview.checked, expected === 'chromatic-preview');
+    assert.equal(previewInTools.checked, expected === 'chromatic-preview');
   });
 }
 
 test('themes can be changed when the browser denies access to storage', (t) => {
-  const { root, window, testi, change } = installThemeDom(t);
+  const { root, window, preview, change } = installThemeDom(t);
   Object.defineProperty(window, 'localStorage', {
     get() {
       throw new Error('Storage denied');
@@ -87,6 +88,6 @@ test('themes can be changed when the browser denies access to storage', (t) => {
 
   initThemes();
   assert.equal(root.dataset.theme, 'christmas');
-  change(testi, true);
-  assert.equal(root.dataset.theme, 'testi');
+  change(preview, true);
+  assert.equal(root.dataset.theme, 'chromatic-preview');
 });

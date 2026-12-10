@@ -1,11 +1,13 @@
 const STORAGE_KEY = 'homebrew.theme';
 const BASE_THEME = 'base';
+const THEME_ALIASES = new Map([['testi', 'chromatic-preview']]);
 
 function readTheme(fallback, availableThemes) {
   try {
     const storedTheme = window.localStorage.getItem(STORAGE_KEY);
     if (storedTheme !== null) {
-      return storedTheme === BASE_THEME || availableThemes.has(storedTheme) ? storedTheme : fallback;
+      const theme = THEME_ALIASES.get(storedTheme) ?? storedTheme;
+      return theme === BASE_THEME || availableThemes.has(theme) ? theme : fallback;
     }
 
     // Preserve the saved preference from before the game supported multiple themes.

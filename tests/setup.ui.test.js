@@ -135,11 +135,11 @@ test('a theme warning requires confirmation and leaves setup intact when dismiss
   const { initSetup } = await importFresh('../js/setup.js', import.meta.url);
   const { document } = dom;
   document.documentElement = document.createElement('html');
-  document.documentElement.dataset.theme = 'testi';
+  document.documentElement.dataset.theme = 'chromatic-preview';
 
   const refs = buildSetupDom(document);
   const warning = document.createElement('dialog');
-  warning.dataset.themeStartWarning = 'testi';
+  warning.dataset.themeStartWarning = 'chromatic-preview';
   warning.showModal = () => { warning.open = true; };
   warning.close = (value) => {
     warning.open = false;
