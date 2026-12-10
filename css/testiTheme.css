@@ -1,0 +1,189 @@
+html[data-theme="testi"] {
+  --font-ui: system-ui, sans-serif;
+  --font-display: system-ui, sans-serif;
+  --bg0: #100b20;
+  --bg1: #1c1232;
+  --bg2: #23173d;
+  --panel: rgba(25, 19, 44, 0.9);
+  --panel-strong: #211932;
+  --panel-border: rgba(195, 175, 255, 0.28);
+  --text: #faf6ff;
+  --muted: #d7cce9;
+  --accent: #e4ff70;
+  --accent2: #b7a3ff;
+  --accent3: #ff887d;
+  --ring: 0 0 0 3px var(--accent2);
+  --card-face: linear-gradient(155deg, #f8f2ff, #d6c6ff);
+  --card-text: #21113b;
+  --card-border: rgba(195, 175, 255, 0.33);
+  --testi-ink: #201339;
+  --testi-frost: linear-gradient(155deg, rgba(197, 176, 255, 0.16), rgba(197, 176, 255, 0.03));
+  --testi-blur: none;
+}
+
+[data-theme="testi"] body:is(:not([data-scene]), [data-scene="normal"]) {
+  background:
+    radial-gradient(ellipse at 9% 12%, rgba(166, 115, 255, 0.42), transparent 55%),
+    radial-gradient(ellipse at 93% 84%, rgba(255, 109, 124, 0.24), transparent 51%),
+    linear-gradient(var(--bg0), var(--bg0));
+}
+
+[data-theme="testi"] body:is(:not([data-scene]), [data-scene="normal"])::before {
+  content: none;
+}
+
+/* Translucent surfaces provide the frost. Only the outer container uses a live blur. */
+[data-theme="testi"] body[data-reduced-effects="false"] {
+  --testi-blur: blur(6px);
+}
+
+[data-theme="testi"] .container {
+  border-top-color: var(--accent2);
+  background: var(--testi-frost), var(--panel);
+  -webkit-backdrop-filter: var(--testi-blur);
+  backdrop-filter: var(--testi-blur);
+}
+
+[data-theme="testi"] #setup-container {
+  align-self: center;
+}
+
+[data-theme="testi"] :is(.modal__header, .commit-banner) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+[data-theme="testi"] #setup-container h1 {
+  color: var(--accent);
+  font-size: clamp(2.4rem, 5vw, 4.25rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+
+[data-theme="testi"] .game-header h1 {
+  color: var(--accent);
+  font-size: clamp(1.7rem, 3.2vw, 2.85rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.05em;
+  overflow-wrap: anywhere;
+}
+
+[data-theme="testi"] :where(.modal__header) h2 {
+  color: var(--accent);
+  font-size: clamp(1.25rem, 2.25vw, 1.65rem);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+}
+
+[data-theme="testi"] .right-panel h2 {
+  color: var(--accent2);
+}
+
+[data-theme="testi"] #settings-toggle .button-icon {
+  color: var(--accent3);
+}
+
+[data-theme="testi"] .btn--primary {
+  background: var(--testi-frost), #241a3f;
+  border-color: var(--panel-border);
+  color: var(--text);
+}
+
+[data-theme="testi"] #start-game-button {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--testi-ink);
+  box-shadow: var(--elevation-surface);
+  font-weight: 900;
+}
+
+[data-theme="testi"] #start-game-button:disabled {
+  background: #312644;
+  border-color: var(--panel-border);
+  color: var(--muted);
+  box-shadow: none;
+  opacity: 1;
+}
+
+[data-theme="testi"] :where(.modal__panel, .turn-indicator, .settings-tool-button, .settings-toggle-row, .github-footer-link) {
+  background: var(--testi-frost), var(--panel-strong);
+  border-color: var(--panel-border);
+}
+
+[data-theme="testi"] .modal__header {
+  background: var(--panel-strong);
+  border-bottom-color: var(--panel-border);
+}
+
+[data-theme="testi"] :is(.settings-tool-button__icon, .settings-row-icon, .modal-title-icon) {
+  background: rgba(183, 163, 255, 0.14);
+  border-color: var(--panel-border);
+  color: var(--accent2);
+}
+
+[data-theme="testi"] .settings-switch {
+  background: #302544;
+  border-color: var(--accent2);
+}
+
+[data-theme="testi"] .settings-switch:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+[data-theme="testi"] .settings-switch:checked::before {
+  background: var(--testi-ink);
+}
+
+[data-theme="testi"] .commit-banner {
+  background: linear-gradient(100deg, #3c2562, #39203e 67%, #3b2237);
+  border-top-color: var(--panel-border);
+}
+
+/* Static card backs share a shape while the penalty deck keeps its own accent. */
+[data-theme="testi"] .card__back {
+  --testi-card-accent: var(--accent2);
+  background:
+    linear-gradient(145deg, transparent 47%, rgba(255, 255, 255, 0.08) 47% 60%, transparent 60%),
+    linear-gradient(145deg, #503691, var(--testi-ink));
+  box-shadow: inset 0 0 0 1px var(--testi-card-accent);
+}
+
+[data-theme="testi"] .penalty-deck .card__back {
+  --testi-card-accent: var(--accent3);
+  background:
+    linear-gradient(145deg, transparent 47%, rgba(255, 255, 255, 0.08) 47% 60%, transparent 60%),
+    linear-gradient(145deg, #7d354e, #35142d);
+}
+
+[data-theme="testi"] .card__back::before {
+  content: "";
+  position: absolute;
+  inset: 9%;
+  border: 1px solid rgba(255, 255, 255, 0.29);
+  border-radius: 0.45rem;
+  pointer-events: none;
+}
+
+[data-theme="testi"] .card__back::after {
+  content: "";
+  width: 31%;
+  aspect-ratio: 1;
+  border: 0.15rem solid var(--testi-card-accent);
+  border-radius: 17%;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.22), transparent);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-theme="testi"] body[data-reduced-effects="false"] {
+    --testi-blur: none;
+  }
+
+  html[data-theme="testi"] {
+    --panel: var(--panel-strong);
+  }
+}
