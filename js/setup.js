@@ -16,6 +16,7 @@ export function initSetup({ state, startGame } = {}) {
   const includeItemsMenuToggle = document.getElementById('include-items-menu-toggle');
   const itemsInfoMenu = document.getElementById('items-info-menu');
   const startGameButton = document.getElementById('start-game-button');
+  const themeWarnings = Array.from(document.querySelectorAll('[data-theme-start-warning]'));
 
   if (includeItemsCheckbox) includeItemsCheckbox.checked = false;
   state.includeItems = false;
@@ -67,14 +68,39 @@ export function initSetup({ state, startGame } = {}) {
     }
   });
 
+  function canStartGame() {
+    return state.players.length >= MIN_PLAYERS && setupContainer.style.display !== 'none';
+  }
+
+  function startFromSetup() {
+    if (!canStartGame()) return;
+
+    ensurePlayerColors(state.players);
+    state.includeItems = Boolean(includeItemsCheckbox?.checked);
+    if (itemsInfoMenu && !itemsInfoMenu.hidden) closeItemsMenu();
+    setupContainer.style.display = 'none';
+    startGame();
+  }
+
+  themeWarnings.forEach((warning) => {
+    warning.addEventListener('close', () => {
+      if (warning.returnValue === 'start') startFromSetup();
+    });
+  });
+
   startGameButton.addEventListener('click', () => {
-    if (state.players.length >= MIN_PLAYERS) {
-      ensurePlayerColors(state.players);
-      state.includeItems = Boolean(includeItemsCheckbox?.checked);
-      if (itemsInfoMenu && !itemsInfoMenu.hidden) closeItemsMenu();
-      setupContainer.style.display = "none";
-      startGame();
+    if (!canStartGame()) return;
+
+    const activeTheme = document.documentElement?.dataset.theme;
+    const warning = themeWarnings.find((dialog) => dialog.dataset.themeStartWarning === activeTheme);
+    if (!warning) {
+      startFromSetup();
+      return;
     }
+
+    if (warning.open) return;
+    warning.returnValue = '';
+    warning.showModal();
   });
 
   function addPlayer() {

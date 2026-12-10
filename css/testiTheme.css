@@ -1,35 +1,37 @@
 html[data-theme="testi"] {
   --font-ui: system-ui, sans-serif;
   --font-display: system-ui, sans-serif;
-  --bg0: #100b20;
-  --bg1: #1c1232;
-  --bg2: #23173d;
-  --panel: rgba(25, 19, 44, 0.9);
-  --panel-strong: #211932;
-  --panel-border: rgba(195, 175, 255, 0.28);
+  --bg0: #39288f;
+  --bg1: #251752;
+  --panel: rgba(34, 20, 72, 0.91);
+  --panel-strong: #271950;
+  --panel-border: rgba(213, 192, 255, 0.28);
   --text: #faf6ff;
   --muted: #d7cce9;
   --accent: #e4ff70;
-  --accent2: #b7a3ff;
-  --accent3: #ff887d;
+  --accent2: #cbb8ff;
+  --accent3: #ff998b;
   --ring: 0 0 0 3px var(--accent2);
-  --card-face: linear-gradient(155deg, #f8f2ff, #d6c6ff);
-  --card-text: #21113b;
-  --card-border: rgba(195, 175, 255, 0.33);
-  --testi-ink: #201339;
-  --testi-frost: linear-gradient(155deg, rgba(197, 176, 255, 0.16), rgba(197, 176, 255, 0.03));
+  --card-face: #d8c7ff;
+  --card-text: var(--testi-ink);
+  --card-border: var(--panel-border);
+  --testi-ink: #251447;
+  --testi-surface: #31205e;
+  --testi-raised: #4a3186;
+  --testi-frost: linear-gradient(155deg, rgba(213, 192, 255, 0.12), rgba(213, 192, 255, 0.025));
   --testi-blur: none;
 }
 
-[data-theme="testi"] body:is(:not([data-scene]), [data-scene="normal"]) {
-  background:
-    radial-gradient(ellipse at 9% 12%, rgba(166, 115, 255, 0.42), transparent 55%),
-    radial-gradient(ellipse at 93% 84%, rgba(255, 109, 124, 0.24), transparent 51%),
-    linear-gradient(var(--bg0), var(--bg0));
+[data-theme="testi"] body {
+  background: linear-gradient(160deg, var(--bg0), var(--bg1));
 }
 
-[data-theme="testi"] body:is(:not([data-scene]), [data-scene="normal"])::before {
+[data-theme="testi"] body::before {
   content: none;
+}
+
+[data-theme="testi"] body::after {
+  background: linear-gradient(rgba(203, 184, 255, 0.17), transparent 75%);
 }
 
 /* Translucent surfaces provide the frost. Only the outer container uses a live blur. */
@@ -77,7 +79,7 @@ html[data-theme="testi"] {
   letter-spacing: -0.035em;
 }
 
-[data-theme="testi"] .right-panel h2 {
+[data-theme="testi"] :is(.right-panel, .effects-panel) h2 {
   color: var(--accent2);
 }
 
@@ -86,7 +88,7 @@ html[data-theme="testi"] {
 }
 
 [data-theme="testi"] .btn--primary {
-  background: var(--testi-frost), #241a3f;
+  background: var(--testi-raised);
   border-color: var(--panel-border);
   color: var(--text);
 }
@@ -100,7 +102,7 @@ html[data-theme="testi"] {
 }
 
 [data-theme="testi"] #start-game-button:disabled {
-  background: #312644;
+  background: var(--testi-surface);
   border-color: var(--panel-border);
   color: var(--muted);
   box-shadow: none;
@@ -138,24 +140,266 @@ html[data-theme="testi"] {
 }
 
 [data-theme="testi"] .commit-banner {
-  background: linear-gradient(100deg, #3c2562, #39203e 67%, #3b2237);
+  background: var(--panel-strong);
   border-top-color: var(--panel-border);
 }
 
-/* Static card backs share a shape while the penalty deck keeps its own accent. */
-[data-theme="testi"] .card__back {
-  --testi-card-accent: var(--accent2);
-  background:
-    linear-gradient(145deg, transparent 47%, rgba(255, 255, 255, 0.08) 47% 60%, transparent 60%),
-    linear-gradient(145deg, #503691, var(--testi-ink));
-  box-shadow: inset 0 0 0 1px var(--testi-card-accent);
+[data-theme="testi"] :is(.history-section, .items-board, .penalty-draw-indicator, .status-effects) {
+  background: var(--panel-strong);
 }
 
-[data-theme="testi"] .penalty-deck .card__back {
-  --testi-card-accent: var(--accent3);
+[data-theme="testi"] :is(.status-effects, .effect-bar) {
+  border-color: var(--panel-border);
+}
+
+[data-theme="testi"] .effect-card {
+  --testi-effect-accent: var(--accent2);
+  background: var(--testi-surface);
+  border-color: var(--panel-border);
+}
+
+[data-theme="testi"] .effect-card.is-warning {
+  --testi-effect-accent: var(--accent3);
+  border-color: var(--testi-effect-accent);
+}
+
+[data-theme="testi"] :is(.effect-icon, .effect-remaining) {
+  background: var(--testi-effect-accent);
+  border-color: transparent;
+  color: var(--testi-ink);
+}
+
+[data-theme="testi"] .effect-bar-fill {
+  background: var(--testi-effect-accent);
+}
+
+[data-theme="testi"] .effect-title {
+  color: var(--text);
+  font-weight: 900;
+}
+
+[data-theme="testi"] :is(.effect-desc, .effect-applies) {
+  color: var(--muted);
+}
+
+[data-theme="testi"] .effect-pending {
+  background: var(--testi-raised);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+}
+
+[data-theme="testi"] :is(.effect-remove, .status-chip) {
+  background: var(--testi-raised);
+  border-color: var(--panel-border);
+  color: var(--text);
+}
+
+[data-theme="testi"] .status-chip.is-removable {
+  background: var(--testi-surface);
+  border-color: var(--accent2);
+}
+
+[data-theme="testi"] :is(.effect-remove, .status-chip.is-removable):hover {
+  border-color: var(--accent);
+}
+
+[data-theme="testi"] .status-chip-close {
+  color: var(--accent3);
+  opacity: 1;
+}
+
+[data-theme="testi"] .history-entry {
+  background: var(--testi-surface);
+  border-color: var(--panel-border);
+}
+
+[data-theme="testi"] .history-entry.is-latest {
+  background: var(--testi-raised);
+  border-color: var(--panel-border);
+  box-shadow: inset 3px 0 var(--accent);
+}
+
+[data-theme="testi"] .history-entry.is-latest::after {
+  content: none;
+}
+
+[data-theme="testi"] .history-entry__meta {
+  color: var(--muted);
+}
+
+[data-theme="testi"] .history-entry__text {
+  color: var(--text);
+}
+
+[data-theme="testi"] .history-entry__leaderboard-btn {
+  background: var(--accent2);
+  border-color: var(--accent2);
+  color: var(--testi-ink);
+}
+
+[data-theme="testi"] .history-entry__leaderboard-btn:focus-visible {
+  outline-color: var(--accent);
+}
+
+[data-theme="testi"] .next-action-notification {
+  --testi-notice-accent: var(--accent);
+  background: var(--testi-surface);
+  border-color: var(--panel-border);
+}
+
+[data-theme="testi"] .next-action-notification[data-variant="penalty"] {
+  --testi-notice-accent: var(--accent3);
+}
+
+[data-theme="testi"] .next-action-notification::before {
+  background: var(--testi-notice-accent);
+  box-shadow: none;
+}
+
+[data-theme="testi"] .next-action-notification__meta {
+  color: var(--testi-notice-accent);
+}
+
+[data-theme="testi"] .modal--card-action {
+  --action-accent: var(--accent);
+  --action-border: var(--panel-border);
+  --action-badge-bg: var(--action-accent);
+  --action-badge-text: var(--testi-ink);
+}
+
+[data-theme="testi"] .modal--card-action:is([data-variant="choice"], [data-variant="ditto"]) {
+  --action-accent: var(--accent2);
+}
+
+[data-theme="testi"] .modal--card-action[data-variant="penalty"] {
+  --action-accent: var(--accent3);
+}
+
+[data-theme="testi"] .modal--card-action.is-open .modal__panel {
+  background: var(--testi-frost), var(--panel-strong);
+  border-color: var(--action-border);
+  box-shadow: var(--elevation-raised);
+}
+
+[data-theme="testi"] .modal--card-action.is-open .modal__backdrop {
+  background: rgba(15, 8, 36, 0.72);
+}
+
+[data-theme="testi"] .modal--card-action .modal__header {
+  background: var(--testi-raised);
+  border-bottom-color: var(--action-border);
+}
+
+[data-theme="testi"] .modal--card-action .modal__header h2 {
+  color: var(--action-accent);
+  font-weight: 900;
+}
+
+[data-theme="testi"] .card-action__message {
+  background: var(--testi-surface);
+  color: var(--text);
+  box-shadow: none;
+}
+
+[data-theme="testi"] .card-action__lead {
+  color: var(--muted);
+}
+
+[data-theme="testi"] .card-action__button {
+  background: var(--action-accent);
+  color: var(--testi-ink);
+}
+
+[data-theme="testi"] .card-action__button--option {
+  background: var(--testi-raised);
+  color: var(--text);
+}
+
+[data-theme="testi"] .card-action__button--option[data-variant="secondary"] {
+  background: var(--panel-strong);
+}
+
+[data-theme="testi"] .card-action__button--option[data-variant="danger"] {
+  background: var(--accent3);
+  color: var(--testi-ink);
+}
+
+/* Card kinds set a tone. The shared finish also covers new kinds with the default tone. */
+[data-theme="testi"] :is(.card, .penalty-deck) {
+  --testi-card-tone: var(--card-face);
+  --front-bg:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.46), transparent 62%),
+    linear-gradient(145deg, transparent 68%, rgba(37, 20, 71, 0.09) 68% 76%, rgba(37, 20, 71, 0.15) 76%),
+    var(--testi-card-tone);
+  --front-text: var(--card-text);
+  --badge-bg: var(--testi-ink);
+  --badge-fg: var(--text);
+  --hover-ring: var(--testi-card-tone);
+}
+
+[data-theme="testi"] .card[data-kind="drink"] {
+  --testi-card-tone: #64def5;
+}
+
+[data-theme="testi"] .card[data-kind="give"] {
+  --testi-card-tone: #bce96a;
+}
+
+[data-theme="testi"] .card[data-kind="mix"] {
+  --testi-card-tone: #ffae79;
+}
+
+[data-theme="testi"] .card[data-kind="penaltycall"] {
+  --testi-card-tone: #ff8fab;
+}
+
+[data-theme="testi"] .card[data-kind="item"] {
+  --testi-card-tone: #ffd25e;
+}
+
+[data-theme="testi"] .card[data-kind="social"] {
+  --testi-card-tone: #7be2bf;
+}
+
+[data-theme="testi"] .card[data-kind="crowd"] {
+  --testi-card-tone: #f3a5e8;
+}
+
+[data-theme="testi"] .card[data-kind="special"] {
+  --testi-card-tone: #b49bff;
+}
+
+[data-theme="testi"] .penalty-deck {
+  --testi-card-tone: var(--accent3);
+}
+
+[data-theme="testi"] .penalty-deck .card__front {
+  background: var(--front-bg);
+  color: var(--card-text);
+}
+
+[data-theme="testi"] .card.show-front .card__front::after {
+  content: none;
+}
+
+[data-theme="testi"] .card[data-kind="item"]:not(.card-impact-flash) {
+  border-color: var(--card-border);
+}
+
+[data-theme="testi"] :is(.card:not([data-kind="ditto"]), .penalty-deck) .card__front {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.42);
+}
+
+[data-theme="testi"] .card[data-kind="item"] .card-front-text {
+  text-shadow: none;
+}
+
+[data-theme="testi"] .card__back {
+  --testi-card-highlight: rgba(236, 220, 255, 0.62);
   background:
-    linear-gradient(145deg, transparent 47%, rgba(255, 255, 255, 0.08) 47% 60%, transparent 60%),
-    linear-gradient(145deg, #7d354e, #35142d);
+    linear-gradient(145deg, transparent 47%, rgba(255, 255, 255, 0.14) 47% 60%, transparent 60%),
+    linear-gradient(160deg, #6651bf, #392372);
+  box-shadow: inset 0 0 0 1px var(--testi-card-highlight);
 }
 
 [data-theme="testi"] .card__back::before {
@@ -171,7 +415,7 @@ html[data-theme="testi"] {
   content: "";
   width: 31%;
   aspect-ratio: 1;
-  border: 0.15rem solid var(--testi-card-accent);
+  border: 0.15rem solid var(--testi-card-highlight);
   border-radius: 17%;
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.22), transparent);
   transform: rotate(45deg);

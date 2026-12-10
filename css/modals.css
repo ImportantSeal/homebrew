@@ -1,4 +1,41 @@
 /* ===== Modals: Base ===== */
+.theme-start-warning {
+  width: min(25rem, 92vw);
+  margin: auto;
+  padding: 1.15rem;
+  color: var(--text);
+  background: var(--panel-strong);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  box-shadow: var(--elevation-raised);
+}
+
+.theme-start-warning::backdrop {
+  background: rgba(0, 0, 0, 0.62);
+}
+
+.theme-start-warning h2 {
+  color: var(--accent);
+  font: 900 1.25rem var(--font-display);
+}
+
+.theme-start-warning p {
+  margin: 0.5rem 0 1rem;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.theme-start-warning__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.theme-start-warning .theme-start-warning__back {
+  background: var(--panel-strong);
+}
+
 .modal { position: fixed; inset: 0; display: none; z-index: 20000; }
 .modal.is-open { display: block; }
 .modal__backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.60); }
