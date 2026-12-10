@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fi" data-christmas-theme="on">
+<html lang="fi" data-theme="christmas">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/christmasTheme.css">
-  <script type="module" src="js/ui/christmasTheme.js"></script>
+  <link rel="stylesheet" href="css/chromaticPreview.css">
 </head>
 <body>
   <div class="christmas-snow" aria-hidden="true" hidden></div>
@@ -56,12 +56,28 @@
         </div>
       </div>
 
-      <label class="setup-checkbox" data-christmas-theme-control>
-        <input type="checkbox" data-christmas-theme-toggle>
-        <span>Christmas theme</span>
-      </label>
+      <div class="setup-themes">
+        <label class="setup-checkbox">
+          <input class="settings-switch" type="checkbox" role="switch" data-theme-toggle="christmas">
+          <span>Christmas theme</span>
+        </label>
+        <label class="setup-checkbox">
+          <input class="settings-switch" type="checkbox" role="switch" data-theme-toggle="chromatic-preview">
+          <span>Chromatic Preview</span>
+        </label>
+      </div>
     </div>
   </div>
+
+  <dialog class="theme-start-warning" data-theme-start-warning="chromatic-preview" role="alertdialog"
+    aria-labelledby="chromatic-preview-warning-title" aria-describedby="chromatic-preview-warning-message">
+    <h2 id="chromatic-preview-warning-title">Chromatic Preview is in development</h2>
+    <p id="chromatic-preview-warning-message">Some parts may look unfinished, and you may encounter bugs.</p>
+    <form method="dialog" class="theme-start-warning__actions">
+      <button class="btn btn--primary theme-start-warning__back" value="back" autofocus>Back to setup</button>
+      <button class="btn btn--primary" value="start">Start anyway</button>
+    </form>
+  </dialog>
 
   <!-- Game view -->
   <div id="game-container" class="container" style="display:none;">
@@ -201,12 +217,19 @@
       </div>
 
       <div class="modal__body settings-menu">
-        <label class="settings-toggle-row" data-christmas-theme-control>
+        <label class="settings-toggle-row">
           <span class="settings-row-main">
             <span class="settings-row-icon" aria-hidden="true">&#10052;</span>
             <span class="settings-toggle-row__text">Christmas theme</span>
           </span>
-          <input class="settings-switch" type="checkbox" role="switch" data-christmas-theme-toggle>
+          <input class="settings-switch" type="checkbox" role="switch" data-theme-toggle="christmas">
+        </label>
+        <label class="settings-toggle-row">
+          <span class="settings-row-main">
+            <span class="settings-row-icon" aria-hidden="true">&#9670;</span>
+            <span class="settings-toggle-row__text">Chromatic Preview</span>
+          </span>
+          <input class="settings-switch" type="checkbox" role="switch" data-theme-toggle="chromatic-preview">
         </label>
 
         <section class="settings-section" aria-labelledby="settings-tools-title">

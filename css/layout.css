@@ -189,11 +189,33 @@
   line-height: 1;
 }
 
-.setup-checkbox input[type="checkbox"] {
+.setup-checkbox input[type="checkbox"]:not(.settings-switch) {
   width: 0.95rem;
   height: 0.95rem;
   accent-color: var(--accent);
   cursor: pointer;
+}
+
+.setup-themes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1rem;
+}
+
+.setup-themes .setup-checkbox {
+  min-height: 2rem;
+}
+
+.settings-switch[data-theme-toggle]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (pointer: coarse) {
+  .setup-themes .setup-checkbox {
+    min-height: 44px;
+  }
 }
 
 #setup-container .setup-arrow-button {

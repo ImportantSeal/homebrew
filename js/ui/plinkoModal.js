@@ -98,10 +98,10 @@ function refs() {
   };
 }
 
-function createBoard(engine) {
+function createBoard(engine, palette) {
   const bodies = [];
-  const staticStyle = { fillStyle: '#b8f7ee', strokeStyle: '#ffffff', lineWidth: 1 };
-  const wallStyle = { fillStyle: '#34415d', strokeStyle: '#8191b3', lineWidth: 1 };
+  const staticStyle = { fillStyle: palette.peg, strokeStyle: '#ffffff', lineWidth: 1 };
+  const wallStyle = { fillStyle: palette.wall, strokeStyle: palette.edge, lineWidth: 1 };
   const pegOptions = { isStatic: true, restitution: 0.55, friction: 0, render: staticStyle };
 
   bodies.push(
@@ -146,13 +146,14 @@ function createBoard(engine) {
 
 function drawBoardLabels(event) {
   const context = event.source.context;
+  const { palette } = runtime;
   context.save();
   context.textAlign = 'center';
   context.textBaseline = 'middle';
-  context.font = '800 13px Montserrat, sans-serif';
+  context.font = `800 13px ${palette.font}`;
   PLINKO_SLOTS.forEach((slot, index) => {
     const x = BOARD_LEFT + (index + 0.5) * SLOT_WIDTH;
-    context.fillStyle = index === 6 ? '#ffe09a' : '#edf4ff';
+    context.fillStyle = slot.drink ? palette.drinkLabel : '#edf4ff';
     const lines = slot.label.split(/\s+/);
     const lineHeight = 17;
     const startY = SLOT_TOP + 17;
@@ -165,7 +166,7 @@ function drawBoardLabels(event) {
 }
 
 function drawBallNames(context) {
-  context.font = '800 28px Montserrat, sans-serif';
+  context.font = `800 28px ${runtime.palette.font}`;
   context.fillStyle = '#ffffff';
   context.strokeStyle = '#101525';
   context.lineWidth = 6;
@@ -352,15 +353,25 @@ function isCardSessionComplete() {
 function createRuntime() {
   const { board } = refs();
   if (!board || runtime) return;
+  const style = window.getComputedStyle?.(board);
+  const color = (token, fallback) => style?.getPropertyValue(token).trim() || fallback;
+  const palette = {
+    peg: color('--plinko-peg', '#b8f7ee'),
+    wall: color('--plinko-wall', '#34415d'),
+    edge: color('--plinko-edge', '#8191b3'),
+    drinkLabel: color('--plinko-drink-label', '#ffe09a'),
+    ball: color('--plinko-ball', '#ff4fd8'),
+    font: color('--plinko-font', 'Montserrat, sans-serif')
+  };
   const engine = Engine.create({ gravity: { x: 0, y: 1, scale: 0.001 } });
-  createBoard(engine);
+  createBoard(engine, palette);
   const render = Render.create({
     element: board,
     engine,
     options: { width: WIDTH, height: HEIGHT, wireframes: false, background: 'transparent', pixelRatio: Math.min(window.devicePixelRatio || 1, 2) }
   });
   const runner = Runner.create();
-  runtime = { engine, render, runner, stormQueue: [], nextStormDropAt: 0 };
+  runtime = { engine, render, runner, palette, stormQueue: [], nextStormDropAt: 0 };
   Events.on(engine, 'beforeUpdate', releaseStormBall);
   Events.on(engine, 'collisionStart', resolveCollision);
   Events.on(render, 'afterRender', drawBoardLabels);
@@ -396,7 +407,7 @@ function createBall(player = null) {
     label: BALL_LABEL,
     // Storm balls share the center chute and can pass through each other.
     collisionFilter: { group: player ? -1 : 0 },
-    render: { fillStyle: player?.color || '#ff4fd8', strokeStyle: '#ffffff', lineWidth: 2 }
+    render: { fillStyle: player?.color || runtime.palette.ball, strokeStyle: '#ffffff', lineWidth: 2 }
   });
   ball.plugin.player = player;
   return ball;

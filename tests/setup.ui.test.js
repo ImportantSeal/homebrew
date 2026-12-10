@@ -127,3 +127,46 @@ test('initSetup handles player entry, items menu toggling, and game start DOM st
     dom.cleanup();
   }
 });
+
+test('a theme warning requires confirmation and leaves setup intact when dismissed', async (t) => {
+  const dom = installDom();
+  t.after(dom.cleanup);
+
+  const { initSetup } = await importFresh('../js/setup.js', import.meta.url);
+  const { document } = dom;
+  document.documentElement = document.createElement('html');
+  document.documentElement.dataset.theme = 'chromatic-preview';
+
+  const refs = buildSetupDom(document);
+  const warning = document.createElement('dialog');
+  warning.dataset.themeStartWarning = 'chromatic-preview';
+  warning.showModal = () => { warning.open = true; };
+  warning.close = (value) => {
+    warning.open = false;
+    if (value !== undefined) warning.returnValue = value;
+    warning.dispatchEvent({ type: 'close' });
+  };
+  document.body.appendChild(warning);
+
+  const state = { players: [{ name: 'Alice' }, { name: 'Bob' }] };
+  let startCount = 0;
+  initSetup({ state, startGame: () => { startCount += 1; } });
+  refs.includeItemsCheckbox.checked = true;
+
+  dom.click(refs.startGameButton);
+  assert.equal(warning.open, true);
+  assert.equal(startCount, 0);
+  warning.close('back');
+  assert.notEqual(refs.setupContainer.style.display, 'none');
+
+  warning.returnValue = 'start';
+  dom.click(refs.startGameButton);
+  warning.close();
+  assert.equal(startCount, 0);
+
+  dom.click(refs.startGameButton);
+  warning.close('start');
+  assert.equal(startCount, 1);
+  assert.equal(refs.setupContainer.style.display, 'none');
+  assert.equal(state.includeItems, true);
+});

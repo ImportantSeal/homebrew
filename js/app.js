@@ -14,11 +14,13 @@ import { initPlinkoModal } from './ui/plinkoModal.js';
 import { initDuckRaceModal } from './ui/duckRaceModal.js';
 import { initRouletteModal } from './ui/rouletteModal.js';
 import { initReducedEffects } from './ui/effectsProfile.js';
+import { initThemes } from './ui/themes.js';
 import { initCommitBanner } from './ui/commitBanner.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   const { state, startGame } = gameController;
 
+  initThemes();
   initReducedEffects(state);
   validateGameDataActionEffectCodes(gameData);
   initSetup({ state, startGame });
