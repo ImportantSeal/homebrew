@@ -153,7 +153,7 @@ function drawBoardLabels(event) {
   context.font = `800 13px ${palette.font}`;
   PLINKO_SLOTS.forEach((slot, index) => {
     const x = BOARD_LEFT + (index + 0.5) * SLOT_WIDTH;
-    context.fillStyle = index === 6 ? palette.highlight : '#edf4ff';
+    context.fillStyle = slot.drink ? palette.drinkLabel : '#edf4ff';
     const lines = slot.label.split(/\s+/);
     const lineHeight = 17;
     const startY = SLOT_TOP + 17;
@@ -359,7 +359,7 @@ function createRuntime() {
     peg: color('--plinko-peg', '#b8f7ee'),
     wall: color('--plinko-wall', '#34415d'),
     edge: color('--plinko-edge', '#8191b3'),
-    highlight: color('--plinko-highlight', '#ffe09a'),
+    drinkLabel: color('--plinko-drink-label', '#ffe09a'),
     ball: color('--plinko-ball', '#ff4fd8'),
     font: color('--plinko-font', 'Montserrat, sans-serif')
   };

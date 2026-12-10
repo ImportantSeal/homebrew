@@ -20,6 +20,7 @@ html[data-theme="chromatic-preview"] {
   --preview-raised: #4a3186;
   --preview-frost: linear-gradient(155deg, rgba(213, 192, 255, 0.12), rgba(213, 192, 255, 0.025));
   --preview-blur: none;
+  scrollbar-color: var(--accent2) var(--panel-strong);
 }
 
 [data-theme="chromatic-preview"] body {
@@ -125,6 +126,15 @@ html[data-theme="chromatic-preview"] {
   color: var(--accent2);
 }
 
+[data-theme="chromatic-preview"] .settings-tool-button:is(:hover, [aria-expanded="true"]) {
+  background: var(--preview-raised);
+  border-color: var(--accent2);
+}
+
+[data-theme="chromatic-preview"] .settings-tool-button[aria-expanded="true"] {
+  box-shadow: var(--elevation-surface), var(--ring);
+}
+
 [data-theme="chromatic-preview"] .settings-switch {
   background: #302544;
   border-color: var(--accent2);
@@ -177,10 +187,6 @@ html[data-theme="chromatic-preview"] {
 }
 
 /* Tools share controls and surfaces while retaining their own play areas. */
-[data-theme="chromatic-preview"] .modal__body {
-  scrollbar-color: var(--accent2) var(--panel-strong);
-}
-
 [data-theme="chromatic-preview"] #rules-modal .modal__body h3 {
   color: var(--accent2);
 }
@@ -266,7 +272,7 @@ html[data-theme="chromatic-preview"] {
   --plinko-peg: var(--accent2);
   --plinko-wall: var(--preview-raised);
   --plinko-edge: var(--accent2);
-  --plinko-highlight: var(--accent);
+  --plinko-drink-label: #ffd25e;
   --plinko-ball: var(--accent3);
   --plinko-font: var(--font-display);
 }
