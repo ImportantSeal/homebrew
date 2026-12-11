@@ -81,6 +81,7 @@ export function renderTurnOrder(state) {
     if (index < state.players.length - 1) {
       const arrowSpan = document.createElement('span');
       arrowSpan.textContent = ' \u2192 ';
+      arrowSpan.setAttribute('aria-hidden', 'true');
       fragment.appendChild(arrowSpan);
     }
   });
@@ -88,4 +89,9 @@ export function renderTurnOrder(state) {
   turnOrderElem.replaceChildren(fragment);
   turnOrderElem.dataset.renderSignature = renderSignature;
   lastCurrentPlayerIndex = currentPlayerIndex;
+
+  const turnStatus = document.getElementById('turn-status');
+  const currentPlayer = state.players[currentPlayerIndex];
+  const announcement = currentPlayer ? `${currentPlayer.name}'s turn` : '';
+  if (turnStatus && turnStatus.textContent !== announcement) turnStatus.textContent = announcement;
 }

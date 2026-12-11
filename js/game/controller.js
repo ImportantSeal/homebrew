@@ -36,8 +36,7 @@ import { playSaviorEffect } from '../ui/saviorEffect.js';
 
 import {
   showGameContainer,
-  setTurnIndicatorText,
-  focusTurnIndicator,
+  focusCurrentTurnPlayer,
   setUndoTurnAvailable,
   bindUndoTurnClick,
   setPenaltyDrawIndicator,
@@ -288,20 +287,6 @@ function isSharedPenaltyPending() {
   );
 }
 
-function renderPenaltyDrawStatus() {
-  const penaltyDraw = getActivePenaltyDrawDetails();
-  if (penaltyDraw) {
-    setTurnIndicatorText(`Penalty: ${penaltyDraw.name} draws now`);
-    setPenaltyDrawIndicator(penaltyDraw);
-    return penaltyDraw;
-  }
-
-  const p = currentPlayer();
-  setTurnIndicatorText(p ? `${p.name}'s Turn` : "Player's Turn");
-  setPenaltyDrawIndicator(null);
-  return null;
-}
-
 function getNextActionNotification(penaltyDraw = null) {
   if (isChoiceSelectionActive(state)) {
     return {
@@ -390,7 +375,8 @@ function getNextActionNotification(penaltyDraw = null) {
 }
 
 function renderFlowStatus() {
-  const penaltyDraw = renderPenaltyDrawStatus();
+  const penaltyDraw = getActivePenaltyDrawDetails();
+  setPenaltyDrawIndicator(penaltyDraw);
   setNextActionNotification(getNextActionNotification(penaltyDraw));
 }
 
@@ -772,7 +758,7 @@ function undoTurn() {
   renderEffectsPanel();
   renderCards(state);
   schedulePenaltyDeckSizeSync();
-  focusTurnIndicator();
+  focusCurrentTurnPlayer();
 }
 
 function resetUndoAfterRosterChange() {

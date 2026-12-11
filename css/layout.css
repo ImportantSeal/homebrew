@@ -527,6 +527,15 @@
   color: rgba(255,224,229,0.96);
 }
 
+.turn-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .turn-order {
   width: 100%;
   margin-top: 0.35rem;
@@ -590,6 +599,7 @@
   touch-action: manipulation;
 }
 .turn-player-name.turn-player-name--current {
+  gap: 0.35rem;
   border-color: var(--player-color, rgba(53,224,199,0.72));
   box-shadow:
     0 0 0 1px var(--player-color, rgba(53,224,199,0.82)),
@@ -597,6 +607,12 @@
   background:
     linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.03)),
     rgba(10, 14, 28, 0.72);
+}
+.turn-player-name--current::before {
+  content: "";
+  flex: none;
+  border-block: 0.25em solid transparent;
+  border-inline-start: 0.4em solid currentColor;
 }
 .turn-player-name.turn-player-name--turn-enter {
   animation: turn-player-turn-enter 420ms cubic-bezier(0.2, 0.86, 0.3, 1);
@@ -672,48 +688,10 @@
   }
 }
 
-.turn-indicator {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  text-align: center;
-  margin: 0.75rem 0 1.1rem;
-  padding: 0.5rem 0.9rem;
-  border-radius: 0.85rem;
-  background:
-    radial-gradient(180px 80px at 25% 30%, rgba(53,224,199,0.20), transparent 60%),
-    radial-gradient(160px 80px at 75% 70%, rgba(168,85,247,0.18), transparent 60%),
-    rgba(10, 14, 28, 0.45);
-  border: 1px solid rgba(255,255,255,0.14);
-  color: rgba(255,255,255,0.92);
-  font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  box-shadow: var(--elevation-surface);
-}
-
-.turn-indicator--pulse {
-  animation: turn-indicator-pulse 420ms cubic-bezier(0.2, 0.85, 0.35, 1);
-}
-
-@keyframes turn-indicator-pulse {
-  0% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-  40% {
-    opacity: 0.96;
-    transform: translateY(-1px) scale(1.012);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 .next-action-notification {
   width: min(100%, 34rem);
   min-height: 3.35rem;
-  margin: -0.55rem 0 0.95rem;
+  margin-bottom: 0.95rem;
   padding: 0.58rem 0.78rem;
   border-radius: 0.85rem;
   border: 1px solid rgba(53,224,199,0.28);

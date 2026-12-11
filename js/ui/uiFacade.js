@@ -35,25 +35,13 @@ export function showGameContainer() {
   if (el) el.style.display = "block";
 }
 
-export function setTurnIndicatorText(text) {
-  const el = getEl('turn-indicator');
-  if (!el) return;
-
-  const nextText = String(text ?? "");
-  const didChange = el.textContent !== nextText;
-  el.textContent = nextText;
-  if (!didChange) return;
-
-  restartClassAnimation(el, 'turn-indicator--pulse');
-}
-
 export function setUndoTurnAvailable(available) {
   const button = getEl('undo-turn-button');
   if (button) button.hidden = !available;
 }
 
-export function focusTurnIndicator() {
-  getEl('turn-indicator')?.focus();
+export function focusCurrentTurnPlayer() {
+  getEl('turn-order')?.querySelector('.turn-player-name--current')?.focus();
 }
 
 export function bindUndoTurnClick(handler) {

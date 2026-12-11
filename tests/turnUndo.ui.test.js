@@ -26,7 +26,7 @@ test('Undo turn restores the previous player, hand, effects, stats and history',
 
   const undo = add('button', 'undo-turn-button');
   undo.hidden = true;
-  const indicator = add('div', 'turn-indicator');
+  const turnStatus = add('div', 'turn-status');
   const order = add('div', 'turn-order');
   const history = add('div', 'card-history');
   const card = add('button', 'card0');
@@ -62,14 +62,18 @@ test('Undo turn restores the previous player, hand, effects, stats and history',
   dom.click(card);
   const nextHand = structuredClone(state.currentCards);
   assert.equal(state.currentPlayerIndex, 0);
+  assert.equal(order.querySelector('.turn-player-name--current').dataset.index, '0');
   assert.equal(state.effects.length, 0);
   assert.equal(state.stats.players[1].drinksTaken, 1);
   assert.equal(undo.hidden, false);
 
   dom.click(undo);
   assert.equal(state.currentPlayerIndex, 1);
-  assert.equal(indicator.textContent, "B's Turn");
-  assert.equal(dom.document.activeElement, indicator);
+  const currentPlayerButton = order.querySelector('.turn-player-name--current');
+  assert.equal(currentPlayerButton.dataset.index, '1');
+  assert.equal(currentPlayerButton.getAttribute('aria-current'), 'true');
+  assert.equal(turnStatus.textContent, "B's turn");
+  assert.equal(dom.document.activeElement, currentPlayerButton);
   assert.deepEqual(state.currentCards, previousHand);
   assert.deepEqual(state.revealed, [true, true, false]);
   assert.equal(state.effects[0].remainingTurns, 1);

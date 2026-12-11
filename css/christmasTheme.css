@@ -81,7 +81,7 @@ html[data-theme="christmas"] {
   box-shadow: var(--elevation-surface);
 }
 
-[data-theme="christmas"] :is(.settings-tool-button, .turn-indicator, .commit-banner, .github-footer-link) {
+[data-theme="christmas"] :is(.settings-tool-button, .commit-banner, .github-footer-link) {
   background: linear-gradient(135deg, #1d3456, #101e38);
 }
 

@@ -133,7 +133,8 @@
             </button>
           </div>
 
-          <div id="turn-order" class="turn-order"></div>
+          <div id="turn-status" class="turn-status" role="status"></div>
+          <div id="turn-order" class="turn-order" role="group" aria-label="Turn order"></div>
           <div class="turn-controls">
             <details id="turn-add-player" class="turn-add-player">
               <summary class="rules-button">+ Add Player</summary>
@@ -148,8 +149,6 @@
             </button>
           </div>
         </header>
-
-        <div class="turn-indicator" id="turn-indicator" role="status" tabindex="-1">Player's Turn</div>
 
         <div
           class="next-action-notification"
