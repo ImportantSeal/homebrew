@@ -97,6 +97,21 @@ html[data-theme="chromatic-preview"] {
   border-color: var(--accent2);
 }
 
+[data-theme="chromatic-preview"] .turn-add-player__form input {
+  background: var(--panel-strong);
+  border-color: var(--panel-border);
+  font-family: var(--font-ui);
+}
+
+[data-theme="chromatic-preview"] .turn-add-player__form input::placeholder {
+  color: var(--muted);
+}
+
+[data-theme="chromatic-preview"] .turn-add-player__form input:focus {
+  background: var(--preview-surface);
+  border-color: var(--accent2);
+}
+
 [data-theme="chromatic-preview"] .game-header :is(.settings-toggle, .undo-turn-button) .button-icon {
   color: var(--preview-gold);
 }
