@@ -39,7 +39,7 @@ export const gameData = {
         { name: "Truth or Penalty", instruction: "Ask any player: 'Truth or Penalty?'" },
         { name: "Compliment", instruction: "Everyone compliments you. You pick the worst one; they drink 3." },
         { name: "Would You Rather", instruction: "Ask someone Would You Rather. Others guess their answer first; wrong guessers drink 1." },
-        { name: "Rock, Paper, Scissors", instruction: "Play R,P,S against someone; loser drinks three." },
+        { name: "Rock, Paper, Scissors", instruction: "Play R,P,Sagainst someone; loser drinks three." },
         { name: "This or That", instruction: "You pick two options and ask one player to choose immediately. If they hesitate, they drink 2." },
         { name: "Most Likely To", instruction: "Say 'Most likely to...'. Count to three and point; the most-voted player drinks 1." },
         { name: "Staring Contest", instruction: "Pick an opponent. First to blink takes a shot." },
@@ -822,7 +822,7 @@ export const gameData = {
       },
       {
         name: "Table Manners",
-        instruction: "For 4 turns, your drink must be on the table before speaking. Break it -> drink 1.",
+        instruction: "For 4 turns, everyones drink must be on the table before speaking. Break it -> drink 1.",
         effect: { type: EFFECT_TYPES.GLASS_DOWN, turns: 4 }
       },
 
