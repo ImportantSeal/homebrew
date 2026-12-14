@@ -73,6 +73,7 @@ import { createCardHandlers } from './controller/cardHandlers.js';
 import { createItemsController } from './controller/itemsController.js';
 import { createPlayerRemovalController } from './controller/playerRemoval.js';
 import { createTurnUndo } from './controller/turnUndo.js';
+import { buildEffectEndNotice } from './controller/effectNotices.js';
 
 const TIMING = {
   PENALTY_UNLOCK_MS: 350,
@@ -560,6 +561,10 @@ const dvdBouncer = createDvdBouncer({
       'Corner Hit',
       `Bombur landed perfectly on ${cornerLabel}. Everyone takes 1 shot.`,
       {
+        card: {
+          setup: `Bombur landed perfectly on ${cornerLabel}.`,
+          outcomes: [{ who: 'Everyone', kind: 'shot' }]
+        },
         variant: 'penalty',
         deferIfOpen: true,
         closeLabel: 'Cheers'
@@ -721,9 +726,19 @@ function jumpToPlayerTurn(targetIndex) {
   finishTurn();
 }
 
+function showEffectEnded(effect, lastPlayerIndex) {
+  const { title, card } = buildEffectEndNotice(state, effect, lastPlayerIndex);
+  openActionScreen(title, card.setup, {
+    category: 'Effect Ended',
+    card,
+    deferIfOpen: true
+  });
+}
+
 function nextPlayer() {
   // End-of-turn timing: tick active effects once per finished turn.
-  tickEffects(state, log);
+  const lastPlayerIndex = state.currentPlayerIndex;
+  tickEffects(state, log).forEach(effect => showEffectEnded(effect, lastPlayerIndex));
 
   const p = currentPlayer();
   const repeat = p.dittoExtraTurn ? 'dittoExtraTurn' : p.extraLife ? 'extraLife' : null;

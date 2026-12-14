@@ -43,8 +43,8 @@ export function createPlainCardFlow({
     return resolveDrawTwist(roll, spec, options);
   }
 
-  function openSaviorScreen(message) {
-    openActionScreen("Savior", message, { variant: "savior", closeLabel: "Amen" });
+  function openSaviorScreen(message, card) {
+    openActionScreen("Savior", message, { variant: "savior", closeLabel: "Amen", card });
   }
 
   /**
@@ -61,6 +61,7 @@ export function createPlainCardFlow({
     const messageParts = [everybody
       ? `An angel descends! Nobody has to take ${savedText}.`
       : `An angel descends! ${p.name} is saved and does not have to take ${savedText}.`];
+    const outcomes = [{ who: everybody ? "Everyone" : p.name, text: `Saved from ${savedText}` }];
 
     log(everybody
       ? `Savior! Everybody is saved from ${savedText}.`
@@ -76,9 +77,10 @@ export function createPlainCardFlow({
       log(`${p.name} gives ${spec.give.amount}.`);
       applyGiveEvent(state, playerIndex, spec.give.amount, log);
       messageParts.push(`${p.name} still gives ${spec.give.amount}.`);
+      outcomes.push({ who: p.name, kind: "give", amount: spec.give.amount });
     }
 
-    openSaviorScreen(messageParts.join(" "));
+    openSaviorScreen(messageParts.join(" "), { setup: "An angel descends!", outcomes });
 
     nextPlayer();
     unlockUI();

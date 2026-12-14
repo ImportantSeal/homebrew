@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { activateDitto, runDittoEffect } from '../js/logic/ditto.js';
+import { getCardOutcomeLabel } from '../js/utils/cardDisplay.js';
+
+const rowLabels = (info) => info.card.outcomes.map(getCardOutcomeLabel);
 
 function createBaseState() {
   return {
@@ -45,8 +48,10 @@ test('PENALTY_ALL summary omits shield mention when items are disabled', () => {
 
   const info = runDittoEffect(state, 0, () => {}, () => {}, () => {}, () => {});
   assert.match(info.message, /^Penalty for everyone: Drink 4\./);
-  assert.match(info.message, /Affected: 2\./);
+  assert.match(info.message, /Affected: A, B\./);
   assert.doesNotMatch(info.message, /Shield/i);
+  assert.equal(info.card.setup, 'Penalty for everyone: Drink 4.');
+  assert.deepEqual(rowLabels(info), ['A · Drink 4', 'B · Drink 4']);
 });
 
 test('PENALTY_ALL summary includes blocked shield count when relevant', () => {
@@ -56,8 +61,20 @@ test('PENALTY_ALL summary includes blocked shield count when relevant', () => {
   state.dittoPending[0] = { type: 'PENALTY_ALL' };
 
   const info = runDittoEffect(state, 0, () => {}, () => {}, () => {}, () => {});
-  assert.match(info.message, /Affected: 1\./);
-  assert.match(info.message, /Blocked by Shield: 1\./);
+  assert.match(info.message, /Affected: B\./);
+  assert.match(info.message, /Blocked by Shield: A\./);
+  assert.deepEqual(rowLabels(info), ['A · Blocked by Shield', 'B · Drink 4']);
+});
+
+test('PENALTY_ALL rows show the amount a doubled player actually drinks', () => {
+  const state = createBaseState();
+  state.dittoPending[0] = { type: 'PENALTY_ALL' };
+  const applyDrinkEvent = (innerState, playerIndex, amount) => (
+    playerIndex === 1 ? { amount: amount * 2, label: `Drink ${amount * 2} (doubled from Drink ${amount})`, doubled: true } : null
+  );
+
+  const info = runDittoEffect(state, 0, () => {}, () => {}, () => {}, applyDrinkEvent);
+  assert.deepEqual(rowLabels(info), ['A · Drink 4', 'B · Drink 8 (doubled from Drink 4)']);
 });
 
 test('activateDitto stores source card for trap effects', () => {
@@ -91,6 +108,7 @@ test('TRAP_CARD turns Give into a drink for current player', () => {
   const info = runDittoEffect(state, 0, () => {}, () => {}, () => {}, captureDrinkEvents(events));
 
   assert.equal(info.message, 'The Give backfires. Drink 2.');
+  assert.deepEqual(info.card, { setup: 'The Give backfires.', outcomes: [{ who: 'A', kind: 'drink', amount: 2 }] });
   assert.deepEqual(events, [
     { playerIndex: 0, amount: 2, reason: 'Ditto trap', opts: {} }
   ]);
@@ -108,6 +126,7 @@ test('TRAP_CARD spreads self Drink to everyone', () => {
   const info = runDittoEffect(state, 0, () => {}, () => {}, () => {}, captureDrinkEvents(events));
 
   assert.equal(info.message, 'The Drink spreads. Everybody drinks 2.');
+  assert.deepEqual(rowLabels(info), ['A · Drink 2', 'B · Drink 2', 'C · Drink 2']);
   assert.deepEqual(events, [
     { playerIndex: 0, amount: 2, reason: 'Ditto trap', opts: { suppressSelfLog: true } },
     { playerIndex: 1, amount: 2, reason: 'Ditto trap', opts: { suppressSelfLog: true } },

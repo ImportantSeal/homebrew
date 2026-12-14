@@ -34,7 +34,7 @@ function handleMercyOrMayhem(context) {
           const targetChoice = createTargetPlayerChoiceAction({
             key: `${actionCode}_TARGET`,
             title: cardTitle,
-            message: "Pick one player (you can pick yourself) to drink 4.",
+            message: "Pick one player to drink 4.",
             state,
             optionVariant: "danger",
             onPick: ({ state, log, applyDrinkEvent }, targetIndex, targetName) => {

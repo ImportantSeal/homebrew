@@ -106,7 +106,7 @@ export function createChoiceFlow({
         unlockUI();
         renderEffectsPanel();
         if (result.message) {
-          openActionScreen(title, result.message, presentation);
+          openActionScreen(title, result.message, { ...presentation, card: result.card });
           return false;
         }
         return true;

@@ -73,7 +73,16 @@ function handleCardSwap(context) {
         currentPlayer.swappedHand = { from: partner.name, hand };
         partner.swappedHand = { from: currentPlayer.name, hand: hands[otherIndex] };
         log(`Card Swap: ${currentPlayer.name} chose ${labels[handIndex]}. ${name} gets ${labels[otherIndex]}.`);
-        return { message: `You get ${labels[handIndex]}. ${name} gets ${labels[otherIndex]}. Each hand is dealt on its player's next turn.` };
+        return {
+          message: `${currentPlayer.name} gets ${labels[handIndex]}. ${name} gets ${labels[otherIndex]}. Each hand is dealt on its player's next turn.`,
+          card: {
+            setup: "Each hand is dealt on its player's next turn.",
+            outcomes: [
+              { who: currentPlayer.name, text: `Gets ${labels[handIndex]}` },
+              { who: name, text: `Gets ${labels[otherIndex]}` }
+            ]
+          }
+        };
       }),
       hand
     }));

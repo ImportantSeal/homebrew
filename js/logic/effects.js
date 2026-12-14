@@ -90,7 +90,7 @@ export function expireEffectsAtTurnStart(state, log) {
     if (effect.type === EFFECT_TYPES.BANK) {
       const owner = state.players[state.currentPlayerIndex].name;
       const total = getBankTotal(effect);
-      log?.(`${title}: collected ${total}. ${owner}, pick heads or tails to mean drink, then flip a coin (Tools → Coin Flip). Your side: drink ${total}. Other side: give ${total}.`);
+      log?.(`${title}: collected ${total}. ${owner}, pick heads or tails to mean drink, then flip a coin. Your side: drink ${total}. Other side: give ${total}.`);
     } else {
       log?.(`Effect ended: ${title}`);
     }
@@ -105,7 +105,7 @@ export function expireEffectsAtTurnStart(state, log) {
  * Removes expired effects.
  */
 export function tickEffects(state, log) {
-  if (!Array.isArray(state.effects) || state.effects.length === 0) return;
+  if (!Array.isArray(state.effects) || state.effects.length === 0) return [];
 
   const expired = [];
   state.effects.forEach(e => {
@@ -124,6 +124,7 @@ export function tickEffects(state, log) {
       log?.(`Effect ended: ${getEffectTitle(e.type, e.type)}`);
     });
   }
+  return expired;
 }
 
 export function cancelTargetedEffectSelection(state) {
@@ -222,7 +223,7 @@ export function beginTargetedEffectSelection(state, def, sourceIndex, log, onDon
       log?.(`${effectName}: ${srcName} chose ${tgtName} (${def.turns} turns).`);
     }
 
-    onDone?.(targetIndex);
+    onDone?.(targetIndex, eff);
   }, {
     title: String(def?.title || 'Pick a Player').trim() || 'Pick a Player',
     message: selectionMessage || `Choose a player for ${effectName}.`,
@@ -293,7 +294,7 @@ export function applyDrinkEvent(state, playerIndex, textOrAmount, reason, log, o
   } = opts;
 
   const player = state.players?.[playerIndex];
-  if (!player) return;
+  if (!player) return null;
 
   let amount = null;
   let label = "";
@@ -303,7 +304,7 @@ export function applyDrinkEvent(state, playerIndex, textOrAmount, reason, log, o
     label = `Drink ${amount}`;
   } else {
     const parsed = parseDrinkAmount(textOrAmount);
-    if (!parsed) return;
+    if (!parsed) return null;
     amount = parsed.amount;
     label = parsed.label;
   }
@@ -352,6 +353,8 @@ export function applyDrinkEvent(state, playerIndex, textOrAmount, reason, log, o
         log?.(`${srcName}: may give 1 (Nemesis Mark on ${player.name}).`);
       });
   }
+
+  return resolvedDrink;
 }
 
 export function applyGiveEvent(state, playerIndex, amount, log) {
@@ -373,7 +376,7 @@ const DITTO_BAIT_GIVE_AMOUNT = 6;
 /**
  * Trigger hook for "Ditto appeared for player X".
  * Used by DITTO_MAGNET and DITTO_BAIT.
- * Returns notes (strings) to show on the Ditto result screen.
+ * Returns outcome rows ({ who, kind, text }) to show on the Ditto result screen.
  */
 export function onDittoActivated(state, playerIndex, log) {
   const notes = [];
@@ -388,10 +391,9 @@ export function onDittoActivated(state, playerIndex, log) {
     .forEach(e => {
       const owner = state.players?.[e.sourceIndex];
       if (!owner) return;
-      const note = `Ditto Bait: ${owner.name} gives ${DITTO_BAIT_GIVE_AMOUNT}.`;
-      log?.(note);
+      log?.(`Ditto Bait: ${owner.name} gives ${DITTO_BAIT_GIVE_AMOUNT}.`);
       applyGiveEvent(state, e.sourceIndex, DITTO_BAIT_GIVE_AMOUNT, log);
-      notes.push(note);
+      notes.push({ who: owner.name, kind: 'give', text: `Give ${DITTO_BAIT_GIVE_AMOUNT} (Ditto Bait)` });
     });
 
   const magnets = effects.filter(
@@ -403,13 +405,17 @@ export function onDittoActivated(state, playerIndex, log) {
   // One magnet = one shot. If you WANT stacking, remove the "only once" behavior.
   // We'll do: trigger once even if multiple magnets exist.
   log?.(`${player.name} got Ditto while magnetized -> Shot!`);
-  applyDrinkEvent(state, playerIndex, "Shot", "Ditto Magnet", log);
+  const magnetDrink = applyDrinkEvent(state, playerIndex, "Shot", "Ditto Magnet", log);
 
   // Consume Ditto Magnet(s) on trigger so the effect disappears immediately.
   state.effects = effects.filter(
     e => !(e && e.type === EFFECT_TYPES.DITTO_MAGNET && e.targetIndex === playerIndex && (e.remainingTurns ?? 0) > 0)
   );
   log?.(`Ditto Magnet ended for ${player.name}.`);
-  notes.push(`Ditto Magnet: ${player.name} takes a Shot.`);
+  notes.push({
+    who: player.name,
+    kind: magnetDrink?.doubled ? 'drink' : 'shot',
+    text: `${magnetDrink?.label || 'Shot'} (Ditto Magnet)`
+  });
   return notes;
 }

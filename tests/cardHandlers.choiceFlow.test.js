@@ -238,7 +238,8 @@ test('Card Swap previews only visible cards and lets the player choose either ha
   assert.equal(counts.nextPlayer, 1);
   assert.equal(state.players[0].swappedHand.hand, options[0].hand);
   assert.equal(state.players[1].swappedHand.hand, options[1].hand);
-  assert.match(message.textContent, /You get Hand A\. B gets Hand B\./);
+  const rows = [...message.querySelectorAll('.card-action__outcome')].map(row => row.textContent);
+  assert.deepEqual(rows, ['A · Gets Hand A', 'B · Gets Hand B']);
   closeCardActionModal();
 });
 

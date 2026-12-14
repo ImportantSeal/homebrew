@@ -354,7 +354,11 @@ for (const [random, roll, amount] of [[0, 1, 8], [0.49, 3, 8], [0.5, 4, 0], [0.9
 
     assert.deepEqual(runChoice(choice, 'roll_d6', state, log), {
       endTurn: true,
-      message: `Rolled ${roll}. Drink ${amount}.`
+      message: `Rolled ${roll}. Drink ${amount}.`,
+      card: {
+        setup: `Rolled ${roll}.`,
+        outcomes: [{ who: 'A', kind: 'drink', amount }]
+      }
     });
     assert.equal(getStatsSnapshot(state)[0].drinksTaken, amount);
     assert.equal(getStatsSnapshot(state)[0].drinksGiven, 0);

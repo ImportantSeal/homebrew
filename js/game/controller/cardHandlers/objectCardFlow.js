@@ -3,6 +3,7 @@ import { resolveRng } from '../../../utils/rng.js';
 import { resolveStatsLeaderboardTopic } from '../../../statsLeaderboard.js';
 import { runSpecialAction } from '../specialActions.js';
 import { drawObjectSubcard } from '../../../logic/objectCardCycle.js';
+import { buildEffectStartCard } from '../effectNotices.js';
 import {
   shouldTriggerPenaltyPreview,
   shouldWaitForPenaltyDeckRoll,
@@ -10,11 +11,8 @@ import {
   effectLabelForLog
 } from '../helpers.js';
 
-function toolHintForCard(tool, ...parts) {
-  if (tool) {
-    const label = getCardPopupToolLabel(tool);
-    return label ? `Open Tools \u2192 ${label}.` : '';
-  }
+// Text hint for older cards that mention a tool but have no `tool` field (no button in the popup).
+function toolHintForCard(...parts) {
   const text = parts.filter(Boolean).join(' ').toLowerCase();
 
   if (/\brussian roulette\b/.test(text)) return 'Open Tools \u2192 Russian Roulette.';
@@ -156,7 +154,10 @@ export function createObjectCardFlow({
     const explicitLeaderboardTopic = event?.leaderboardTopic || event?.statsTopic || event?.statsLeaderboardTopic;
     const leaderboardTopic = explicitLeaderboardTopic || resolveStatsLeaderboardTopic(subName, subInstruction);
     const countdownSeconds = event?.countdownSeconds ?? 0;
-    const toolHint = countdownSeconds > 0 || effectDef?.untilNextTurn ? '' : toolHintForCard(event?.tool, subName, subInstruction);
+    const toolsHinted = !(countdownSeconds > 0 || effectDef?.untilNextTurn);
+    // A card with a `tool` gets an "Open <tool>" button in its popup, so it needs no text hint.
+    const toolHint = toolsHinted && !event?.tool ? toolHintForCard(subName, subInstruction) : '';
+    const flashTools = toolsHinted && Boolean(toolHint || getCardPopupToolLabel(event?.tool));
 
     if (event?.plinko && typeof window !== 'undefined') {
       const pendingPlinko = {
@@ -234,8 +235,12 @@ export function createObjectCardFlow({
           },
           state.currentPlayerIndex,
           log,
-          () => {
+          (_targetIndex, effect) => {
             renderEffectsPanel();
+            if (effect) {
+              const card = buildEffectStartCard(state, effect);
+              openActionScreen(actionTitle, card.setup, { variant: "normal", category, card });
+            }
             nextPlayer();
           }
         );
@@ -284,7 +289,7 @@ export function createObjectCardFlow({
         countdownSeconds,
         ...cardMeta,
         card: event,
-        onClose: toolHint ? flashToolsButton : null
+        onClose: flashTools ? flashToolsButton : null
       });
     }
 

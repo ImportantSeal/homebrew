@@ -2233,7 +2233,7 @@ export const gameData = {
       {
         name: "Politician Mode",
         previousName: "Politician Mode (4 Turns)",
-        setup: "Choose a target. You may choose yourself. The target may speak only lies.",
+        setup: "Choose a target. The target may speak only lies.",
         duration: 4,
         outcomes: [
           { condition: "Target tells the truth", who: "Target", kind: "drink", amount: 2 }
@@ -2243,7 +2243,7 @@ export const gameData = {
       {
         name: "Domino Curse",
         previousName: "Domino Curse (6 Turns)",
-        setup: "Choose a target. You may choose yourself.",
+        setup: "Choose a target.",
         duration: 6,
         outcomes: [
           { condition: "Target drinks", who: "All other players", kind: "drink", amount: 1 }
@@ -2289,7 +2289,7 @@ export const gameData = {
       {
         name: "Double Drinks Target",
         previousName: "Double Drinks Target (5 Turns)",
-        setup: "Pick a target. You may choose yourself.",
+        setup: "Pick a target.",
         duration: 5,
         outcomes: [
           { condition: "Whenever the target drinks", who: "Target", kind: "drink", text: "Drink double" }
@@ -2471,7 +2471,7 @@ export const gameData = {
       },
       {
         name: "Mercy or Mayhem",
-        setup: "Choose a group drink or pick one player, including yourself.",
+        setup: "Choose a group drink or pick one player.",
         outcomes: [
           { condition: "Choose the group drink", who: "Everyone", kind: "drink", amount: 1 },
           { condition: "Pick a player", who: "Chosen player", kind: "drink", amount: 4 }
@@ -2577,7 +2577,7 @@ export const gameData = {
       {
         name: "King's Tax",
         previousName: "King's Tax (6 Turns)",
-        setup: "Choose a temporary king. You may choose yourself.",
+        setup: "Choose a temporary king.",
         duration: 6,
         outcomes: [
           { condition: "Someone interrupts the king", who: "That player", kind: "drink", amount: 2 }
@@ -2734,7 +2734,7 @@ export const gameData = {
       {
         name: "Drink Buddy",
         previousName: "Drink Buddy (Pick a Target)",
-        setup: "Choose a target. You may choose yourself.",
+        setup: "Choose a target.",
         duration: 6,
         outcomes: [
           { condition: "Whenever you drink", who: "Target", kind: "drink", text: "Drinks too" }
@@ -2744,7 +2744,7 @@ export const gameData = {
       {
         name: "Ditto Magnet",
         previousName: "Ditto Magnet (Pick a Target)",
-        setup: "Pick a player. You may choose yourself. The effect ends as soon as it triggers.",
+        setup: "Pick a player. The effect ends as soon as it triggers.",
         duration: 5,
         outcomes: [
           { condition: "Ditto triggers for the chosen player", who: "Chosen player", kind: "shot" }

@@ -46,8 +46,13 @@ function handleDoubleOrNothingD6(context) {
           const amount = roll <= 3 ? 8 : 0;
           const message = `Rolled ${roll}. Drink ${amount}.`;
           log?.(`${title}: ${message}`);
-          if (amount > 0) applyDrinkEvent(state, currentPlayerIndex, amount, title, log);
-          return { endTurn: true, message };
+          const drink = amount > 0 ? applyDrinkEvent(state, currentPlayerIndex, amount, title, log) : null;
+          const who = state.players?.[currentPlayerIndex]?.name ?? 'You';
+          const card = {
+            setup: `Rolled ${roll}.`,
+            outcomes: [drink?.doubled ? { who, kind: 'drink', text: drink.label } : { who, kind: 'drink', amount }]
+          };
+          return { endTurn: true, message, card };
         }
       }
     ]

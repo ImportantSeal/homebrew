@@ -66,7 +66,7 @@ function effectTitle(type) {
   return getEffectTitle(type, type || "Effect");
 }
 
-function effectDescription(state, eff) {
+export function effectDescription(state, eff) {
   switch (eff.type) {
     case EFFECT_TYPES.BANK:
       return "Until your next turn, press + whenever another player drinks (max 10). Then pick heads or tails for Drink and flip. Your side: drink the Bank total. Other side: give that many.";
@@ -219,7 +219,7 @@ function effectDescription(state, eff) {
   }
 }
 
-function effectAppliesTo(state, eff) {
+export function effectAppliesTo(state, eff) {
   switch (eff.type) {
     case EFFECT_TYPES.BANK:
       return `Bank owner: ${state.players?.[eff.sourceIndex]?.name ?? "Player"}`;

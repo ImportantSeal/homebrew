@@ -26,6 +26,19 @@ const OUTCOME_LABELS = {
   shot_combo: 'Shot + Shotgun'
 };
 
+const SHOT_KINDS = {
+  shot: 'shot',
+  shotgun: 'shotgun',
+  'shot+shotgun': 'shot_combo'
+};
+
+/** Outcome row for a drink amount: a number, or Shot / Shotgun / Shot+Shotgun. */
+export function drinkOutcome(who, amount) {
+  if (typeof amount === 'number') return { who, kind: 'drink', amount };
+  const kind = SHOT_KINDS[String(amount ?? '').replace(/\s+/g, '').toLowerCase()];
+  return kind ? { who, kind } : { who, kind: 'drink', text: String(amount ?? '') };
+}
+
 export function getCardOutcomeLabel({ who, kind, amount, text }) {
   const outcome = text || [OUTCOME_LABELS[kind], amount].filter(value => value != null).join(' ');
   return [who, outcome].filter(Boolean).join(' · ');

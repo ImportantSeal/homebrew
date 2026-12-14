@@ -7,7 +7,7 @@ import { addEffect, createEffect, expireEffectsAtTurnStart, tickEffects } from '
 import { advanceTurnOrder } from '../js/logic/turnOrder.js';
 import { getCardInstruction } from '../js/utils/cardDisplay.js';
 
-function createHarness(event) {
+function createHarness(event, overrides = {}) {
   const state = {
     currentPlayerIndex: 0,
     players: [{ name: 'A', inventory: [] }],
@@ -59,7 +59,8 @@ function createHarness(event) {
     },
     flipCardAnimation: (cardEl, text) => {
       calls.flipCardAnimation.push({ cardEl, text });
-    }
+    },
+    ...overrides
   });
 
   return { state, logs, logEntries, actionScreens, calls, flow };
@@ -121,8 +122,8 @@ test('Two-Horse Race keeps its Card History leaderboard without a Stats shortcut
   assert.ok(!logs.some((line) => /Open Tools.*Stats/.test(line)));
 });
 
-for (const [cardName, toolName] of [['Safe or Spicy', 'Coin Flip'], ['Four or Fate', 'Dice']]) {
-  test(`${cardName} shows its instructions and flashes Tools when closed`, () => {
+for (const [cardName, tool] of [['Safe or Spicy', 'coin-flip'], ['Four or Fate', 'dice']]) {
+  test(`${cardName} shows its instructions and tool button and flashes Tools when closed`, () => {
     const parentCard = gameData.special;
     const event = parentCard.subcategories.find(({ name }) => name === cardName);
     const { state, logs, actionScreens, calls, flow } = createHarness(event);
@@ -134,14 +135,54 @@ for (const [cardName, toolName] of [['Safe or Spicy', 'Coin Flip'], ['Four or Fa
     assert.equal(screen.title, cardName);
     assert.equal(screen.message, getCardInstruction(event));
     assert.equal(screen.options.actions, undefined);
-    assert.ok(logs.includes(`Open Tools → ${toolName}.`));
+    assert.equal(screen.options.card.tool, tool);
+    assert.deepEqual(logs.filter((line) => line.includes('Open Tools')), []);
     assert.equal(calls.flashToolsButton, 0);
     screen.options.onClose();
     assert.equal(calls.flashToolsButton, 1);
   });
 }
 
-test('wheel cards direct players to the Spin Wheel tool', () => {
+test('a targeted effect shows who it links once the target is picked', () => {
+  const parentCard = gameData.special;
+  const event = parentCard.subcategories.find(({ name }) => name === 'Drink Buddy');
+  let finishPick = null;
+  let turnsEnded = 0;
+  const { state, actionScreens, flow } = createHarness(event, {
+    beginTargetedEffectSelection: (innerState, def, sourceIndex, log, onDone) => {
+      finishPick = () => {
+        const effect = createEffect(def.type, def.turns, { sourceIndex, targetIndex: 1 });
+        addEffect(innerState, effect);
+        onDone(1, effect);
+      };
+    },
+    nextPlayer: () => { turnsEnded += 1; }
+  });
+  state.players.push({ name: 'B', inventory: [] });
+
+  assert.equal(flow.handleObjectCardDraw({}, parentCard), false);
+  assert.deepEqual(actionScreens, []);
+  finishPick();
+
+  assert.equal(turnsEnded, 1);
+  assert.equal(actionScreens.length, 1);
+  const [screen] = actionScreens;
+  assert.equal(screen.title, 'Drink Buddy');
+  assert.equal(screen.options.category, 'Special');
+  assert.deepEqual(screen.options.card, { setup: 'B drinks whenever A drinks.', duration: event.effect.turns });
+});
+
+test('a legacy card that only mentions a tool still gets a Tools hint', () => {
+  const event = { name: 'Old Coin Card', instruction: 'Flip a coin. Heads: give 2. Tails: drink 2.' };
+  const { logs, actionScreens, calls, flow } = createHarness(event);
+
+  assert.equal(flow.handleObjectCardDraw({}, { name: 'Special', subcategories: [event] }), true);
+  assert.ok(logs.includes('Open Tools → Coin Flip.'));
+  actionScreens[0].options.onClose();
+  assert.equal(calls.flashToolsButton, 1);
+});
+
+test('wheel cards open the Spin Wheel from their popup button', () => {
   const wheelCards = [
     [gameData.crowdChallenge, 'Wheel Party'],
     [gameData.special, 'Second Opinion'],
@@ -154,7 +195,8 @@ test('wheel cards direct players to the Spin Wheel tool', () => {
 
     assert.equal(flow.handleObjectCardDraw({}, parentCard), true);
     assert.equal(actionScreens[0].message, getCardInstruction(event));
-    assert.ok(logs.some((line) => /Open Tools.*Spin Wheel/.test(line)));
+    assert.equal(actionScreens[0].options.card.tool, 'spin-wheel');
+    assert.ok(!logs.some((line) => /Open Tools/.test(line)));
   }
 });
 
