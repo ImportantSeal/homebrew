@@ -5,6 +5,7 @@ import { createObjectCardFlow } from '../js/game/controller/cardHandlers/objectC
 import { gameData } from '../js/gameData.js';
 import { addEffect, createEffect, expireEffectsAtTurnStart, tickEffects } from '../js/logic/effects.js';
 import { advanceTurnOrder } from '../js/logic/turnOrder.js';
+import { getCardInstruction } from '../js/utils/cardDisplay.js';
 
 function createHarness(event) {
   const state = {
@@ -86,7 +87,7 @@ test('object card flow logs and opens action screen for simple subcard', () => {
 test('table cards show instructions without a choice menu or countdown', () => {
   const decks = [...gameData.socialCards, gameData.crowdChallenge, gameData.special];
   const names = [
-    'Mind Meld', 'Left or Right', 'Bartender', 'Speed Portrait', 'Mystery Price',
+    'Mind Meld', 'Left or Right', 'Bartender', 'Speed Portrait', 'Mystery Price', 'Truth or Penalty',
     'The Bill', 'Trickle Down', 'Hitman', 'Mutual Friend', 'Final Girl', 'Birth Order',
     'Witching Hour', 'Weekly Lowlights', 'Dare Back', "Who's Who"
   ];
@@ -99,7 +100,7 @@ test('table cards show instructions without a choice menu or countdown', () => {
     assert.equal(flow.handleObjectCardDraw({}, parentCard), true, name);
     assert.equal(actionScreens.length, 1, name);
     assert.equal(actionScreens[0].title, name);
-    assert.equal(actionScreens[0].message, event.instruction, name);
+    assert.equal(actionScreens[0].message, getCardInstruction(event), name);
     assert.equal(actionScreens[0].options.variant, 'normal', name);
     assert.equal(actionScreens[0].options.actions, undefined, name);
     assert.equal(actionScreens[0].options.countdownSeconds, 0, name);
@@ -115,7 +116,7 @@ test('Two-Horse Race offers a top-two leaderboard and a Stats hint', () => {
   state.players.push({ name: 'B', inventory: [] });
 
   assert.equal(flow.handleObjectCardDraw({}, parentCard), true);
-  assert.equal(actionScreens[0].message, event.instruction);
+  assert.equal(actionScreens[0].message, getCardInstruction(event));
   assert.equal(logEntries[0].options.leaderboardTopic, 'drinks_taken_top_two');
   assert.ok(logs.some((line) => /Open Tools.*Stats/.test(line)));
 });

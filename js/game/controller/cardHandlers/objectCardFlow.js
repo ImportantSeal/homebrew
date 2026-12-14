@@ -144,7 +144,7 @@ export function createObjectCardFlow({
     const explicitLeaderboardTopic = event?.leaderboardTopic || event?.statsTopic || event?.statsLeaderboardTopic;
     const leaderboardTopic = explicitLeaderboardTopic || resolveStatsLeaderboardTopic(subName, subInstruction);
     const countdownSeconds = event?.countdownSeconds ?? 0;
-    const toolHint = countdownSeconds > 0 || effectDef?.untilNextTurn ? '' : toolHintForCard(subName, subInstruction);
+    const toolHint = countdownSeconds > 0 || effectDef?.untilNextTurn ? '' : toolHintForCard(subName, subInstruction, event?.tool);
 
     if (event?.plinko && typeof window !== 'undefined') {
       const pendingPlinko = {

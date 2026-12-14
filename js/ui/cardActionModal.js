@@ -2,7 +2,7 @@ import { getLastHistoryEntry } from '../cardHistory.js';
 import { lockModalScroll, unlockModalScroll } from './modalScrollLock.js';
 import { bindTap } from '../utils/tap.js';
 import { applyPlayerColor } from '../utils/playerColors.js';
-import { getCardOutcomeLabel } from '../utils/cardDisplay.js';
+import { getCardDurationLabel, getCardOutcomeLabel } from '../utils/cardDisplay.js';
 
 const IDS = {
   modal: 'card-action-modal',
@@ -103,10 +103,8 @@ function renderBadges(badgesEl, category, duration) {
   if (!badgesEl) return;
   badgesEl.replaceChildren();
   if (category) addTextElement(badgesEl, 'span', 'card-action__badge', category);
-  if (duration) {
-    const label = /^\d+$/.test(duration) ? `${duration} ${Number(duration) === 1 ? 'Turn' : 'Turns'}` : duration;
-    addTextElement(badgesEl, 'span', 'card-action__badge card-action__badge--duration', label);
-  }
+  const durationLabel = getCardDurationLabel(duration);
+  if (durationLabel) addTextElement(badgesEl, 'span', 'card-action__badge card-action__badge--duration', durationLabel);
 }
 
 function renderCardMessage(messageEl, card, fallbackMessage) {

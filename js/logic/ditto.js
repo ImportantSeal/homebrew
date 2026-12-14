@@ -9,6 +9,7 @@ import { EFFECT_TYPES } from './actionEffectRegistry.js';
 import { nextRegularPlayerIndex } from './turnOrder.js';
 import { revealDittoCard } from '../animations.js';
 import { miniKing, truthOrPenalty } from '../gameData.js';
+import { getCardInstruction } from '../utils/cardDisplay.js';
 
 const ITEM_DITTO_TYPES = new Set(['LOSE_ONE_ITEM_ALL', 'STEAL_RANDOM_ITEM']);
 const TRAP_DITTO_TYPE = 'TRAP_CARD';
@@ -409,8 +410,9 @@ export function runDittoEffect(state, cardIndex, log, updateTurnOrder, renderIte
         }
       ];
       const selected = randomFromArray(challenges, rng) || challenges[0];
-      const challengeText = `Challenge: ${selected.name} - ${selected.instruction}`;
-      logDitto(log, `Ditto challenge: ${selected.name}. ${selected.instruction}`);
+      const instruction = getCardInstruction(selected);
+      const challengeText = `Challenge: ${selected.name} - ${instruction}`;
+      logDitto(log, `Ditto challenge: ${selected.name}. ${instruction}`);
       return { title: infoTitle, message: challengeText };
     }
 

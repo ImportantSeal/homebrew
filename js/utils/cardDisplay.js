@@ -18,13 +18,25 @@ export function getCardOutcomeLabel({ who, kind, amount, text }) {
   return [who, outcome].filter(Boolean).join(' · ');
 }
 
+export function getCardDurationLabel(duration) {
+  if (!duration) return '';
+  if (/^\d+$/.test(duration)) return `${duration} ${Number(duration) === 1 ? 'Turn' : 'Turns'}`;
+  return String(duration);
+}
+
 export function getCardInstruction(card) {
   const setup = Array.isArray(card.setup) ? card.setup.join(' ') : card.setup;
   const outcomes = card.outcomes?.map(outcome => {
     const label = getCardOutcomeLabel(outcome);
     return outcome.condition ? `${outcome.condition}: ${label}.` : `${label}.`;
   });
-  return [setup || card.instruction, ...(outcomes || []), card.note].filter(Boolean).join('\n');
+  const duration = getCardDurationLabel(card.duration);
+  return [
+    setup || card.instruction,
+    duration ? `Duration · ${duration}` : '',
+    ...(outcomes || []),
+    card.note
+  ].filter(Boolean).join('\n');
 }
 
 export function findItemCard(itemCards, name) {
