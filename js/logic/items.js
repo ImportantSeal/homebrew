@@ -17,6 +17,10 @@ export function useItem(
 
   const item = inventory[itemIndex];
   if (!item) return;
+  if (item === "Skip Turn" && playerIndex !== state.currentPlayerIndex) {
+    log("Skip Turn can only be used on your own turn.");
+    return;
+  }
 
   // Poista käytetty item (sama kuin ennen)
   inventory.splice(itemIndex, 1);
@@ -53,17 +57,13 @@ export function useItem(
       log(`${player.name} used Mirror. No automatic target selection in this version.`);
       return;
 
-    case "Skip Turn":
-      if (playerIndex === state.currentPlayerIndex) {
-        advanceTurnOrder(state, log);
-        const nextName = state.players[state.currentPlayerIndex].name;
-        log(`${player.name} used Skip Turn and passes their turn to ${nextName}.`);
-        updateTurn();
-        return;
-      }
-      player.skipNextTurn = true;
-      log(`${player.name} used Skip Turn. Their next turn will be skipped.`);
+    case "Skip Turn": {
+      advanceTurnOrder(state, log);
+      const nextName = state.players[state.currentPlayerIndex].name;
+      log(`${player.name} used Skip Turn and passes their turn to ${nextName}.`);
+      updateTurn();
       return;
+    }
 
     default:
       log(`${player.name} used ${item}. (No effect)`);

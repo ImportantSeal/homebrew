@@ -134,7 +134,15 @@ export const gameData = {
             { condition: "Nobody solves it", who: "You", kind: "drink", amount: 2 }
           ]
         },
-        { name: "Guess the Number", instruction: "Hold 1–5 fingers behind your back. The closest guesser gives 1. An exact guesser gives 2." },
+        {
+          name: "Guess the Number",
+          setup: "Hold 1–5 fingers behind your back. The other players guess how many fingers you are holding up.",
+          outcomes: [
+            { condition: "Exact guess", who: "Each exact guesser", kind: "give", amount: 2 },
+            { condition: "Closest guess when nobody is exact", who: "Guesser", kind: "give", amount: 1 }
+          ],
+          note: "On a tie for closest, each tied guesser gives 1."
+        },
         { name: "No Hands", setup: "Shot without using your hands." },
         { name: "Biggest Red Flag", setup: "Share one big red flag in relationships." },
         { name: "Biggest Green Flag", setup: "Share one big green flag in relationships." },
@@ -414,7 +422,14 @@ export const gameData = {
             { condition: "Fail to identify the object", who: "You", kind: "drink", amount: 2 }
           ]
         },
-        { name: "Bluff Story", instruction: "Tell a short story, true or invented. Everyone votes. Each wrong voter drinks 2; each correct voter lets you drink 2." },
+        {
+          name: "Bluff Story",
+          setup: "Tell a short story, true or invented. Everyone votes on whether it is true.",
+          outcomes: [
+            { condition: "Wrong vote", who: "Each wrong voter", kind: "drink", amount: 2 },
+            { condition: "Each correct vote", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
         {
           name: "Which Hand",
           setup: "Hide a small object in one hand. Pick a guesser to say which hand holds it.",
@@ -549,7 +564,14 @@ export const gameData = {
             { condition: "Player rejects the portrait", who: "You", kind: "drink", amount: 4 }
           ]
         },
-        { name: "Mystery Price", instruction: "Pick a player and secretly write down a number from 1 to 6. They either drink 3, or take the hidden number without seeing it first." },
+        {
+          name: "Mystery Price",
+          setup: "Pick a target and secretly write down a number from 1 to 6. The target chooses a fixed or hidden amount before seeing the number.",
+          outcomes: [
+            { condition: "Chooses the fixed amount", who: "Target", kind: "drink", amount: 3 },
+            { condition: "Chooses the hidden amount", who: "Target", kind: "drink", amount: "the number you wrote down" }
+          ]
+        },
         {
           name: "Left or Right",
           setup: "Secretly split 7 drinks between your two hands. Pick a target. The target chooses a hand.",
@@ -708,7 +730,14 @@ export const gameData = {
   crowdChallenge: {
     name: "Crowd Challenge",
     subcategories: [
-      { name: "The Bill", instruction: "The table owes 8 drinks. Everyone secretly picks 0–4 and reveals with their fingers. If the total is at least 8, everyone drinks their own number. If not, the lowest players drink 4." },
+      {
+        name: "The Bill",
+        setup: "The table owes 8 drinks. Everyone secretly picks 0–4 and reveals their number with their fingers.",
+        outcomes: [
+          { condition: "Total is at least 8", who: "Everyone", kind: "drink", amount: "their own number" },
+          { condition: "Total is below 8", who: "Each player with the lowest number", kind: "drink", amount: 4 }
+        ]
+      },
       {
         name: "Trickle Down",
         setup: "Pick the first recipient, then pass the drinks along the chain.",
@@ -792,8 +821,23 @@ export const gameData = {
           { condition: "First to repeat or miss", who: "Player", kind: "drink", amount: 2 }
         ]
       },
-      { name: "Lowest Fingers", instruction: "Everyone secretly chooses 0–5 fingers. Reveal together. Lowest number drinks 2. Anyone who matches another player drinks 1 extra." },
-      { name: "Glance & Sip", instruction: "Everyone looks at the same person (count to 3). Most looked-at drinks 3." },
+      {
+        name: "Lowest Fingers",
+        setup: "Everyone secretly chooses 0–5 fingers. Reveal together.",
+        outcomes: [
+          { condition: "Shows the lowest number", who: "Each player with that number", kind: "drink", amount: 2 },
+          { condition: "Matches another player's number", who: "Each matching player", kind: "drink", amount: "1 extra" }
+        ],
+        note: "A player who shares the lowest number drinks 3."
+      },
+      {
+        name: "Glance & Sip",
+        setup: "On 3, everyone looks at a player of their choice.",
+        outcomes: [
+          { condition: "Gets the most looks", who: "Player", kind: "drink", amount: 3 }
+        ],
+        note: "On a tie for the most looks, each tied player drinks 3."
+      },
       { name: "Show Most Recent Picture", setup: "Everyone shows their most recent picture." },
       {
         name: "Race to the Bottom",
@@ -865,7 +909,13 @@ export const gameData = {
           { condition: "Secret is voted lame", who: "Player", kind: "drink", amount: 1 }
         ]
       },
-      { name: "On Your Feet!", instruction: "Everyone stands up. Last one standing drinks 1." },
+      {
+        name: "On Your Feet!",
+        setup: "On 3, everyone stands up.",
+        outcomes: [
+          { condition: "Last to stand up", who: "Player", kind: "drink", amount: 1 }
+        ]
+      },
       { name: "Hear Me Out", setup: "Everyone reveals their 'hear me out' crush." },
       {
         name: "Two Truths and a Lie",
@@ -941,8 +991,25 @@ export const gameData = {
           { condition: "Makes the minority choice", who: "Player", kind: "drink", amount: 1 }
         ]
       },
-      { name: "Bet the Number", instruction: "Ask a numeric question. Everyone guesses once. Closest without going over gives 3. Over drinks 1. If all go over, everyone drinks 1." },
-      { name: "Guess My Score", instruction: "Name something and secretly rate it from 1 to 10. Everyone guesses the rating. An exact guesser gives 3. The farthest guesser drinks 2.", minPlayers: 2 },
+      {
+        name: "Bet the Number",
+        setup: "Ask a numeric question. Everyone guesses once.",
+        outcomes: [
+          { condition: "Closest guess without going over", who: "Guesser", kind: "give", amount: 3 },
+          { condition: "Guesses over the answer", who: "Each guesser who goes over", kind: "drink", amount: 1 }
+        ],
+        note: "If everyone goes over, everyone drinks 1 and nobody gives 3."
+      },
+      {
+        name: "Guess My Score",
+        setup: "Name something and secretly rate it from 1 to 10. Everyone guesses the rating.",
+        outcomes: [
+          { condition: "Exact guess", who: "Each exact guesser", kind: "give", amount: 3 },
+          { condition: "Farthest wrong guess", who: "Each guesser that far off", kind: "drink", amount: 2 }
+        ],
+        note: "If everyone guesses correctly, everyone gives 3.",
+        minPlayers: 2
+      },
       {
         name: "Spot the Difference",
         setup: [
@@ -963,7 +1030,15 @@ export const gameData = {
         ],
         minPlayers: 2
       },
-      { name: "Chaos Referendum", instruction: "Group vote together: either everybody drinks 6 OR everybody takes a Penalty card.", action: ACTION_CODES.CHAOS_REFERENDUM_GROUP },
+      {
+        name: "Chaos Referendum",
+        setup: "Vote as a group for Drink or Penalty, then select the result.",
+        outcomes: [
+          { condition: "Drink wins", who: "Everyone", kind: "drink", amount: 5 },
+          { condition: "Penalty wins", who: "Everyone", text: "Draw a Penalty card" }
+        ],
+        action: ACTION_CODES.CHAOS_REFERENDUM_GROUP
+      },
       {
         name: "Song Association",
         setup: "You say one word.",
@@ -1083,7 +1158,13 @@ export const gameData = {
         ],
         note: "Maximum 3 attempts."
       },
-      { name: "Floor Is Lava", instruction: "Last player with feet off the floor drinks 4." },
+      {
+        name: "Floor Is Lava",
+        setup: "Get both feet off the floor.",
+        outcomes: [
+          { condition: "Last to get both feet off the floor", who: "Player", kind: "drink", amount: 4 }
+        ]
+      },
       {
         name: "Sacrifice",
         setup: "Agree as a group on one player.",
@@ -1243,7 +1324,17 @@ export const gameData = {
         ],
         minPlayers: 2
       },
-      { name: "Hit Me Baby One More Time", instruction: "Starting with you and going clockwise, each player rolls a d12 and adds up their rolls. Each roller may stop whenever they like. A roller who goes over 21 busts and drinks 4. When everyone has played, the player with the highest total gives 5. If the highest total is tied, each tied player gives 5.", minPlayers: 2 },
+      {
+        name: "Hit Me Baby One More Time",
+        setup: "Starting with you and going clockwise, each player rolls a d12 and adds up their rolls. Each player can stop whenever they like.",
+        tool: "dice",
+        outcomes: [
+          { condition: "Total goes over 21", who: "Roller", kind: "drink", text: "Drink 4 and drop out of the running" },
+          { condition: "Highest total of 21 or less after everyone plays", who: "Winner", kind: "give", amount: 5 }
+        ],
+        note: "On a tie for the highest valid total, each tied player gives 5. If everyone goes over 21, nobody gives 5.",
+        minPlayers: 2
+      },
       {
         name: "Mulligan",
         setup: [
@@ -2731,6 +2822,12 @@ export const gameData = {
       setup: "Use Immunity from your inventory at any time.",
       outcomes: [{ who: "You", text: "Spend Immunity and resolve it manually" }]
     },
-    "Skip Turn"
+    {
+      id: "skip_turn",
+      type: "item",
+      name: "Skip Turn",
+      setup: "Use Skip Turn from your inventory on your own turn.",
+      outcomes: [{ who: "You", text: "End your turn immediately" }]
+    }
   ],
 };
