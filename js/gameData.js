@@ -736,13 +736,12 @@ export const gameData = {
       },
       {
         name: "Trickle Down",
-        setup: "Pick the first recipient, then pass the drinks along the chain.",
+        setup: "Pick the first recipient, then pass the drinks along the chain. Nobody can be picked twice.",
         outcomes: [
           { who: "You", kind: "give", text: "Give 3 to the first recipient" },
           { who: "First recipient", kind: "give", text: "Give 2 to someone else" },
           { who: "Second recipient", kind: "give", text: "Give 1" }
         ],
-        note: "Nobody can be picked twice.",
         minPlayers: 3
       },
       {
@@ -753,23 +752,22 @@ export const gameData = {
         name: "Trivia Master",
         setup: "You ask a trivia question.",
         outcomes: [
-          { condition: "Wrong answer", who: "Player", kind: "drink", amount: 1 },
-          { condition: "First correct answer", who: "Player", kind: "give", amount: 3 }
+          { condition: "Someone answers wrong", who: "That player", kind: "drink", amount: 1 },
+          { condition: "Someone answers right", who: "First to answer right", kind: "give", amount: 3 }
         ]
       },
       {
         name: "Group RPS",
-        setup: "Play Rock, Paper, Scissors as a group. Eliminate losing signs until one winner remains.",
+        setup: "Play Rock, Paper, Scissors as a group. Eliminate losing signs until one winner remains. Replay ties and three-way results.",
         outcomes: [
           { who: "Winner", kind: "give", amount: "1 per player" }
-        ],
-        note: "Replay ties or three-way results."
+        ]
       },
       {
         name: "Categories",
         setup: "Pick a category and go clockwise naming items.",
         outcomes: [
-          { condition: "First to repeat, pause, or miss", who: "Player", kind: "drink", amount: 2 }
+          { condition: "Someone repeats, pauses, or misses", who: "That player", kind: "drink", amount: 2 }
         ]
       },
       {
@@ -777,29 +775,28 @@ export const gameData = {
         previousName: "This or That?",
         setup: "You choose two options. Everyone picks a side at the same time.",
         outcomes: [
-          { condition: "Picks the minority side", who: "Player", kind: "drink", amount: 1 }
+          { condition: "Everyone has picked", who: "Each player in the minority", kind: "drink", amount: 1 }
         ]
       },
       {
         name: "Overrated / Underrated",
-        setup: "Pick a thing and have everyone vote overrated or underrated.",
+        setup: "Pick a thing, not a person, and have everyone vote overrated or underrated.",
         outcomes: [
-          { condition: "Votes with the minority", who: "Player", kind: "drink", amount: 2 }
-        ],
-        note: "Pick a thing, not a person."
+          { condition: "Everyone has voted", who: "Each player in the minority", kind: "drink", amount: 2 }
+        ]
       },
       {
         name: "Color Call",
         setup: "Call out a color.",
         outcomes: [
-          { condition: "Is not wearing that color", who: "Player", kind: "drink", amount: 1 }
+          { condition: "Some players aren't wearing it", who: "Each of them", kind: "drink", amount: 1 }
         ]
       },
       {
         name: "Fast Color Call",
-        setup: "Call out a color or material.",
+        setup: "Call out a color or material. Everyone races to touch something that matches.",
         outcomes: [
-          { condition: "Last to touch it", who: "Player", kind: "drink", amount: 2 }
+          { condition: "Everyone has touched one", who: "Last to touch one", kind: "drink", amount: 2 }
         ]
       },
       {
@@ -812,54 +809,54 @@ export const gameData = {
       },
       {
         name: "Last Letter Chain",
-        setup: "Pick a category. Each item must start with the last letter of the previous item.",
+        setup: "Pick a category and go clockwise. Each item must start with the last letter of the previous item.",
         outcomes: [
-          { condition: "First to repeat or miss", who: "Player", kind: "drink", amount: 2 }
+          { condition: "Someone repeats or misses", who: "That player", kind: "drink", amount: 2 }
         ]
       },
       {
         name: "Lowest Fingers",
-        setup: "Everyone secretly chooses 0–5 fingers. Reveal together.",
+        setup: "Everyone secretly chooses 0–5 fingers. Reveal together. Sharing the lowest number means drinking 3.",
         outcomes: [
-          { condition: "Shows the lowest number", who: "Each player with that number", kind: "drink", amount: 2 },
-          { condition: "Matches another player's number", who: "Each matching player", kind: "drink", amount: "1 extra" }
-        ],
-        note: "A player who shares the lowest number drinks 3."
+          { condition: "Hands are revealed", who: "Each player with the lowest number", kind: "drink", amount: 2 },
+          { condition: "Numbers match", who: "Each matching player", kind: "drink", amount: "1 extra" }
+        ]
       },
       {
         name: "Glance & Sip",
         setup: "On 3, everyone looks at a player of their choice.",
         outcomes: [
-          { condition: "Gets the most looks", who: "Player", kind: "drink", amount: 3 }
-        ],
-        note: "On a tie for the most looks, each tied player drinks 3."
+          { condition: "Looks are counted", who: "Each player with the most looks", kind: "drink", amount: 3 }
+        ]
       },
       { name: "Show Most Recent Picture", setup: "Everyone shows their most recent picture." },
       {
         name: "Race to the Bottom",
+        setup: "Everyone races to finish their drink.",
         outcomes: [
-          { condition: "Last to finish their drink", who: "Player", kind: "shot" }
+          { condition: "Everyone has finished", who: "Last to finish", kind: "shot" }
         ]
       },
       {
         name: "Hands Up",
-        setup: "Raise a hand.",
+        setup: "Raise a hand. Everyone else does the same.",
         outcomes: [
-          { condition: "Last to raise a hand", who: "Player", kind: "drink", amount: "1 per hand in the room" }
+          { condition: "All hands are up", who: "Last to raise a hand", kind: "drink", amount: "1 per hand in the room" }
         ]
       },
       { name: "Group Selfie", setup: "Take a group selfie together." },
       {
         name: "Fast Hands",
+        setup: "Everyone races to drink from their glass.",
         outcomes: [
-          { condition: "First to drink from their glass", who: "Player", kind: "give", text: "Give 4 to other players" }
+          { condition: "Someone drinks", who: "First to drink", kind: "give", text: "Give 4 to other players" }
         ]
       },
       {
         name: "Matching Drink Check",
         setup: "Compare everyone’s beverage with yours.",
         outcomes: [
-          { condition: "Drinks the same beverage as you", who: "Matching player", kind: "drink", amount: 1 },
+          { condition: "Others have the same beverage", who: "Each of them", kind: "drink", amount: 1 },
           { condition: "Nobody matches", who: "You", kind: "drink", amount: 1 }
         ]
       },
@@ -867,16 +864,16 @@ export const gameData = {
         name: "Name Length Ladder",
         setup: "Compare first names only.",
         outcomes: [
-          { condition: "Longest first name", who: "Player", kind: "drink", amount: 3 },
-          { condition: "Shortest first name", who: "Player", kind: "give", amount: 1 }
+          { who: "Player with the longest first name", kind: "drink", amount: 3 },
+          { who: "Player with the shortest first name", kind: "give", amount: 1 }
         ]
       },
       {
         name: "Birthday Roulette",
         setup: "Compare birthdays.",
         outcomes: [
-          { condition: "Nearest upcoming birthday", who: "Player", kind: "give", amount: 2 },
-          { condition: "Farthest birthday", who: "Player", kind: "drink", amount: 2 }
+          { who: "Player with the next birthday", kind: "give", amount: 2 },
+          { who: "Player whose birthday is furthest away", kind: "drink", amount: 2 }
         ]
       },
       { name: "Latest Google Search", setup: "Everyone shows their most recent Google search." },
@@ -884,32 +881,31 @@ export const gameData = {
         name: "Five-Word Movie Pitch",
         setup: "Describe a movie in exactly 5 words.",
         outcomes: [
-          { condition: "First correct guess", who: "Guesser", kind: "give", amount: 4 },
+          { condition: "Someone guesses it", who: "First to guess it", kind: "give", amount: 4 },
           { condition: "Nobody guesses it", who: "You", kind: "drink", amount: 2 }
         ]
       },
       {
         name: "Drinking Pot",
         previousName: "Drinking Pot (d20)",
-        setup: "Everyone commits 1–6 drinks to the pot, then rolls a d20.",
+        setup: "Everyone commits 1–6 drinks to the pot, then rolls a d20. Tied lowest rolls reroll until one loser remains.",
         outcomes: [
-          { condition: "Lowest roll", who: "Loser", kind: "drink", amount: "the pot" }
+          { condition: "Everyone has rolled", who: "Lowest roller", kind: "drink", amount: "the pot" }
         ],
-        note: "If the lowest roll is tied, the tied players reroll until one loser remains.",
         tool: "dice"
       },
       {
         name: "Share a Secret",
         setup: "Everyone shares one secret.",
         outcomes: [
-          { condition: "Secret is voted lame", who: "Player", kind: "drink", amount: 1 }
+          { condition: "The group votes a secret lame", who: "Player who shared it", kind: "drink", amount: 1 }
         ]
       },
       {
         name: "On Your Feet!",
         setup: "On 3, everyone stands up.",
         outcomes: [
-          { condition: "Last to stand up", who: "Player", kind: "drink", amount: 1 }
+          { condition: "Everyone is standing", who: "Last to stand up", kind: "drink", amount: 1 }
         ]
       },
       { name: "Hear Me Out", setup: "Everyone reveals their 'hear me out' crush." },
@@ -917,7 +913,7 @@ export const gameData = {
         name: "Two Truths and a Lie",
         setup: "Say two truths and one lie. Everyone guesses the lie.",
         outcomes: [
-          { condition: "Correct guess", who: "Guesser", kind: "give", amount: 1 }
+          { condition: "You reveal the lie", who: "Each correct guesser", kind: "give", amount: 1 }
         ]
       },
       {
@@ -932,21 +928,21 @@ export const gameData = {
         name: "Silent Agreement",
         setup: "State one opinion. No discussion.",
         outcomes: [
-          { condition: "Agrees with the opinion", who: "Player", kind: "drink", amount: 1 }
+          { condition: "Others agree", who: "Each of them", kind: "drink", amount: 1 }
         ]
       },
       {
         name: "Never Have I Ever",
         setup: "Say 'Never have I ever...' and finish it.",
         outcomes: [
-          { condition: "Has done it, including you", who: "Player", kind: "drink", amount: 1 }
+          { condition: "Anyone has done it, you included", who: "Each player who has", kind: "drink", amount: 1 }
         ]
       },
       {
         name: "First Impression",
         setup: "Everyone says one word about their first impression of you. The group picks the most accurate.",
         outcomes: [
-          { condition: "Most accurate impression", who: "Player", kind: "give", amount: 3 }
+          { condition: "The group picks one", who: "Player who said it", kind: "give", amount: 3 }
         ]
       },
       {
@@ -954,7 +950,7 @@ export const gameData = {
         setup: "Everyone guesses who has taken the most drinks. Check Stats.",
         tool: "stats",
         outcomes: [
-          { condition: "Correct guess", who: "Guesser", kind: "give", text: "May give 1" }
+          { condition: "Stats are checked", who: "Each correct guesser", kind: "give", text: "May give 1" }
         ],
         leaderboardTopic: "drinks_taken_max"
       },
@@ -963,47 +959,45 @@ export const gameData = {
         name: "Roast Circle",
         setup: "Everyone roasts themselves in one sentence. You pick the weakest roast.",
         outcomes: [
-          { condition: "Weakest roast", who: "Player", kind: "drink", amount: 2 }
+          { condition: "You pick the weakest one", who: "Player who said it", kind: "drink", amount: 2 }
         ]
       },
       {
         name: "Room Alias",
         setup: "Describe an object in the room without saying its name.",
         outcomes: [
-          { condition: "First correct guess", who: "Guesser", kind: "give", amount: 2 }
+          { condition: "Someone guesses it", who: "First to guess it", kind: "give", amount: 2 }
         ]
       },
       {
         name: "Instant Opinion",
         setup: "Name a topic. Everyone instantly gives a one-word opinion.",
         outcomes: [
-          { condition: "Stays silent", who: "Player", kind: "drink", amount: 3 }
+          { condition: "Someone stays silent", who: "That player", kind: "drink", amount: 3 }
         ]
       },
       {
         name: "One's Gotta Go",
         setup: "Name 3 things in one category. Everyone points to one to remove.",
         outcomes: [
-          { condition: "Makes the minority choice", who: "Player", kind: "drink", amount: 1 }
+          { condition: "Everyone has pointed", who: "Each player in the minority", kind: "drink", amount: 1 }
         ]
       },
       {
         name: "Bet the Number",
-        setup: "Ask a numeric question. Everyone guesses once.",
+        setup: "Ask a numeric question. Everyone guesses once. If everyone goes over, nobody gives.",
         outcomes: [
-          { condition: "Closest guess without going over", who: "Guesser", kind: "give", amount: 3 },
-          { condition: "Guesses over the answer", who: "Each guesser who goes over", kind: "drink", amount: 1 }
-        ],
-        note: "If everyone goes over, everyone drinks 1 and nobody gives 3."
+          { condition: "Someone is closest without going over", who: "That player", kind: "give", amount: 3 },
+          { condition: "Some players go over", who: "Each of them", kind: "drink", amount: 1 }
+        ]
       },
       {
         name: "Guess My Score",
         setup: "Name something and secretly rate it from 1 to 10. Everyone guesses the rating.",
         outcomes: [
-          { condition: "Exact guess", who: "Each exact guesser", kind: "give", amount: 3 },
-          { condition: "Farthest wrong guess", who: "Each guesser that far off", kind: "drink", amount: 2 }
+          { condition: "Someone is exact", who: "Each exact guesser", kind: "give", amount: 3 },
+          { condition: "Some guesses are wrong", who: "Each guesser farthest off", kind: "drink", amount: 2 }
         ],
-        note: "If everyone guesses correctly, everyone gives 3.",
         minPlayers: 2
       },
       {
@@ -1013,8 +1007,8 @@ export const gameData = {
           "The guesser opens their eyes and gets one guess at what changed."
         ],
         outcomes: [
-          { condition: "Correct guess", who: "Guesser", kind: "give", amount: 2 },
-          { condition: "Wrong guess", who: "Guesser", kind: "drink", amount: 2 }
+          { condition: "Guesser is right", who: "Guesser", kind: "give", amount: 2 },
+          { condition: "Guesser is wrong", who: "Guesser", kind: "drink", amount: 2 }
         ],
         minPlayers: 2
       },
@@ -1022,7 +1016,7 @@ export const gameData = {
         name: "Rhyme Crime",
         setup: "Pick a word. Going clockwise, everyone takes turns saying a word that rhymes with it.",
         outcomes: [
-          { condition: "First to repeat, miss, or hesitate", who: "Player", kind: "drink", amount: 3 }
+          { condition: "Someone repeats, misses, or hesitates", who: "That player", kind: "drink", amount: 3 }
         ],
         minPlayers: 2
       },
@@ -1039,28 +1033,28 @@ export const gameData = {
         name: "Song Association",
         setup: "You say one word.",
         outcomes: [
-          { condition: "First to sing a lyric containing the word", who: "Player", kind: "give", amount: 3 }
+          { condition: "Someone sings a lyric with the word", who: "First to sing one", kind: "give", amount: 3 }
         ]
       },
       {
         name: "Flirting Style",
         setup: "Everyone describes their flirting style in 3 words. The group picks the cringiest answer.",
         outcomes: [
-          { condition: "Cringiest answer", who: "Player", kind: "drink", amount: 2 }
+          { condition: "The group picks one", who: "Player who said it", kind: "drink", amount: 2 }
         ]
       },
       {
         name: "Cancel Confession",
         setup: "Everyone shares one reason they could get cancelled. The group votes for the most believable confession.",
         outcomes: [
-          { condition: "Most believable confession", who: "Player", kind: "give", amount: 2 }
+          { condition: "The group picks one", who: "Player who said it", kind: "give", amount: 2 }
         ]
       },
       {
         name: "Majority Rules",
         setup: "Ask a yes/no question. Everyone votes.",
         outcomes: [
-          { condition: "Votes with the minority", who: "Player", kind: "drink", amount: 2 }
+          { condition: "Everyone has voted", who: "Each player in the minority", kind: "drink", amount: 2 }
         ]
       },
       {
@@ -1074,21 +1068,21 @@ export const gameData = {
         name: "Lightning Category",
         setup: "Pick a category. Go around fast.",
         outcomes: [
-          { condition: "First to blank, repeat, or pause too long", who: "Player", kind: "drink", amount: 2 }
+          { condition: "Someone blanks, repeats, or pauses too long", who: "That player", kind: "drink", amount: 2 }
         ]
       },
       {
         name: "Common Ground",
         setup: "Everyone quickly says one thing they did this week.",
         outcomes: [
-          { condition: "Answer matches someone else's", who: "Player", kind: "drink", amount: 1 }
+          { condition: "Answers match", who: "Each matching player", kind: "drink", amount: 1 }
         ]
       },
       {
         name: "Tempo Tap",
         setup: "Tap a rhythm on the table. Everyone joins in.",
         outcomes: [
-          { condition: "First to break the rhythm", who: "Player", kind: "drink", amount: 2 }
+          { condition: "Someone breaks the rhythm", who: "First to break it", kind: "drink", amount: 2 }
         ]
       },
       {
@@ -1096,7 +1090,7 @@ export const gameData = {
         setup: "Everyone points to who gave the most drinks. Check Stats.",
         tool: "stats",
         outcomes: [
-          { condition: "Wrong guess", who: "Guesser", kind: "drink", amount: 1 }
+          { condition: "Stats are checked", who: "Each wrong guesser", kind: "drink", amount: 1 }
         ],
         leaderboardTopic: "drinks_given_max"
       },
@@ -1104,14 +1098,14 @@ export const gameData = {
         name: "Moral Dilemma",
         setup: "Create a harmless moral dilemma with two choices. Everyone chooses at the same time.",
         outcomes: [
-          { condition: "Makes the minority choice", who: "Player", kind: "drink", amount: 1 }
+          { condition: "Everyone has chosen", who: "Each player in the minority", kind: "drink", amount: 1 }
         ]
       },
       {
         name: "Get Away With It",
         setup: "Everyone names something you get away with that they never could. Choose the most accurate answer.",
         outcomes: [
-          { condition: "Most accurate answer", who: "Player", kind: "give", amount: 2 }
+          { condition: "You pick the most accurate", who: "Player who said it", kind: "give", amount: 2 }
         ]
       },
       { name: "Underrated Trait", setup: "Everyone names one thing they appreciate about you that others might overlook." },
@@ -1120,14 +1114,14 @@ export const gameData = {
         name: "Dating Warning",
         setup: "Everyone gives one warning to someone considering dating you. Choose the most accurate answer.",
         outcomes: [
-          { condition: "Most accurate answer", who: "Player", kind: "give", amount: 2 }
+          { condition: "You pick the most accurate", who: "Player who said it", kind: "give", amount: 2 }
         ]
       },
       {
         name: "Bad Influence",
         setup: "Everyone names one habit, phrase, or interest they picked up from you. Choose the most accurate answer.",
         outcomes: [
-          { condition: "Most accurate answer", who: "Player", kind: "give", amount: 2 }
+          { condition: "You pick the most accurate", who: "Player who said it", kind: "give", amount: 2 }
         ]
       },
       { name: "Mystery Trait", setup: "Everyone names one thing about you they will never understand." },
@@ -1135,7 +1129,7 @@ export const gameData = {
         name: "Different Taste",
         setup: "Everyone names something they love but expect you to hate.",
         outcomes: [
-          { condition: "Names something you actually like", who: "Player", kind: "drink", amount: 1 }
+          { condition: "You like someone's pick", who: "That player", kind: "drink", amount: 1 }
         ]
       },
       { name: "Fake Awards", setup: "Everyone gives the player on their left an award based on tonight." },
@@ -1143,22 +1137,21 @@ export const gameData = {
         name: "Finger Gun",
         setup: "On 3, everyone points at someone and shouts 'Bang!'.",
         outcomes: [
-          { condition: "Target of the first player to point and shout", who: "Target", kind: "drink", amount: 3 }
+          { condition: "Someone points and shouts first", who: "Their target", kind: "drink", amount: 3 }
         ]
       },
       {
         name: "Count to Twenty",
-        setup: "Count to 20 as a group, in no set order.",
+        setup: "Count to 20 as a group, in no set order. Maximum 3 attempts.",
         outcomes: [
-          { condition: "Speaks at the same time as someone else", who: "Player", kind: "drink", amount: 3 }
-        ],
-        note: "Maximum 3 attempts."
+          { condition: "Two or more speak at once", who: "Each of them", kind: "drink", amount: 3 }
+        ]
       },
       {
         name: "Floor Is Lava",
-        setup: "Get both feet off the floor.",
+        setup: "Everyone races to get both feet off the floor.",
         outcomes: [
-          { condition: "Last to get both feet off the floor", who: "Player", kind: "drink", amount: 4 }
+          { condition: "Everyone's feet are up", who: "Last to lift both feet", kind: "drink", amount: 4 }
         ]
       },
       {
@@ -1175,15 +1168,15 @@ export const gameData = {
         name: "Highest Alone",
         setup: "Everyone shows 1–5 fingers.",
         outcomes: [
-          { condition: "Number matches another player’s", who: "Player", kind: "drink", amount: 2 },
-          { condition: "Shows the highest unmatched number", who: "Player", kind: "give", amount: "that number" }
+          { condition: "Numbers match", who: "Each matching player", kind: "drink", amount: 2 },
+          { condition: "Someone shows the highest unmatched number", who: "That player", kind: "give", amount: "that number" }
         ]
       },
       {
         name: "Spin the Bottle",
         setup: "Spin a bottle.",
         outcomes: [
-          { condition: "Bottle points at them", who: "Player", kind: "drink", amount: "1 per player in the circle" }
+          { condition: "The bottle stops", who: "Player it points at", kind: "drink", amount: "1 per player in the circle" }
         ],
         minPlayers: 2
       },
@@ -1201,23 +1194,21 @@ export const gameData = {
         name: "Coin Royale",
         setup: [
           "Everyone calls heads or tails, then flip a coin.",
-          "Keep flipping with the remaining players until only one is left."
+          "Keep flipping with the remaining players until only one is left. If everyone guesses wrong, flip again with the same players."
         ],
         tool: "coin-flip",
         outcomes: [
-          { condition: "Wrong guess", who: "Guesser", kind: "drink", text: "Drink 1 and sit out" },
-          { condition: "Last player standing", who: "Player", kind: "give", amount: 4 }
+          { condition: "The coin lands", who: "Each wrong guesser", kind: "drink", text: "Drink 1 and sit out" },
+          { condition: "One player is left", who: "That player", kind: "give", amount: 4 }
         ],
-        note: "If everyone guesses wrong, flip again with the same players.",
         minPlayers: 2
       },
       {
         name: "Drawing Straws",
-        setup: "On 3, everyone points at who should get an extra turn. Select the player with the most votes.",
+        setup: "On 3, everyone points at who should get an extra turn. Select the player with the most votes. The regular turn order resumes afterwards.",
         outcomes: [
-          { condition: "Most votes", who: "Chosen player", text: "Take an extra turn now" }
+          { condition: "Votes are counted", who: "Player with the most votes", text: "Take an extra turn now" }
         ],
-        note: "The regular turn order resumes after the extra turn.",
         minPlayers: 2,
         action: ACTION_CODES.DRAWING_STRAWS
       },
@@ -1228,29 +1219,28 @@ export const gameData = {
       },
       {
         name: "Mob Rule",
-        setup: "Everyone votes on whether you drink or give. Select the majority result.",
+        setup: "Everyone votes on whether you drink or give. Select the majority result. On a tie, choose Drink and drink 2.",
         outcomes: [
           { condition: "Drink wins", who: "You", kind: "drink", amount: 4 },
           { condition: "Give wins", who: "You", kind: "give", amount: 4 }
         ],
-        note: "Tied vote: choose Drink and drink 2.",
         minPlayers: 2,
         action: ACTION_CODES.MOB_RULE
       },
       {
         name: "Birth Order",
         outcomes: [
-          { condition: "Only child", who: "Player", kind: "drink", amount: 2 },
-          { condition: "Oldest sibling", who: "Player", kind: "give", amount: 2 },
-          { condition: "Youngest sibling", who: "Player", kind: "drink", amount: 2 },
-          { condition: "Middle child", who: "Player", text: "Safe" }
+          { who: "Each only child", kind: "drink", amount: 2 },
+          { who: "Each oldest sibling", kind: "give", amount: 2 },
+          { who: "Each youngest sibling", kind: "drink", amount: 2 },
+          { who: "Each middle child", text: "Safe" }
         ]
       },
       {
         name: "Weekly Lowlights",
         setup: "Everyone shares the worst moment of their week. The group picks the winner.",
         outcomes: [
-          { condition: "Chosen as winner", who: "Player", kind: "give", amount: 3 }
+          { condition: "The group picks one", who: "Player who shared it", kind: "give", amount: 3 }
         ],
         minPlayers: 2
       },
@@ -1258,8 +1248,8 @@ export const gameData = {
         name: "Who's Who",
         setup: "Describe a player in 3 words without naming them. On 3, everyone else points at who they think it is.",
         outcomes: [
-          { condition: "Correct guess", who: "Guesser", kind: "give", amount: 2 },
-          { condition: "Wrong guess", who: "Guesser", kind: "drink", amount: 1 },
+          { condition: "Some players guess right", who: "Each of them", kind: "give", amount: 2 },
+          { condition: "Some players guess wrong", who: "Each of them", kind: "drink", amount: 1 },
           { condition: "Nobody guesses right", who: "You", kind: "drink", amount: 3 }
         ],
         minPlayers: 2
@@ -1268,7 +1258,7 @@ export const gameData = {
         name: "Survival Clock",
         setup: "Name something to live without, like your phone, coffee or heating. On 3, everyone says how long they’d last. The player with the longest time has to justify it.",
         outcomes: [
-          { condition: "Shortest time", who: "Player", kind: "drink", amount: 2 },
+          { condition: "Everyone has answered", who: "Player with the shortest time", kind: "drink", amount: 2 },
           { condition: "The others do not buy the explanation", who: "Player with the longest time", kind: "drink", amount: 3 }
         ],
         minPlayers: 2
@@ -1286,29 +1276,28 @@ export const gameData = {
         name: "Deal Breaker",
         setup: "Describe a perfect partner, job or apartment with one fatal flaw. On 3, everyone votes \"deal\" or \"no deal\".",
         outcomes: [
-          { condition: "Votes with the minority", who: "Player", kind: "drink", amount: 2 }
+          { condition: "Everyone has voted", who: "Each player in the minority", kind: "drink", amount: 2 }
         ],
         minPlayers: 2
       },
       {
         name: "Ladder",
         previousName: "Ladder (2 Turns)",
-        setup: "Take turns clockwise, starting with you. Any player may choose Shot instead on their own turn.",
+        setup: "Take turns clockwise, starting with you. Any player may choose Shot instead on their own turn. A Shot resets the count to 1.",
         duration: "2 turns per player",
         outcomes: [
-          { condition: "Starting amount", who: "You", kind: "drink", amount: 1 },
-          { condition: "Continuing the ladder", who: "Player", kind: "drink", amount: "1 more than the previous player" },
-          { condition: "Chooses Shot instead", who: "Player", kind: "shot" }
+          { condition: "You start", who: "You", kind: "drink", amount: 1 },
+          { condition: "The ladder continues", who: "Next player", kind: "drink", amount: "1 more than the previous player" },
+          { condition: "Someone chooses Shot", who: "That player", kind: "shot" }
         ],
-        note: "Choosing Shot resets the count to 1.",
         minPlayers: 2
       },
       {
         name: "Countdown",
         setup: "Start at 15. Going clockwise, each player lowers the number by 1, 2 or 3.",
         outcomes: [
-          { condition: "Lowers the number", who: "Player", kind: "drink", amount: "the amount they took off" },
-          { condition: "Brings the count to 0", who: "Player", kind: "shot" }
+          { condition: "Someone lowers the number", who: "That player", kind: "drink", amount: "the amount they took off" },
+          { condition: "Someone hits 0", who: "That player", kind: "shot" }
         ],
         minPlayers: 2
       },
@@ -1316,7 +1305,7 @@ export const gameData = {
         name: "Bomb",
         setup: "Secretly pick a number from 1 to 30. Going clockwise, players name a number, and you answer \"higher\" or \"lower\".",
         outcomes: [
-          { condition: "Hits the bomb", who: "Player", kind: "drink", amount: 5 }
+          { condition: "Someone names your number", who: "That player", kind: "drink", amount: 5 }
         ],
         minPlayers: 2
       },
@@ -1325,10 +1314,9 @@ export const gameData = {
         setup: "Starting with you and going clockwise, each player rolls a d12 and adds up their rolls. Each player can stop whenever they like.",
         tool: "dice",
         outcomes: [
-          { condition: "Total goes over 21", who: "Roller", kind: "drink", text: "Drink 4 and drop out of the running" },
-          { condition: "Highest total of 21 or less after everyone plays", who: "Winner", kind: "give", amount: 5 }
+          { condition: "Someone goes over 21", who: "That player", kind: "drink", text: "Drink 4 and drop out of the running" },
+          { condition: "Everyone has played", who: "Each player with the highest total of 21 or less", kind: "give", amount: 5 }
         ],
-        note: "On a tie for the highest valid total, each tied player gives 5. If everyone goes over 21, nobody gives 5.",
         minPlayers: 2
       },
       {
@@ -1339,8 +1327,8 @@ export const gameData = {
         ],
         tool: "dice",
         outcomes: [
-          { condition: "Each reroll", who: "Roller", kind: "drink", text: "Take 1 sip" },
-          { condition: "Lowest final roll", who: "Roller", kind: "drink", amount: 4 }
+          { condition: "For each reroll", who: "Player who rerolls", kind: "drink", text: "Take 1 sip" },
+          { condition: "Everyone is done", who: "Player with the lowest final roll", kind: "drink", amount: 4 }
         ],
         minPlayers: 2
       },
