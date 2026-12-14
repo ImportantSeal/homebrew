@@ -22,7 +22,7 @@ function captureDrinkEvents(events) {
   };
 }
 
-test('RANDOM_CHALLENGE mini king uses king-cup wording', () => {
+test('RANDOM_CHALLENGE Mini King uses one shared glass', () => {
   const state = createBaseState();
   state.dittoPending[0] = { type: 'RANDOM_CHALLENGE' };
 
@@ -31,7 +31,7 @@ test('RANDOM_CHALLENGE mini king uses king-cup wording', () => {
   try {
     const info = runDittoEffect(state, 0, () => {}, () => {}, () => {}, () => {});
     assert.match(info.message, /Mini King/i);
-    assert.match(info.message, /Everyone adds 1 to the King's Cup\./i);
+    assert.match(info.message, /Everyone pours a splash into one glass\. You drink it\./i);
     assert.doesNotMatch(info.message, /interrupting you drinks 2/i);
   } finally {
     Math.random = originalRandom;

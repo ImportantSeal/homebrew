@@ -52,14 +52,14 @@ export const truthOrPenalty = {
   name: "Truth or Penalty",
   setup: "Ask a player: 'Truth or Penalty?'",
   outcomes: [
+    { condition: "Chooses Penalty", who: "Target", text: "Draw a Penalty card" },
     { condition: "Refuses to answer a truth question", who: "Target", text: "Draw a Penalty card" }
   ]
 };
 
 export const miniKing = {
   name: "Mini King",
-  setup: "Everyone adds 1 to the King's Cup.",
-  outcomes: [{ who: "You", kind: "drink", amount: "the King's Cup" }]
+  setup: "Everyone pours a splash into one glass. You drink it."
 };
 
 export const gameData = {
@@ -166,10 +166,7 @@ export const gameData = {
         },
         {
           name: "Reverse Compliment",
-          setup: "Compliment your left neighbor. Your left neighbor chooses between you and themselves.",
-          outcomes: [
-            { condition: "Chosen by your left neighbor", who: "Chosen player", kind: "drink", amount: 2 }
-          ]
+          setup: "Compliment your left neighbor. They choose who drinks 2: you or themselves."
         },
         {
           name: "One Breath Story",
@@ -723,7 +720,10 @@ export const gameData = {
         note: "Nobody can be picked twice.",
         minPlayers: 3
       },
-      { name: "Waterfall", instruction: "Starting with you, everyone begins drinking; each person can stop only when the person to their right stops." },
+      {
+        name: "Waterfall",
+        setup: "Starting with you, everyone begins drinking. Each other player can stop only after the person on their right stops. You may stop any time."
+      },
       {
         name: "Trivia Master",
         setup: "You ask a trivia question.",
@@ -782,7 +782,7 @@ export const gameData = {
         setup: "Everyone starts drinking.",
         outcomes: [
           { condition: "Any time", who: "You", text: "May stop drinking" },
-          { condition: "After you stop", who: "Right neighbor", text: "Stops drinking" }
+          { condition: "After you stop", who: "Right neighbor", text: "May stop, and so on around the table" }
         ]
       },
       {
@@ -1015,7 +1015,7 @@ export const gameData = {
       },
       {
         name: "Tempo Tap",
-        setup: "Start a table tap rhythm.",
+        setup: "Tap a rhythm on the table. Everyone joins in.",
         outcomes: [
           { condition: "First to break the rhythm", who: "Player", kind: "drink", amount: 2 }
         ]
@@ -1070,14 +1070,14 @@ export const gameData = {
       { name: "Fake Awards", setup: "Everyone gives the player on their left an award based on tonight." },
       {
         name: "Finger Gun",
-        setup: "Point at someone and shout 'Bang!'.",
+        setup: "On 3, everyone points at someone and shouts 'Bang!'.",
         outcomes: [
           { condition: "Target of the first player to point and shout", who: "Target", kind: "drink", amount: 3 }
         ]
       },
       {
         name: "Count to Twenty",
-        setup: "Count to 20 as a group.",
+        setup: "Count to 20 as a group, in no set order.",
         outcomes: [
           { condition: "Speaks at the same time as someone else", who: "Player", kind: "drink", amount: 3 }
         ],
@@ -1284,7 +1284,7 @@ export const gameData = {
       },
       {
         name: "Hitman",
-        setup: "Secretly write down a target.",
+        setup: "Secretly write down a target. Get another player to make them drink.",
         duration: "Until your next turn",
         outcomes: [
           { condition: "Someone else makes the target drink in time", who: "You", kind: "give", amount: 4 },
@@ -1328,7 +1328,7 @@ export const gameData = {
         outcomes: [
           { condition: "Opener flips heads", who: "Opener", kind: "give", amount: "the pot" },
           { condition: "Opener flips tails", who: "Opener", kind: "drink", amount: "the pot" },
-          { condition: "The pot stays closed until time runs out", who: "Last player", kind: "drink", amount: "the pot" }
+          { condition: "The pot stays closed until time runs out", who: "Player on the last turn", kind: "drink", amount: "the pot" }
         ],
         effect: { type: EFFECT_TYPES.PRESSURE_COOKER, turns: 7, global: true }
       },
@@ -1575,7 +1575,7 @@ export const gameData = {
       {
         name: "Secret Rule",
         previousName: "Secret Rule (5 Turns)",
-        setup: "Invent a hidden rule and write it down.",
+        setup: "Invent a hidden rule, write it down and enforce it.",
         duration: 5,
         outcomes: [
           { condition: "Breaks the rule", who: "Player", kind: "drink", amount: 1 },
@@ -1903,11 +1903,10 @@ export const gameData = {
       },
       {
         name: "The Bank",
-        setup: "On your next turn, pick heads or tails to mean Drink, then flip a coin.",
+        setup: "Until your next turn, add 1 to the Bank whenever another player drinks. Then pick heads or tails for Drink and flip.",
         duration: "Until your next turn",
         tool: "coin-flip",
         outcomes: [
-          { condition: "Another player draws a card that makes them drink", who: "Bank", text: "Add 1. The player still drinks their own card" },
           { condition: "Coin lands on your side", who: "You", kind: "drink", amount: "the Bank total" },
           { condition: "Coin lands on the other side", who: "You", kind: "give", amount: "the Bank total" }
         ],
@@ -2050,7 +2049,12 @@ export const gameData = {
           { who: "Left neighbor", kind: "drink", amount: 2 }
         ]
       },
-      { name: "Social Distancing", instruction: "Everyone drinks if they are sitting less than 1 meter apart." },
+      {
+        name: "Social Distancing",
+        outcomes: [
+          { condition: "Sitting less than 1 meter apart", who: "Everyone", kind: "drink", amount: 2 }
+        ]
+      },
       {
         name: "Host Tax",
         outcomes: [
@@ -2068,9 +2072,9 @@ export const gameData = {
         name: "Battery Debt",
         setup: "Everyone shows their phone’s battery percentage.",
         outcomes: [
-          { condition: "Lowest battery", who: "Player", kind: "drink", amount: "the gap to the highest percentage" }
+          { condition: "Lowest battery", who: "Player", kind: "drink", amount: "based on the gap to the highest percentage" }
         ],
-        note: "Round down. The player drinks at most 8."
+        note: "1 per 10% gap, max 8. Count only full 10-point gaps."
       },
       {
         name: "Notification Curse",
@@ -2145,10 +2149,9 @@ export const gameData = {
       },
       {
         name: "No U",
-        setup: "Find the most recent Drink or Give aimed at you.",
+        setup: "Find the most recent Drink aimed at you. Another player drinks it instead.",
         outcomes: [
-          { condition: "A Drink or Give applies", who: "You", text: "Redirect it to another player" },
-          { condition: "Nothing applies", who: "You", kind: "drink", amount: 1 }
+          { condition: "No Drink applies", who: "You", kind: "drink", amount: 1 }
         ]
       },
       {
@@ -2204,11 +2207,8 @@ export const gameData = {
       {
         name: "Question Master",
         previousName: "Question Master (6 Turns)",
-        setup: "You are Question Master.",
+        setup: "Anyone who answers your question drinks 2.",
         duration: 6,
-        outcomes: [
-          { condition: "Answers your question directly", who: "Player", kind: "drink", amount: 2 }
-        ],
         effect: { type: EFFECT_TYPES.QUESTION_MASTER, turns: 6 }
       },
       {
@@ -2521,21 +2521,20 @@ export const gameData = {
       {
         name: "Delayed Reaction",
         previousName: "Delayed Reaction (3 Turns)",
-        setup: "Avoid instant reactions.",
+        setup: "Wait 2 seconds before answering anyone.",
         duration: 3,
-        tool: "timer",
         outcomes: [
-          { condition: "React in under 2 seconds", who: "You", kind: "drink", amount: 1 }
+          { condition: "Answer in under 2 seconds", who: "You", kind: "drink", amount: 1 }
         ],
         effect: { type: EFFECT_TYPES.DELAYED_REACTION, turns: 3 }
       },
       {
         name: "Identity Crisis",
         previousName: "Identity Crisis (4 Turns)",
-        setup: "Choose two players. Both use each other's names.",
+        setup: "Choose two players. Everyone calls them by each other's names.",
         duration: 4,
         outcomes: [
-          { condition: "Uses the wrong name", who: "Chosen player", kind: "drink", amount: 1 }
+          { condition: "Uses the wrong name for either chosen player", who: "Player", kind: "drink", amount: 1 }
         ],
         effect: { type: EFFECT_TYPES.NAME_SWAP, turns: 4 }
       },
@@ -2632,6 +2631,9 @@ export const gameData = {
         previousName: "Left Hand Rule (6 Turns)",
         setup: "Everyone drinks with their left hand.",
         duration: 6,
+        outcomes: [
+          { condition: "Drinks with the right hand", who: "Player", kind: "drink", amount: 2 }
+        ],
         effect: { type: EFFECT_TYPES.LEFT_HAND, turns: 6 }
       },
       {
@@ -2639,6 +2641,9 @@ export const gameData = {
         previousName: "Witness Protection (10 Turns)",
         setup: "Do not say any names.",
         duration: 10,
+        outcomes: [
+          { condition: "Says a name", who: "You", kind: "drink", amount: 2 }
+        ],
         effect: { type: EFFECT_TYPES.NO_NAMES, turns: 10 }
       },
       {
