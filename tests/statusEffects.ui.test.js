@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { gameData } from '../js/gameData.js';
 import { createEffect } from '../js/logic/effects.js';
 import { renderStatusEffects } from '../js/ui/statusEffects.js';
+import { getCardInstruction } from '../js/utils/cardDisplay.js';
 import { installDom } from './domHarness.js';
 
 function numberedAmounts(text) {
@@ -120,7 +121,7 @@ test('active effects show the same numbered drink and give amounts as their card
       renderStatusEffects({ players, effects: [effect] });
 
       const description = panel.querySelector('.effect-desc').textContent;
-      assert.deepEqual(numberedAmounts(description), numberedAmounts(card.instruction), card.name);
+      assert.deepEqual(numberedAmounts(description), numberedAmounts(getCardInstruction(card)), card.name);
       if (type === 'NAMELESS') {
         assert.match(description, /Nobody may say the name of Bob/);
         assert.equal(panel.querySelector('.effect-applies').textContent, 'Applies to: Everyone');

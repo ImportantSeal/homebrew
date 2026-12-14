@@ -9,7 +9,19 @@ import {
   effectLabelForLog
 } from '../helpers.js';
 
-function toolHintForCard(...parts) {
+const TOOL_LABELS = {
+  dice: 'Dice',
+  'coin-flip': 'Coin Flip',
+  'spin-wheel': 'Spin Wheel',
+  timer: 'Timer',
+  plinko: 'Plinko',
+  'duck-race': 'Duck Race',
+  roulette: 'Russian Roulette',
+  stats: 'Stats'
+};
+
+function toolHintForCard(tool, ...parts) {
+  if (Object.hasOwn(TOOL_LABELS, tool)) return `Open Tools \u2192 ${TOOL_LABELS[tool]}.`;
   const text = parts.filter(Boolean).join(' ').toLowerCase();
 
   if (/\brussian roulette\b/.test(text)) return 'Open Tools \u2192 Russian Roulette.';
@@ -144,7 +156,7 @@ export function createObjectCardFlow({
     const explicitLeaderboardTopic = event?.leaderboardTopic || event?.statsTopic || event?.statsLeaderboardTopic;
     const leaderboardTopic = explicitLeaderboardTopic || resolveStatsLeaderboardTopic(subName, subInstruction);
     const countdownSeconds = event?.countdownSeconds ?? 0;
-    const toolHint = countdownSeconds > 0 || effectDef?.untilNextTurn ? '' : toolHintForCard(subName, subInstruction, event?.tool);
+    const toolHint = countdownSeconds > 0 || effectDef?.untilNextTurn ? '' : toolHintForCard(event?.tool, subName, subInstruction);
 
     if (event?.plinko && typeof window !== 'undefined') {
       const pendingPlinko = {
@@ -218,7 +230,7 @@ export function createObjectCardFlow({
             allowSelf: effectDef.allowSelf,
             title: actionTitle,
             message: actionMessage || drawMessage,
-            cardMeta
+            cardMeta: { ...cardMeta, card: event }
           },
           state.currentPlayerIndex,
           log,

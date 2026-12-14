@@ -121,7 +121,7 @@ test('a restored cycle recognizes renamed cards, duration suffixes, and revised 
   for (const [parent, alreadySeen] of [
     [restored.socialCards[0], ['Make It Make Sense', 'Fresh Eyes', 'Which Hand']],
     [restored.crowdChallenge, ['Pick a Side']],
-    [restored.special, ['Double Down', 'Notification Curse (10 Turns)']]
+    [restored.special, ['Double Down', 'Notification Curse']]
   ]) {
     drawObjectSubcard(restored, parent, candidates => {
       const eligibleNames = candidates.map(card => card.name);

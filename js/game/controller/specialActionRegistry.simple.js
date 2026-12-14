@@ -39,7 +39,7 @@ function handleDrinkAndDrawAgain(context) {
 }
 
 function handleRiskyRollD20(context) {
-  context.log("Risky Roll (d20): roll manually now. On 1 you down your drink, on 20 everyone else downs, on 2-19 nothing happens.");
+  context.log("Risky Roll: roll a d20 manually now. On 1 you down your drink, on 20 everyone else downs, on 2-19 nothing happens.");
 }
 
 export const simpleSpecialActionHandlers = Object.freeze({

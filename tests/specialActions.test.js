@@ -564,7 +564,7 @@ test('RISKY_ROLL_D20 logs manual d20 rule text', () => {
 
   runSpecialAction('RISKY_ROLL_D20', createContext(state, log));
 
-  assert.ok(lines.some((line) => line.includes('Risky Roll (d20): roll manually now.')));
+  assert.ok(lines.some((line) => line.includes('Risky Roll: roll a d20 manually now.')));
 });
 
 test('MUTUAL_DAMAGE everybody_else_drinks_1 applies only to other players', () => {

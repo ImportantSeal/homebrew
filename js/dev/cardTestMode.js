@@ -30,7 +30,8 @@ function matchesReference(entry, reference) {
 
   if (!entry || typeof entry !== "object") return false;
 
-  return ["id", "name", "previousName", "label", "title", "text"].some((key) =>
+  const timedName = Number.isInteger(entry.duration) ? `${entry.name} (${entry.duration} Turns)` : "";
+  return normalizeRef(timedName) === ref || ["id", "name", "previousName", "label", "title", "text"].some((key) =>
     normalizeRef(entry[key]) === ref
   );
 }

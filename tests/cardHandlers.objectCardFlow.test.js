@@ -132,7 +132,7 @@ for (const [cardName, toolName] of [['Safe or Spicy', 'Coin Flip'], ['Four or Fa
     assert.equal(actionScreens.length, 1);
     const [screen] = actionScreens;
     assert.equal(screen.title, cardName);
-    assert.equal(screen.message, event.instruction);
+    assert.equal(screen.message, getCardInstruction(event));
     assert.equal(screen.options.actions, undefined);
     assert.ok(logs.includes(`Open Tools → ${toolName}.`));
     assert.equal(calls.flashToolsButton, 0);
@@ -160,7 +160,7 @@ test('wheel cards direct players to the Spin Wheel tool', () => {
 
 test('Formal Dinner activates a table-wide effect for four full turns', () => {
   const parentCard = gameData.special;
-  const event = parentCard.subcategories.find(({ name }) => name === 'Formal Dinner (4 Turns)');
+  const event = parentCard.subcategories.find(({ name }) => name === 'Formal Dinner');
   const { state, logs, flow } = createHarness(event);
 
   assert.equal(flow.handleObjectCardDraw({}, parentCard), true);
