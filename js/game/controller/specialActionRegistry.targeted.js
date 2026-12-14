@@ -6,8 +6,9 @@ import {
 } from './specialActionSupport.js';
 import { actorNameFromContext, createChoiceResult } from './specialActionRegistry.shared.js';
 
-function handleMercyCard(actionCode, context) {
-  const cardTitle = actionCode === ACTION_CODES.MERCY_CLAUSE ? "Mercy Clause" : "Mercy or Mayhem";
+function handleMercyOrMayhem(context) {
+  const actionCode = ACTION_CODES.MERCY_OR_MAYHEM;
+  const cardTitle = "Mercy or Mayhem";
 
   return createChoiceResult({
     key: actionCode,
@@ -17,7 +18,7 @@ function handleMercyCard(actionCode, context) {
     options: [
       {
         id: "everybody_drinks_1",
-        label: "Everybody drinks 1",
+        label: "Everyone drinks 1",
         variant: "primary",
         run: ({ state, log, applyDrinkEvent }) => {
           applyEveryoneDrink(state, 1, cardTitle, log, applyDrinkEvent);
@@ -100,7 +101,7 @@ function handleMutualDamage(context) {
       },
       {
         id: "everybody_else_drinks_1",
-        label: "Everybody else drinks 1",
+        label: "Everyone else drinks 1",
         variant: "primary",
         run: ({ state, currentPlayerIndex, log, applyDrinkEvent }) => {
           applyEveryoneElseDrink(state, currentPlayerIndex, 1, "Mutual Damage", log, applyDrinkEvent);
@@ -113,7 +114,6 @@ function handleMutualDamage(context) {
 }
 
 export const targetedSpecialActionHandlers = Object.freeze({
-  [ACTION_CODES.MERCY_OR_MAYHEM]: (context) => handleMercyCard(ACTION_CODES.MERCY_OR_MAYHEM, context),
-  [ACTION_CODES.MERCY_CLAUSE]: (context) => handleMercyCard(ACTION_CODES.MERCY_CLAUSE, context),
+  [ACTION_CODES.MERCY_OR_MAYHEM]: handleMercyOrMayhem,
   [ACTION_CODES.MUTUAL_DAMAGE]: handleMutualDamage
 });

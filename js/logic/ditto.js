@@ -8,6 +8,7 @@ import { addEffect, applyGiveEvent, createEffect } from './effects.js';
 import { EFFECT_TYPES } from './actionEffectRegistry.js';
 import { nextRegularPlayerIndex } from './turnOrder.js';
 import { revealDittoCard } from '../animations.js';
+import { miniKing, truthOrPenalty } from '../gameData.js';
 
 const ITEM_DITTO_TYPES = new Set(['LOSE_ONE_ITEM_ALL', 'STEAL_RANDOM_ITEM']);
 const TRAP_DITTO_TYPE = 'TRAP_CARD';
@@ -389,33 +390,27 @@ export function runDittoEffect(state, cardIndex, log, updateTurnOrder, renderIte
     }
 
     case 'SHOT': {
-      logDitto(log, "Ditto ordered a Shot. Take a shot now.");
+      logDitto(log, "Ditto ordered a Shot.");
       applyDrinkEvent?.(state, state.currentPlayerIndex, "Shot", "Ditto", log);
-      return { title: infoTitle, message: "Take a Shot." };
+      return { title: infoTitle, message: "Shot." };
     }
 
     case 'RANDOM_CHALLENGE': {
       const challenges = [
+        truthOrPenalty,
         {
-          title: "Truth or Penalty",
-          instruction: "Ask any player: 'Truth or Penalty?'"
-        },
-        {
-          title: "Dare",
+          name: "Dare",
           instruction: "Dare someone."
         },
+        miniKing,
         {
-          title: "Mini King",
-          instruction: "Everyone adds to the King's Cup. You drink the King's Cup."
-        },
-        {
-          title: "Categories",
+          name: "Categories",
           instruction: "Pick a category and go clockwise naming items; first repeat, pause, or miss drinks."
         }
       ];
       const selected = randomFromArray(challenges, rng) || challenges[0];
-      const challengeText = `Challenge: ${selected.title} - ${selected.instruction}`;
-      logDitto(log, `Ditto challenge: ${selected.title}. ${selected.instruction}`);
+      const challengeText = `Challenge: ${selected.name} - ${selected.instruction}`;
+      logDitto(log, `Ditto challenge: ${selected.name}. ${selected.instruction}`);
       return { title: infoTitle, message: challengeText };
     }
 

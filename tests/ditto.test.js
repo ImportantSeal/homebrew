@@ -31,7 +31,7 @@ test('RANDOM_CHALLENGE mini king uses king-cup wording', () => {
   try {
     const info = runDittoEffect(state, 0, () => {}, () => {}, () => {}, () => {});
     assert.match(info.message, /Mini King/i);
-    assert.match(info.message, /Everyone adds to the King's Cup\./i);
+    assert.match(info.message, /Everyone adds 1 to the King's Cup\./i);
     assert.doesNotMatch(info.message, /interrupting you drinks 2/i);
   } finally {
     Math.random = originalRandom;

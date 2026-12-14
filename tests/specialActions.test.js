@@ -370,11 +370,11 @@ test('MERCY_OR_MAYHEM target flow applies Drink 4 to selected player', () => {
   assert.ok(lines.some((line) => line.includes('C drinks 4 (Mercy or Mayhem).')));
 });
 
-test('MERCY_CLAUSE everybody option applies Drink 1 to all', () => {
+test('MERCY_OR_MAYHEM everyone option applies Drink 1 to all', () => {
   const state = createState();
   const { lines, log } = createLogCollector();
 
-  const action = runSpecialAction('MERCY_CLAUSE', createContext(state, log));
+  const action = runSpecialAction('MERCY_OR_MAYHEM', createContext(state, log));
   const choiceResult = runChoice(action.choice, 'everybody_drinks_1', state, log);
 
   assert.deepEqual(choiceResult, { endTurn: true });
