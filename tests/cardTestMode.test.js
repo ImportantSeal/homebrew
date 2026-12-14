@@ -28,6 +28,16 @@ test('dealTestCards fills all cards with the selected normal deck card', () => {
   assert.deepEqual(state.dittoActive, [false, false, false]);
 });
 
+test('dealTestCards shows three different cards from a list and wraps around', () => {
+  const state = createInitialState();
+  const testCard = ['Double Down', 'Deal with Devil', 'All-In Tax', 'Mutual Damage', 'Nameless', 'Ditto Magnet', 'Duck Race: Switcheroo', 'Ball Pit Party'];
+  for (const names of [testCard.slice(0, 3), testCard.slice(3, 6), [testCard[6], testCard[7], testCard[0]]]) {
+    assert.ok(dealTestCards(state, { testCard }));
+    assert.deepEqual(state.currentCards.map(card => card.name), names);
+    assert.ok(state.currentCards.every(card => card.testCardCategory === 'Special Card'));
+  }
+});
+
 test('resolveTestCard can force one subcard inside a parent object deck', () => {
   const state = createInitialState();
 
@@ -38,8 +48,18 @@ test('resolveTestCard can force one subcard inside a parent object deck', () => 
 
   assert.equal(card.name, 'Special Card');
   assert.equal(card.testCardMode, true);
+  assert.equal(card.testCardCategory, 'Special Card');
   assert.equal(card.subcategories.length, 1);
   assert.equal(card.subcategories[0].name, 'Drink and Draw Again');
+});
+
+test('a directly selected subcard keeps its board title and original category', () => {
+  const state = createInitialState();
+  const card = resolveTestCard(state, { testSubcard: 'Number Clash' });
+
+  assert.equal(card.name, 'Number Clash');
+  assert.equal(card.testCardCategory, 'Challenge');
+  assert.deepEqual(card.subcategories.map(subcard => subcard.name), ['Number Clash']);
 });
 
 test('resolveTestCard wraps a copied object subcard into a playable test card', () => {

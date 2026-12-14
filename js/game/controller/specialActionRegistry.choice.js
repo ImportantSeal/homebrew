@@ -14,7 +14,7 @@ function handleChaosButton(context) {
     options: [
       {
         id: "everybody_drinks_3",
-        label: "Everybody drinks 3 now",
+        label: "Everyone drinks 3 now",
         variant: "danger",
         run: ({ state, log, applyDrinkEvent }) => {
           log?.("Chaos Button choice: everybody drinks 3 now.");
@@ -58,7 +58,7 @@ function handleSelfishSwitch(context) {
       },
       {
         id: "give_6",
-        label: "Give 6 drinks total",
+        label: "Give 6",
         variant: "primary",
         run: ({ state, currentPlayerIndex, log }) => {
           log?.(`${state.players?.[currentPlayerIndex]?.name || actorName} gives 6 drinks total.`);
@@ -79,7 +79,7 @@ function handleLastCallInsurance(context) {
     options: [
       {
         id: "take_shot",
-        label: "Take a Shot",
+        label: "Shot",
         variant: "danger",
         run: ({ state, currentPlayerIndex, log, applyDrinkEvent }) => {
           applyDrinkEvent(state, currentPlayerIndex, "Shot", "Last Call Insurance", log);
@@ -88,7 +88,7 @@ function handleLastCallInsurance(context) {
       },
       {
         id: "everybody_drinks_2",
-        label: "Everybody drinks 2",
+        label: "Everyone drinks 2",
         variant: "primary",
         run: ({ state, log, applyDrinkEvent }) => {
           applyEveryoneDrink(state, 2, "Last Call Insurance", log, applyDrinkEvent);
@@ -111,7 +111,7 @@ function handleFinalOffer(context) {
     options: [
       {
         id: "shot_end_turn",
-        label: "Take a Shot and end turn",
+        label: "Shot and end turn",
         variant: "danger",
         run: ({ state, currentPlayerIndex, log, applyDrinkEvent }) => {
           applyDrinkEvent(state, currentPlayerIndex, "Shot", "Final Offer", log);

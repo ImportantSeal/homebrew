@@ -51,7 +51,7 @@
             <li><strong>Immunity</strong>: consumes the item with no automatic game logic (manual resolution only).</li>
             <li><strong>Reveal Free</strong>: reveals the current Mystery card (if one is hidden).</li>
             <li><strong>Mirror</strong>: consumes the item and logs Mirror use (no automatic target/effect).</li>
-            <li><strong>Skip Turn</strong>: if used on your turn, pass immediately; otherwise skip your next turn.</li>
+            <li><strong>Skip Turn</strong>: use it on your own turn to pass immediately.</li>
           </ul>
         </div>
       </div>
@@ -440,6 +440,14 @@
       </div>
 
       <div class="modal__body">
+        <h3>General rules</h3>
+        <ul>
+          <li>&ldquo;Pick a player&rdquo; can include yourself unless the card says &ldquo;another player&rdquo;.</li>
+          <li>Ties: all tied players are affected unless the card says otherwise.</li>
+          <li>&ldquo;N turns&rdquo; counts from the next player&rsquo;s turn.</li>
+          <li>&ldquo;You&rdquo; always means the player who drew the card.</li>
+        </ul>
+
         <h3>Turn</h3>
         <ul>
           <li>On your turn, pick a card. One card is a Mystery (first click reveals, second click selects).</li>
@@ -460,7 +468,7 @@
           <li><strong>Immunity</strong>: consumes the item with no automatic game logic (manual resolution only).</li>
           <li><strong>Reveal Free</strong>: reveals the current Mystery card (if one is hidden).</li>
           <li><strong>Mirror</strong>: consumes the item and logs Mirror use (no automatic target/effect).</li>
-          <li><strong>Skip Turn</strong>: if used on your turn, you pass immediately; otherwise your next turn is skipped.</li>
+          <li><strong>Skip Turn</strong>: use it on your own turn to pass immediately.</li>
         </ul>
 
         <h3>Ditto</h3>
@@ -841,17 +849,22 @@
   </div>
 
   <!-- Card Action Modal -->
-  <div id="card-action-modal" class="modal modal--card-action" aria-hidden="true" role="dialog" aria-modal="true">
+  <div id="card-action-modal" class="modal modal--card-action" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="card-action-title">
     <div class="modal__backdrop" data-close-card-action></div>
 
     <div class="modal__panel" role="document" tabindex="-1">
       <div class="modal__header">
-        <h2 id="card-action-title">Card Action</h2>
+        <div class="card-action__heading">
+          <div id="card-action-badges" class="card-action__badges"></div>
+          <h2 id="card-action-title">Card Action</h2>
+        </div>
         <button id="card-action-close-top" class="modal__close" type="button" data-close-card-action aria-label="Close card action">&times;</button>
       </div>
 
       <div class="modal__body">
         <div id="card-action-message" class="card-action__message"></div>
+
+        <button id="card-action-tool" class="card-action__button card-action__button--tool" type="button" aria-haspopup="dialog" hidden></button>
 
         <div id="card-action-actions" class="card-action__actions" hidden></div>
 

@@ -140,3 +140,29 @@ test('Plinko card keeps its player turn pending until completion and completes o
     dom.cleanup();
   }
 });
+
+test('Ball Pit Party rolls the drop limit once before opening Plinko', () => {
+  const dom = installDom();
+  try {
+    const card = { name: 'Ball Pit Party', tool: 'plinko', plinko: { mode: 'd4' } };
+    const state = {
+      currentPlayerIndex: 0,
+      players: [{ name: 'A', inventory: [] }],
+      currentCards: [{ name: 'Special Card', subcategories: [card] }],
+      revealed: [true],
+      dittoActive: [false],
+      hiddenIndex: -1,
+      rng: { nextFloat: () => 0.6 }
+    };
+    buildCard(dom.document);
+    const { counts, handlers, getActivationDetail } = createHarness(state, card);
+    handlers.onCardClick(0);
+
+    assert.equal(getActivationDetail().dropLimit, 3);
+    assert.match(getActivationDetail().instruction, /Rolled 3/);
+    assert.equal(card.plinko.dropLimit, undefined);
+    assert.equal(counts.nextPlayer, 0);
+  } finally {
+    dom.cleanup();
+  }
+});

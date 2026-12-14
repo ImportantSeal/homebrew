@@ -1,6 +1,8 @@
 import { runSpecialChoiceAction } from '../specialActions.js';
 import { isChoiceSelectionActive, clearChoiceSelection } from './guards.js';
 import { FLOW_TRANSITIONS, transitionFlow } from '../../../logic/flowMachine.js';
+import { getCardDisplayValue } from '../../../utils/cardDisplay.js';
+import { computeKind } from '../../../ui/cards.js';
 
 export function createChoiceFlow({
   state,
@@ -16,7 +18,7 @@ export function createChoiceFlow({
   renderEffectsPanel,
   syncBackgroundScene
 }) {
-  function startChoiceSelection(choice, fallbackTitle = "Choose One", fallbackMessage = "") {
+  function startChoiceSelection(choice, fallbackTitle = "Choose One", fallbackMessage = "", cardMeta = {}) {
     if (!choice || choice.type !== "choice" || !Array.isArray(choice.options) || choice.options.length === 0) {
       log("Card choice setup failed.");
       return false;
@@ -30,12 +32,15 @@ export function createChoiceFlow({
       return false;
     }
 
+    const { card, ...presentation } = cardMeta;
     const title = String(choice.title || fallbackTitle || "Choose One").trim() || "Choose One";
     const message = String(choice.message || fallbackMessage || "Choose one option to continue.").trim()
       || "Choose one option to continue.";
     const variant = String(choice.variant || "choice").trim() || "choice";
 
     openActionScreen(title, message, {
+      ...presentation,
+      card,
       variant,
       dismissible: false,
       countdownSeconds: choice.countdownSeconds,
@@ -43,7 +48,12 @@ export function createChoiceFlow({
         id: option.id,
         label: option.label,
         variant: option.variant || "primary",
-        playerColor: option.playerColor || ''
+        playerColor: option.playerColor || '',
+        handPreview: option.hand?.cards.map((entry, index) => (
+          index === option.hand.hiddenIndex
+            ? { label: 'Mystery', kind: 'mystery' }
+            : { label: getCardDisplayValue(entry), kind: computeKind(state, entry) }
+        ))
       })),
       onAction: (selectedAction) => {
         if (!isChoiceSelectionActive(state)) return false;
@@ -71,7 +81,8 @@ export function createChoiceFlow({
           const chained = startChoiceSelection(
             result.choice,
             title,
-            message
+            message,
+            presentation
           );
 
           if (chained) {
@@ -95,7 +106,7 @@ export function createChoiceFlow({
         unlockUI();
         renderEffectsPanel();
         if (result.message) {
-          openActionScreen(title, result.message);
+          openActionScreen(title, result.message, { ...presentation, card: result.card });
           return false;
         }
         return true;

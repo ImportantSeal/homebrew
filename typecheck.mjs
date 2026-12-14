@@ -1,4 +1,5 @@
 import { gameData } from './js/gameData.js';
+import { validateGameDataActionEffectCodes } from './js/logic/actionEffectRegistry.js';
 
 const SHOT_TOKENS = new Set(['Shot', 'Shotgun', 'Shot+Shotgun']);
 const PENALTY_CALLS = new Set(['single', 'group']);
@@ -87,7 +88,9 @@ function assertSpecialEffects() {
 function assertItems() {
   ensure(Array.isArray(gameData.itemCards) && gameData.itemCards.length > 0, 'itemCards must be a non-empty array');
   gameData.itemCards.forEach((item, index) => {
-    ensure(typeof item === 'string' && item.trim() !== '', `itemCards[${index}] must be non-empty string`);
+    if (typeof item === 'string' && item.trim()) return;
+    assertCardBase(item, 'itemCards', index);
+    ensure(item.type === 'item', `itemCards[${index}].type must be "item"`);
   });
 }
 
@@ -95,5 +98,6 @@ assertNormalDeck();
 assertPenaltyDeck();
 assertSpecialEffects();
 assertItems();
+validateGameDataActionEffectCodes(gameData);
 
 console.log('Type checks passed: game data contracts are valid.');

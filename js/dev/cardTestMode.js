@@ -30,7 +30,8 @@ function matchesReference(entry, reference) {
 
   if (!entry || typeof entry !== "object") return false;
 
-  return ["id", "name", "label", "title", "text"].some((key) =>
+  const timedName = Number.isInteger(entry.duration) ? `${entry.name} (${entry.duration} Turns)` : "";
+  return normalizeRef(timedName) === ref || ["id", "name", "previousName", "label", "title", "text"].some((key) =>
     normalizeRef(entry[key]) === ref
   );
 }
@@ -99,6 +100,11 @@ function looksLikeObjectSubcard(card) {
 
   return Boolean(
     card.instruction ||
+    card.setup ||
+    card.outcomes ||
+    card.note ||
+    card.duration ||
+    card.tool ||
     card.action ||
     card.effect ||
     card.leaderboardTopic ||
@@ -109,7 +115,7 @@ function looksLikeObjectSubcard(card) {
   );
 }
 
-function buildParentForSubcard(subcard, parent = null) {
+function buildParentForSubcard(subcard, parent = null, category = parent?.name) {
   const parentBase = parent && typeof parent === "object"
     ? { ...parent }
     : {};
@@ -119,16 +125,15 @@ function buildParentForSubcard(subcard, parent = null) {
     id: parentBase.id || TEST_PARENT_ID,
     name: parentBase.name || subcard?.name || "Test Card",
     subcategories: [subcard],
-    testCardMode: true
+    testCardMode: true,
+    testCardCategory: category
   };
 }
 
 function resolveSubcardReference(state, reference, preferredParent = null) {
   if (!isConfigured(reference)) return null;
-  if (reference && typeof reference === "object") return reference;
-
-  const found = findSubcard(state, reference, preferredParent);
-  return found?.subcard ?? null;
+  if (typeof reference === "object") return { parent: preferredParent, subcard: reference };
+  return findSubcard(state, reference, preferredParent);
 }
 
 export function resolveTestCard(state, config = DEFAULT_CONFIG) {
@@ -138,8 +143,8 @@ export function resolveTestCard(state, config = DEFAULT_CONFIG) {
   if (!isConfigured(cardConfig) && !isConfigured(subcardConfig)) return null;
 
   if (!isConfigured(cardConfig) && isConfigured(subcardConfig)) {
-    const subcard = resolveSubcardReference(state, subcardConfig);
-    return subcard ? buildParentForSubcard(subcard) : null;
+    const found = resolveSubcardReference(state, subcardConfig);
+    return found ? buildParentForSubcard(found.subcard, null, found.parent?.name) : null;
   }
 
   let resolvedCard = null;
@@ -161,9 +166,9 @@ export function resolveTestCard(state, config = DEFAULT_CONFIG) {
   if (!resolvedCard) return null;
 
   if (isConfigured(subcardConfig)) {
-    const forcedSubcard = resolveSubcardReference(state, subcardConfig, resolvedCard);
-    return forcedSubcard
-      ? buildParentForSubcard(forcedSubcard, resolvedCard)
+    const found = resolveSubcardReference(state, subcardConfig, resolvedCard);
+    return found
+      ? buildParentForSubcard(found.subcard, resolvedCard, found.parent?.name)
       : null;
   }
 
@@ -173,10 +178,19 @@ export function resolveTestCard(state, config = DEFAULT_CONFIG) {
 export function dealTestCards(state, config = DEFAULT_CONFIG) {
   if (!state || typeof state !== "object") return false;
 
-  const card = resolveTestCard(state, config);
-  if (!card) return false;
+  const isList = Array.isArray(config.testCard);
+  const references = isList ? config.testCard : [config.testCard];
+  const pool = references
+    .map(reference => {
+      const card = resolveTestCard(state, { ...config, testCard: reference });
+      return isList && card?.testCardMode ? { ...card, name: card.subcategories[0].name } : card;
+    })
+    .filter(Boolean);
+  if (pool.length === 0) return false;
 
-  state.currentCards = Array.from({ length: TEST_CARD_COUNT }, () => card);
+  const offset = state.testCardOffset ?? 0;
+  state.currentCards = Array.from({ length: TEST_CARD_COUNT }, (_, index) => pool[(offset + index) % pool.length]);
+  if (pool.length > 1) state.testCardOffset = (offset + TEST_CARD_COUNT) % pool.length;
   state.dittoPending = [null, null, null];
   state.hiddenIndex = null;
   state.revealed = [true, true, true];

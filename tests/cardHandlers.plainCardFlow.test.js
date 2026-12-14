@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createPlainCardFlow } from '../js/game/controller/cardHandlers/plainCardFlow.js';
 import { EFFECT_TYPES } from '../js/logic/actionEffectRegistry.js';
 import { createEffect } from '../js/logic/effects.js';
+import { gameData } from '../js/gameData.js';
 
 function createHarness() {
   const state = {
@@ -14,6 +15,7 @@ function createHarness() {
   };
 
   const logs = [];
+  const screens = [];
   const counts = {
     nextPlayer: 0,
     unlockUI: 0,
@@ -44,8 +46,9 @@ function createHarness() {
     renderTurnOrder: () => {
       counts.renderTurnOrder += 1;
     },
-    openActionScreen: () => {
+    openActionScreen: (title, message, options) => {
       counts.openActionScreen += 1;
+      screens.push({ title, options });
     },
     applyDrinkEvent: () => {},
     activateDitto: () => {},
@@ -58,7 +61,7 @@ function createHarness() {
     syncBackgroundScene: () => {}
   });
 
-  return { state, logs, counts, flow };
+  return { state, logs, counts, screens, flow };
 }
 
 test('plain card flow handles item acquisition', () => {
@@ -77,6 +80,18 @@ test('plain card flow handles item acquisition', () => {
   assert.equal(counts.unlockUI, 1);
 });
 
+test('structured item cards keep inventory names and show their card details', () => {
+  const { state, counts, screens, flow } = createHarness();
+  state.itemCards = gameData.itemCards;
+  const shield = state.itemCards.find(card => card.name === 'Shield');
+
+  flow.handlePlainCard({}, shield, 'item');
+
+  assert.deepEqual(state.players[0].inventory, ['Shield']);
+  assert.deepEqual(screens, [{ title: 'Shield', options: { category: 'Item', card: shield } }]);
+  assert.equal(counts.nextPlayer, 1);
+});
+
 test('Give logs the active Sidekick reminder and advances the turn without opening a screen', () => {
   const { state, logs, counts, flow } = createHarness();
   state.rng = { nextFloat: () => 0.7 };
@@ -87,10 +102,25 @@ test('Give logs the active Sidekick reminder and advances the turn without openi
     createEffect(EFFECT_TYPES.SIDEKICK, 6, { sourceIndex: 1, targetIndex: 2 })
   ];
 
-  flow.handlePlainCard({}, { type: 'plain', name: 'Give 2', give: { amount: 2 } }, 'give');
+  flow.handlePlainCard({}, gameData.normalDeck.find(card => card.id === 'give_2'), 'give');
 
   assert.deepEqual(logs, ['A gives 2.', 'Sidekick: B may give 1.']);
   assert.deepEqual(state.stats.players.map(({ drinksGiven }) => drinksGiven), [2, 0, 0]);
   assert.equal(counts.openActionScreen, 0);
   assert.equal(counts.nextPlayer, 1);
+});
+
+test('Normal penalty calls wait for the Penalty Deck without opening a popup', () => {
+  for (const [id, source] of [
+    ['penalty_draw_single', 'card_pending'],
+    ['penalty_draw_group', 'group_pending']
+  ]) {
+    const { state, counts, flow } = createHarness();
+    state.players.push({ name: 'B' });
+    flow.handlePlainCard({}, gameData.normalDeck.find(card => card.id === id), 'penaltycall');
+
+    assert.equal(state.penaltySource, source);
+    assert.equal(counts.openActionScreen, 0);
+    assert.equal(counts.nextPlayer, 0);
+  }
 });

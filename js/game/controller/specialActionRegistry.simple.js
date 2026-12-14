@@ -1,6 +1,7 @@
 import { ACTION_CODES } from '../../logic/actionEffectRegistry.js';
+import { resolveRng } from '../../utils/rng.js';
 import { applyEveryoneDrink } from './specialActionSupport.js';
-import { actorNameFromContext } from './specialActionRegistry.shared.js';
+import { actorNameFromContext, createChoiceResult } from './specialActionRegistry.shared.js';
 
 function handleWhoKnowsYou(context) {
   const { state, log } = context;
@@ -22,11 +23,40 @@ function handleEverybodyDrinkClink(context) {
 }
 
 function handleDoubleOrNothingD6(context) {
-  const { state, currentPlayerIndex, log, applyDrinkEvent } = context;
-  const actorName = actorNameFromContext(context);
-
-  applyDrinkEvent(state, currentPlayerIndex, 4, "Double or Nothing", log);
-  log(`${actorName} drinks 4 first. Roll a d6 manually: on 4-6 give 8 drinks total, on 1-3 drink 8 more.`);
+  const title = "Double Down";
+  return createChoiceResult({
+    key: ACTION_CODES.DOUBLE_OR_NOTHING_D6,
+    title,
+    message: "Choose Drink 4 or roll a d6.",
+    variant: "choice",
+    options: [
+      {
+        id: "drink_4",
+        label: "Drink 4",
+        run: ({ state, currentPlayerIndex, log, applyDrinkEvent }) => {
+          applyDrinkEvent(state, currentPlayerIndex, 4, title, log);
+          return { endTurn: true };
+        }
+      },
+      {
+        id: "roll_d6",
+        label: "Roll d6",
+        run: ({ state, currentPlayerIndex, log, applyDrinkEvent }) => {
+          const roll = 1 + Math.floor(resolveRng(state.rng).nextFloat() * 6);
+          const amount = roll <= 3 ? 8 : 0;
+          const message = `Rolled ${roll}. Drink ${amount}.`;
+          log?.(`${title}: ${message}`);
+          const drink = amount > 0 ? applyDrinkEvent(state, currentPlayerIndex, amount, title, log) : null;
+          const who = state.players?.[currentPlayerIndex]?.name ?? 'You';
+          const card = {
+            setup: `Rolled ${roll}.`,
+            outcomes: [drink?.doubled ? { who, kind: 'drink', text: drink.label } : { who, kind: 'drink', amount }]
+          };
+          return { endTurn: true, message, card };
+        }
+      }
+    ]
+  }, context.log, "Double Down choice setup failed.");
 }
 
 function handleDrinkAndDrawAgain(context) {
@@ -39,7 +69,7 @@ function handleDrinkAndDrawAgain(context) {
 }
 
 function handleRiskyRollD20(context) {
-  context.log("Risky Roll (d20): roll manually now. On 1 you down your drink, on 20 everyone else downs, on 2-19 nothing happens.");
+  context.log("Risky Roll: roll a d20 manually now. On 1 you down your drink, on 20 everyone else downs, on 2-19 nothing happens.");
 }
 
 export const simpleSpecialActionHandlers = Object.freeze({

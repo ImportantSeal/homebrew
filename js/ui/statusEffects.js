@@ -3,7 +3,7 @@
 import { applyPlayerColor, ensurePlayerColor, setPlayerColoredText } from '../utils/playerColors.js';
 import { EFFECT_TYPES } from '../logic/actionEffectRegistry.js';
 import { getEffectTitle } from '../logic/effectNames.js';
-import { isActiveEffect } from '../logic/effects.js';
+import { BANK_MAX, getBankTotal, isActiveEffect } from '../logic/effects.js';
 import { countTurnsUntilPlayer } from '../logic/turnOrder.js';
 import { isEffectSelectionActive } from '../logic/flowMachine.js';
 
@@ -66,10 +66,10 @@ function effectTitle(type) {
   return getEffectTitle(type, type || "Effect");
 }
 
-function effectDescription(state, eff) {
+export function effectDescription(state, eff) {
   switch (eff.type) {
     case EFFECT_TYPES.BANK:
-      return "Add 1 to the Bank (max 10) whenever another player draws a card that makes them drink. On your next turn, choose heads or tails for Drink, then flip. Your side: drink the Bank total. Other side: give that many.";
+      return "Until your next turn, press + whenever another player drinks (max 10). Then pick heads or tails for Drink and flip. Your side: drink the Bank total. Other side: give that many.";
     case EFFECT_TYPES.TRADING_PLACES: {
       const source = state.players?.[eff.sourceIndex]?.name ?? "Someone";
       const target = state.players?.[eff.targetIndex]?.name ?? "Someone";
@@ -80,7 +80,7 @@ function effectDescription(state, eff) {
     case EFFECT_TYPES.INFLATION:
       return "Every Drink and Give amount is 1 higher.";
     case EFFECT_TYPES.PRESSURE_COOKER:
-      return "The pot starts at 1 and grows by 1 every turn. On your turn, you may open it and flip a coin: heads, give the pot; tails, drink it. Click Remove after opening it. If it stays closed until time runs out, the last player drinks the pot.";
+      return "The pot starts at 1 and grows by 1 every turn. On your turn, you may open it and flip a coin: heads, give the pot; tails, drink it. Click Remove after opening it. If it stays closed until time runs out, the player on the last turn drinks the pot.";
     case EFFECT_TYPES.FORMAL_DINNER:
       return "Address each other as 'Sir' or 'Madam'. Anyone who slips drinks 2.";
     case EFFECT_TYPES.GUARDIAN_ANGEL: {
@@ -99,10 +99,10 @@ function effectDescription(state, eff) {
       return `Whenever ${source} gives drinks, ${target} may also give 1.`;
     }
     case EFFECT_TYPES.LEFT_HAND:
-      return "Everyone must drink with their LEFT hand.";
+      return "Everyone must drink with their LEFT hand. Using the right hand means Drink 2.";
     case EFFECT_TYPES.NO_NAMES: {
       const tgt = state.players?.[eff.targetIndex]?.name;
-      return tgt ? `${tgt} is not allowed to say any names.` : "No names allowed.";
+      return tgt ? `${tgt} must not say any names. Saying a name means Drink 2.` : "No names allowed. Saying a name means Drink 2.";
     }
     case EFFECT_TYPES.NAMELESS: {
       const target = state.players?.[eff.targetIndex]?.name ?? "the chosen player";
@@ -138,9 +138,9 @@ function effectDescription(state, eff) {
         : "Chosen player may speak only lies. Truth means Drink 2.";
     }
     case EFFECT_TYPES.DELAYED_REACTION:
-      return "No instant reactions. Reacting in under 2 seconds means Drink 1.";
+      return "Wait 2 seconds before answering anyone. Answering sooner means Drink 1.";
     case EFFECT_TYPES.NAME_SWAP:
-      return "Two chosen players swap names. Using a real name means Drink 1.";
+      return "Choose two players. Everyone calls them by each other's names. Using the wrong name for either player means Drink 1.";
     case EFFECT_TYPES.GLASS_DOWN:
       return "Drink must be on the table before speaking. Break it and Drink 1.";
     case EFFECT_TYPES.DOMINO_CURSE: {
@@ -157,8 +157,8 @@ function effectDescription(state, eff) {
     case EFFECT_TYPES.QUESTION_MASTER: {
       const src = state.players?.[eff.sourceIndex]?.name;
       return src
-        ? `${src} is Question Master. Direct answers to their questions mean Drink 2.`
-        : "Question Master is active. Direct answers mean Drink 2.";
+        ? `Anyone who answers ${src}'s question drinks 2.`
+        : "Anyone who answers the Question Master's question drinks 2.";
     }
     case EFFECT_TYPES.NOTIFICATION_CURSE: {
       const src = state.players?.[eff.sourceIndex]?.name;
@@ -219,7 +219,7 @@ function effectDescription(state, eff) {
   }
 }
 
-function effectAppliesTo(state, eff) {
+export function effectAppliesTo(state, eff) {
   switch (eff.type) {
     case EFFECT_TYPES.BANK:
       return `Bank owner: ${state.players?.[eff.sourceIndex]?.name ?? "Player"}`;
@@ -264,10 +264,12 @@ function effectAppliesTo(state, eff) {
       const tgt = state.players?.[eff.targetIndex]?.name ?? "Player";
       return `Target: ${tgt}`;
     }
-    case EFFECT_TYPES.DELAYED_REACTION:
-      return "Applies to: Everyone";
+    case EFFECT_TYPES.DELAYED_REACTION: {
+      const source = state.players?.[eff.sourceIndex]?.name ?? "Card drawer";
+      return `Applies to: ${source}`;
+    }
     case EFFECT_TYPES.NAME_SWAP:
-      return "Applies to: Two chosen players";
+      return "Applies to: Everyone";
     case EFFECT_TYPES.GLASS_DOWN:
       return "Applies to: Everyone";
     case EFFECT_TYPES.DOMINO_CURSE: {
@@ -344,7 +346,37 @@ function remainingEffectTurns(state, effect) {
     : (effect.remainingTurns ?? 0);
 }
 
-function buildEffectCard(state, eff, onRemoveEffect) {
+function buildBankCounter(eff, onAdjustBank) {
+  const total = getBankTotal(eff);
+  const counter = el("div", "bank-counter");
+  counter.setAttribute('role', 'group');
+  counter.setAttribute('aria-label', 'Bank total');
+  counter.dataset.effectId = String(eff.id ?? '');
+
+  const makeButton = (delta, symbol, label, disabled) => {
+    const button = el("button", "bank-counter__button", symbol);
+    button.type = "button";
+    button.dataset.delta = String(delta);
+    button.setAttribute('aria-label', label);
+    button.disabled = disabled || typeof onAdjustBank !== "function";
+    button.addEventListener('click', () => onAdjustBank?.({ effect: eff, delta }));
+    return button;
+  };
+
+  const value = el("span", "bank-counter__value");
+  value.setAttribute('aria-live', 'polite');
+  value.append(el("strong", "bank-counter__total", String(total)), ` / ${BANK_MAX}`);
+
+  counter.append(
+    el("span", "bank-counter__label", "In the Bank"),
+    makeButton(-1, "\u2212", "Remove 1 from the Bank", total <= 0),
+    value,
+    makeButton(1, "+", "Add 1 to the Bank", total >= BANK_MAX)
+  );
+  return counter;
+}
+
+function buildEffectCard(state, eff, onRemoveEffect, onAdjustBank) {
   const title = effectTitle(eff.type);
   const remaining = remainingEffectTurns(state, eff);
   const card = el("li", "effect-card");
@@ -374,6 +406,7 @@ function buildEffectCard(state, eff, onRemoveEffect) {
   setPlayerColoredText(applies, effectAppliesTo(state, eff), state.players);
 
   content.append(heading, desc, applies);
+  if (eff.type === EFFECT_TYPES.BANK) content.appendChild(buildBankCounter(eff, onAdjustBank));
 
   if (!eff.untilNextTurn) {
     const total = Math.max(1, Number(eff.totalTurns || eff.remainingTurns || 1));
@@ -417,6 +450,7 @@ function createStatusEffectsSignature(state) {
         remainingTurns: remainingEffectTurns(state, effect),
         totalTurns: effect?.totalTurns ?? 0,
         untilNextTurn: effect.untilNextTurn === true,
+        bankTotal: effect.type === EFFECT_TYPES.BANK ? getBankTotal(effect) : null,
         sourceIndex: effect?.sourceIndex ?? null,
         targetIndex: effect?.targetIndex ?? null
       }))
@@ -445,7 +479,7 @@ function createStatusEffectsSignature(state) {
 }
 
 export function renderStatusEffects(state, options = {}) {
-  const { onRemoveEffect, onRemoveStatus } = options || {};
+  const { onRemoveEffect, onRemoveStatus, onAdjustBank } = options || {};
 
   const root = document.getElementById('status-effects');
   if (!root) return;
@@ -468,7 +502,7 @@ export function renderStatusEffects(state, options = {}) {
   }
 
   if (effects.length > 0) {
-    effects.forEach(eff => list.appendChild(buildEffectCard(state, eff, onRemoveEffect)));
+    effects.forEach(eff => list.appendChild(buildEffectCard(state, eff, onRemoveEffect, onAdjustBank)));
     fragment.appendChild(list);
   }
 
@@ -529,6 +563,13 @@ export function renderStatusEffects(state, options = {}) {
   }
 
   const scrollTop = root.scrollTop;
+  const focusedBankButton = root.contains(document.activeElement)
+    ? document.activeElement.closest?.('.bank-counter__button')
+    : null;
+  const bankFocus = focusedBankButton && {
+    effectId: focusedBankButton.closest('.bank-counter')?.dataset.effectId,
+    delta: focusedBankButton.dataset.delta
+  };
   effectsListObserver?.disconnect();
   effectsListObserver = undefined;
   root.classList.toggle('is-scrollable', needsScroll);
@@ -538,6 +579,14 @@ export function renderStatusEffects(state, options = {}) {
   root.replaceChildren(fragment);
   if (needsScroll) fitStatusEffects(root, list);
   root.scrollTop = scrollTop;
+  if (bankFocus) {
+    const counter = Array.from(root.querySelectorAll('.bank-counter'))
+      .find((node) => node.dataset.effectId === bankFocus.effectId);
+    const buttons = Array.from(counter?.querySelectorAll('.bank-counter__button') || []);
+    const target = buttons.find((button) => button.dataset.delta === bankFocus.delta && !button.disabled)
+      || buttons.find((button) => !button.disabled);
+    target?.focus();
+  }
   root.dataset.renderSignature = renderSignature;
   root.dataset.rendered = 'true';
 }

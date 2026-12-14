@@ -234,7 +234,9 @@ function resolveCollision(event) {
       const modifier = activeCardRule?.giveMultiplier > 1
         ? ` (Give ${gives})`
         : activeCardRule?.drinkMultiplier > 1 ? ` (Drink ${drinks})` : '';
-      result.textContent = `${reward.label}${modifier}`;
+      result.textContent = activeCardRule?.mode === 'd4'
+        ? `${reward.label} · ${outcomes.length} of ${dropLimit()} landed`
+        : `${reward.label}${modifier}`;
     }
     const timer = window.setTimeout(() => {
       if (runtime) Composite.remove(runtime.engine.world, ball);
@@ -341,13 +343,18 @@ function syncDropButton() {
   const { drop } = refs();
   if (drop) {
     drop.disabled = dropsStarted >= dropLimit() || (activeCardRule?.mode === 'ball-storm' && dropsStarted > 0);
+    if (activeCardRule?.mode === 'd4') {
+      const remaining = dropLimit() - dropsStarted;
+      drop.textContent = remaining > 0 ? `Drop (${remaining} left)` : 'All balls dropped';
+    }
   }
 }
 
 function isCardSessionComplete() {
   if (!activeCardRule) return true;
   if (outcomes.length === 0 || outcomes.length !== dropsStarted) return false;
-  return activeCardRule.mode !== 'ball-storm' || dropsStarted === dropLimit();
+  const requiresAllDrops = activeCardRule.mode === 'ball-storm' || activeCardRule.mode === 'd4';
+  return !requiresAllDrops || dropsStarted === dropLimit();
 }
 
 function createRuntime() {
@@ -463,6 +470,12 @@ function openModal(state) {
   if (drop) drop.disabled = false;
   if (result) result.textContent = 'Ready';
   resetSummary();
+  if (activeCardRule?.mode === 'd4' && activeCardRule.landedOutcomes) {
+    outcomes = activeCardRule.landedOutcomes;
+    dropsStarted = outcomes.length;
+    recomputeSummary();
+    if (result) result.textContent = `${outcomes.length} of ${dropLimit()} landed`;
+  }
   renderCardRule();
   syncDropButton();
   createRuntime();
@@ -470,8 +483,12 @@ function openModal(state) {
 }
 
 function closeModal(state, restoreFocus = true) {
-  const { modal, toggle, stormResults } = refs();
+  const { modal, toggle, result, stormResults } = refs();
   if (!modal?.classList.contains('is-open')) return false;
+  if (activeCardRule?.mode === 'd4' && outcomes.length < dropsStarted) {
+    if (result) result.textContent = 'Wait for the remaining balls to land.';
+    return false;
+  }
 
   const completedCardSession = isCardSessionComplete();
   const completionHandler = completedCardSession && typeof activeCardRule?.onComplete === 'function'
@@ -479,6 +496,7 @@ function closeModal(state, restoreFocus = true) {
     : null;
 
   if (activeCardRule && !completedCardSession) {
+    if (activeCardRule.mode === 'd4') activeCardRule.landedOutcomes = outcomes;
     pendingCardRule = activeCardRule;
   } else {
     logSummary(state);

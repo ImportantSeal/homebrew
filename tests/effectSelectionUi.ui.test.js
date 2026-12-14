@@ -112,14 +112,17 @@ test('Trading Places only offers other players and activates for four turns', as
     const { effectSelectionUi } = await importFresh('../js/ui/effectSelectionUi.js', import.meta.url);
     const { beginTargetedEffectSelection, tickEffects } = await import('../js/logic/effects.js');
     const { gameData } = await import('../js/gameData.js');
-    const card = gameData.special.subcategories.find(({ name }) => name === 'Trading Places (4 Turns)');
+    const card = gameData.special.subcategories.find(({ name }) => name === 'Trading Places');
     const state = {
       currentPlayerIndex: 1,
       players: [{ name: 'A' }, { name: 'B' }, { name: 'C' }],
       effects: []
     };
 
-    beginTargetedEffectSelection(state, card.effect, 1, null, null, undefined, effectSelectionUi);
+    beginTargetedEffectSelection(state, {
+      ...card.effect,
+      cardMeta: { category: 'Special', duration: card.duration, card }
+    }, 1, null, null, undefined, effectSelectionUi);
     const buttons = refs.actions.querySelectorAll('.card-action__button--option');
     assert.deepEqual(buttons.map((button) => button.textContent), ['A', 'C']);
 

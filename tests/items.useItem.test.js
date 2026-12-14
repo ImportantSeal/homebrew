@@ -108,7 +108,7 @@ test('useItem Skip Turn advances immediately for current player', () => {
   assert.ok(logs.some((line) => line.includes('passes their turn')));
 });
 
-test('useItem Skip Turn marks next skip when used by non-current player', () => {
+test('useItem Skip Turn leaves the item in inventory outside the player’s turn', () => {
   const { state, logs, counts } = createHarness({
     currentPlayerIndex: 1,
     players: [
@@ -127,9 +127,10 @@ test('useItem Skip Turn marks next skip when used by non-current player', () => 
     () => { counts.updateTurn += 1; }
   );
 
-  assert.equal(state.players[0].skipNextTurn, true);
+  assert.equal(state.players[0].skipNextTurn, undefined);
+  assert.deepEqual(state.players[0].inventory, ['Skip Turn']);
   assert.equal(counts.updateTurn, 0);
-  assert.ok(logs.some((line) => line.includes('next turn will be skipped')));
+  assert.ok(logs.some((line) => line.includes('can only be used on your own turn')));
 });
 
 test('useItem Mirror resets mirror state', () => {

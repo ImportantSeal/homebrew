@@ -562,6 +562,24 @@ html[data-theme="chromatic-preview"] {
   color: var(--text);
 }
 
+[data-theme="chromatic-preview"] .bank-counter__button {
+  background: var(--preview-raised);
+  border-color: var(--panel-border);
+  color: var(--text);
+}
+
+[data-theme="chromatic-preview"] .bank-counter__button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+[data-theme="chromatic-preview"] :is(.bank-counter__label, .bank-counter__value) {
+  color: var(--muted);
+}
+
+[data-theme="chromatic-preview"] .bank-counter__total {
+  color: var(--accent);
+}
+
 [data-theme="chromatic-preview"] .status-chip.is-removable {
   background: var(--preview-surface);
   border-color: var(--accent2);
@@ -628,68 +646,45 @@ html[data-theme="chromatic-preview"] {
   color: var(--preview-notice-accent);
 }
 
-[data-theme="chromatic-preview"] .modal--card-action {
-  --action-accent: var(--accent);
-  --action-border: var(--panel-border);
-  --action-badge-bg: var(--action-accent);
-  --action-badge-text: var(--preview-ink);
+/* Card popup: rule details read as plain text so only the real actions look clickable. */
+[data-theme="chromatic-preview"] .card-action__badges {
+  gap: 0.2rem 0.55rem;
 }
 
-[data-theme="chromatic-preview"] .modal--card-action:is([data-variant="choice"], [data-variant="ditto"]) {
-  --action-accent: var(--accent2);
-}
-
-[data-theme="chromatic-preview"] .modal--card-action[data-variant="penalty"] {
-  --action-accent: var(--accent3);
-}
-
-[data-theme="chromatic-preview"] .modal--card-action.is-open .modal__panel {
-  background: var(--preview-frost), var(--panel-strong);
-  border-color: var(--action-border);
-  box-shadow: var(--elevation-raised);
-}
-
-[data-theme="chromatic-preview"] .modal--card-action.is-open .modal__backdrop {
-  background: rgba(15, 8, 36, 0.72);
-}
-
-[data-theme="chromatic-preview"] .modal--card-action .modal__header {
-  background: var(--preview-raised);
-  border-bottom-color: var(--action-border);
-}
-
-[data-theme="chromatic-preview"] .modal--card-action .modal__header h2 {
-  color: var(--action-accent);
-  font-weight: 900;
-}
-
-[data-theme="chromatic-preview"] .card-action__message {
-  background: var(--preview-surface);
-  color: var(--text);
+[data-theme="chromatic-preview"] :is(.card-action__badge, .card-action__outcome-chip) {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
   box-shadow: none;
 }
 
-[data-theme="chromatic-preview"] .card-action__lead {
+[data-theme="chromatic-preview"] .card-action__badge {
+  color: var(--accent2);
+}
+
+[data-theme="chromatic-preview"] .card-action__badge--duration {
   color: var(--muted);
 }
 
-[data-theme="chromatic-preview"] .card-action__button {
-  background: var(--action-accent);
-  color: var(--preview-ink);
+[data-theme="chromatic-preview"] .card-action__badge + .card-action__badge::before {
+  content: "·";
+  margin-inline-end: 0.55rem;
+  color: var(--muted);
 }
 
-[data-theme="chromatic-preview"] .card-action__button--option {
-  background: var(--preview-raised);
+[data-theme="chromatic-preview"] .card-action__outcome-chip {
   color: var(--text);
+  font-weight: 700;
 }
 
-[data-theme="chromatic-preview"] .card-action__button--option[data-variant="secondary"] {
-  background: var(--panel-strong);
+[data-theme="chromatic-preview"] .card-action__outcome-chip:is([data-kind="drink"], [data-kind="shot"],
+  [data-kind="shotgun"], [data-kind="shot_combo"]) {
+  color: color-mix(in srgb, var(--accent3) 70%, var(--text));
 }
 
-[data-theme="chromatic-preview"] .card-action__button--option[data-variant="danger"] {
-  background: var(--accent3);
-  color: var(--preview-ink);
+[data-theme="chromatic-preview"] .card-action__outcome-chip[data-kind="give"] {
+  color: color-mix(in srgb, var(--accent) 60%, var(--text));
 }
 
 /* Card kinds set a tone. The shared finish also covers new kinds with the default tone. */

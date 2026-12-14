@@ -1,5 +1,6 @@
 import { renderStatusEffects } from '../../ui/statusEffects.js';
 import { EFFECT_TYPES } from '../../logic/actionEffectRegistry.js';
+import { adjustBankTotal } from '../../logic/effects.js';
 
 import { effectLabelForLog } from './helpers.js';
 
@@ -7,8 +8,14 @@ export function createEffectsPanelController({ state, log, playerName, onManualC
   function renderEffectsPanel() {
     renderStatusEffects(state, {
       onRemoveEffect: handleManualEffectRemoval,
-      onRemoveStatus: handleManualStatusRemoval
+      onRemoveStatus: handleManualStatusRemoval,
+      onAdjustBank: handleBankAdjust
     });
+  }
+
+  function handleBankAdjust({ effect, delta }) {
+    const bank = (state.effects || []).find(e => e && e.id === effect?.id);
+    if (bank && adjustBankTotal(bank, delta)) renderEffectsPanel();
   }
 
   function handleManualEffectRemoval({ effect, label }) {

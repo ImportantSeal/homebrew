@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { createChoiceFlow } from '../js/game/controller/cardHandlers/choiceFlow.js';
 import { runSpecialAction } from '../js/game/controller/specialActions.js';
 import { advanceTurnOrder } from '../js/logic/turnOrder.js';
+import { createInitialState } from '../js/state.js';
+import { createSeededRng } from '../js/utils/rng.js';
 import { importFresh, installDom } from './domHarness.js';
 
 function createHarness({
@@ -67,16 +69,80 @@ function addCardActionModal(document) {
   panel.className = 'modal__panel';
   const title = document.createElement('h2');
   title.id = 'card-action-title';
+  const badges = document.createElement('div');
+  badges.id = 'card-action-badges';
   const message = document.createElement('div');
   message.id = 'card-action-message';
+  const tool = document.createElement('button');
+  tool.id = 'card-action-tool';
   const actions = document.createElement('div');
   actions.id = 'card-action-actions';
-  panel.append(title, message, actions);
+  panel.append(badges, title, message, tool, actions);
   modal.appendChild(panel);
   document.body.appendChild(modal);
   document.body.matches = () => false;
-  return { modal, title, message, actions };
+  return { modal, title, badges, message, tool, actions };
 }
+
+test('structured card dialog renders rules, launches its tool, and clears fields for a legacy card', async () => {
+  const dom = installDom();
+  try {
+    const { showCardActionModal, closeCardActionModal } = await importFresh('../js/ui/cardActionModal.js', import.meta.url);
+    const { modal, badges, message, tool } = addCardActionModal(dom.document);
+    const toggle = dom.document.createElement('button');
+    toggle.id = 'dice-toggle';
+    const label = dom.document.createElement('span');
+    label.className = 'settings-tool-button__label';
+    label.textContent = 'Dice';
+    toggle.appendChild(label);
+    dom.document.body.appendChild(toggle);
+    let opens = 0;
+    toggle.addEventListener('click', () => {
+      assert.equal(modal.classList.contains('is-open'), false);
+      opens += 1;
+    });
+
+    showCardActionModal({
+      category: 'Crowd',
+      card: {
+        duration: 2,
+        setup: ['Make a pot.', 'Roll a die.'],
+        outcomes: [{ condition: 'Lowest roll', who: 'Loser', kind: 'drink', amount: 'the pot' }],
+        note: 'Reroll ties.',
+        tool: 'dice'
+      }
+    });
+
+    assert.deepEqual(Array.from(badges.children, badge => badge.textContent), ['Crowd', '2 Turns']);
+    assert.equal(message.querySelectorAll('li').length, 2);
+    const chip = message.querySelector('dd');
+    assert.equal(chip.textContent, 'Loser · Drink the pot');
+    assert.equal(chip.dataset.kind, 'drink');
+    const note = message.querySelector('.card-action__note');
+    assert.equal(note.textContent, 'Reroll ties.');
+    assert.equal(message.querySelector('dl').contains(note), false);
+    assert.equal(tool.hidden, false);
+    assert.equal(tool.textContent, 'Open Dice');
+    tool.click();
+    assert.equal(opens, 1);
+
+    for (const toolId of ['timer', 'stats']) {
+      toggle.id = `${toolId}-toggle`;
+      showCardActionModal({ card: { setup: 'Check the card rules.', tool: toolId } });
+      assert.equal(tool.hidden, true, toolId);
+      closeCardActionModal();
+    }
+
+    showCardActionModal({ message: 'A legacy instruction.' });
+    assert.equal(badges.childElementCount, 0);
+    assert.equal(message.textContent, 'A legacy instruction.');
+    assert.equal(message.querySelector('dd'), null);
+    assert.equal(tool.hidden, true);
+    closeCardActionModal();
+  } finally {
+    dom.cleanup();
+  }
+});
 
 test('choice flow runs selection and advances turn', () => {
   const { state, actionScreens, counts, flow } = createHarness();
@@ -112,16 +178,69 @@ test('choice flow runs selection and advances turn', () => {
 
 test('choice flow keeps a result message open after advancing the turn', () => {
   const { actionScreens, counts, flow } = createHarness();
+  const card = { setup: 'Roll a d8.' };
   flow.startChoiceSelection({
     type: 'choice',
     title: 'Four or Fate',
     options: [{ id: 'roll', label: 'Roll d8', run: () => ({ message: 'You rolled 8.' }) }]
-  });
+  }, undefined, undefined, { category: 'Crowd', card });
 
+  assert.equal(actionScreens[0].options.card, card);
   assert.equal(actionScreens[0].options.onAction({ id: 'roll' }), false);
   assert.equal(counts.nextPlayer, 1);
   assert.equal(actionScreens[1].title, 'Four or Fate');
   assert.equal(actionScreens[1].message, 'You rolled 8.');
+  assert.equal(actionScreens[1].options.category, 'Crowd');
+  assert.equal(actionScreens[1].options.card, undefined);
+});
+
+test('Card Swap previews only visible cards and lets the player choose either hand', async (t) => {
+  const dom = installDom();
+  t.after(dom.cleanup);
+  const { showCardActionModal, closeCardActionModal } = await importFresh('../js/ui/cardActionModal.js', import.meta.url);
+  const { actions, message } = addCardActionModal(dom.document);
+  const { state, counts, flow } = createHarness({ showAction: showCardActionModal });
+  Object.assign(state, createInitialState(), {
+    players: [{ name: 'A' }, { name: 'B' }],
+    rng: createSeededRng(42)
+  });
+  const { choice } = runSpecialAction('CARD_SWAP', {
+    state,
+    currentPlayer: state.players[0],
+    currentPlayerIndex: 0
+  });
+  assert.equal(flow.startChoiceSelection(choice), true);
+
+  dom.click(actions.querySelector('button'));
+  await dom.flush();
+  assert.equal(counts.nextPlayer, 0);
+  assert.match(message.textContent, /B gets the other hand/);
+
+  const options = state.choiceSelection.pending.options;
+  const buttons = actions.querySelectorAll('button');
+  assert.equal(buttons.length, 2);
+  buttons.forEach((button, index) => {
+    const { hand } = options[index];
+    const previews = button.querySelectorAll('.card-action__hand-card');
+    assert.equal(previews.length, 3);
+    previews.forEach((preview, position) => {
+      if (position === hand.hiddenIndex) {
+        assert.equal(preview.textContent, 'Mystery');
+        assert.equal(preview.dataset.kind, 'mystery');
+      } else {
+        assert.equal(preview.textContent, hand.cards[position].name ?? hand.cards[position]);
+      }
+    });
+  });
+
+  dom.click(buttons[0]);
+  await dom.flush();
+  assert.equal(counts.nextPlayer, 1);
+  assert.equal(state.players[0].swappedHand.hand, options[0].hand);
+  assert.equal(state.players[1].swappedHand.hand, options[1].hand);
+  const rows = [...message.querySelectorAll('.card-action__outcome')].map(row => row.textContent);
+  assert.deepEqual(rows, ['A · Gets Hand A', 'B · Gets Hand B']);
+  closeCardActionModal();
 });
 
 test('card action countdown reveals the options after 30 seconds', async (t) => {

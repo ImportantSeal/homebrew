@@ -18,7 +18,7 @@ import {
  *  - "card"   = player selected "Draw a Penalty Card"
  *  - "group"  = penalty is part of a manual group queue
  *  - "redraw" = info/preview penalty (should NOT end turn on confirm)
- *  - "redraw_hold" = redraw penalty that stays open until card-action modal closes
+ *  - "redraw_hold" = redraw penalty that stays open until confirmed from the deck
  */
 function normalizeTargetPlayerIndexes(state, playerIndexes) {
   if (!Array.isArray(playerIndexes)) return null;

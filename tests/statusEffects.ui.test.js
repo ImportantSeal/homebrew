@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { gameData } from '../js/gameData.js';
-import { createEffect } from '../js/logic/effects.js';
+import { BANK_MAX, adjustBankTotal, createEffect, getBankTotal } from '../js/logic/effects.js';
 import { renderStatusEffects } from '../js/ui/statusEffects.js';
+import { getCardInstruction } from '../js/utils/cardDisplay.js';
 import { installDom } from './domHarness.js';
 
 function numberedAmounts(text) {
@@ -120,7 +121,7 @@ test('active effects show the same numbered drink and give amounts as their card
       renderStatusEffects({ players, effects: [effect] });
 
       const description = panel.querySelector('.effect-desc').textContent;
-      assert.deepEqual(numberedAmounts(description), numberedAmounts(card.instruction), card.name);
+      assert.deepEqual(numberedAmounts(description), numberedAmounts(getCardInstruction(card)), card.name);
       if (type === 'NAMELESS') {
         assert.match(description, /Nobody may say the name of Bob/);
         assert.equal(panel.querySelector('.effect-applies').textContent, 'Applies to: Everyone');
@@ -160,6 +161,47 @@ test('The Bank displays the remaining turns as the turn order changes', () => {
     state.players[0].skipNextTurn = true;
     renderStatusEffects(state);
     assert.equal(panel.querySelector('.effect-remaining').textContent, '3 turns left');
+  } finally {
+    dom.cleanup();
+  }
+});
+
+test('The Bank counter adds and removes drinks within 0 and the maximum', () => {
+  const dom = installDom();
+
+  try {
+    const panel = dom.document.createElement('div');
+    panel.id = 'status-effects';
+    dom.document.body.appendChild(panel);
+    const effect = createEffect('BANK', undefined, { sourceIndex: 0, untilNextTurn: true });
+    const state = { players: [{ name: 'Alice' }, { name: 'Bob' }], currentPlayerIndex: 1, effects: [effect] };
+    const render = () => renderStatusEffects(state, {
+      onAdjustBank: ({ effect: bank, delta }) => {
+        adjustBankTotal(bank, delta);
+        render();
+      }
+    });
+    const button = (delta) => panel.querySelectorAll(".bank-counter__button")[delta < 0 ? 0 : 1];
+    const total = () => panel.querySelector('.bank-counter__total').textContent;
+
+    render();
+    assert.equal(total(), '0');
+    assert.equal(button(-1).disabled, true);
+
+    dom.click(button(1));
+    dom.click(button(1));
+    assert.equal(total(), '2');
+    assert.equal(getBankTotal(effect), 2);
+
+    dom.click(button(-1));
+    assert.equal(total(), '1');
+
+    for (let i = 0; i < BANK_MAX + 3; i++) {
+      if (!button(1).disabled) dom.click(button(1));
+    }
+    assert.equal(total(), String(BANK_MAX));
+    assert.equal(button(1).disabled, true);
+    assert.equal(adjustBankTotal(effect, 1), false);
   } finally {
     dom.cleanup();
   }

@@ -1,7 +1,9 @@
-import { getCardDisplayValue } from '../../../utils/cardDisplay.js';
+import { getCardDisplayValue, getCardInstruction, getCardPopupToolLabel } from '../../../utils/cardDisplay.js';
+import { resolveRng } from '../../../utils/rng.js';
 import { resolveStatsLeaderboardTopic } from '../../../statsLeaderboard.js';
 import { runSpecialAction } from '../specialActions.js';
 import { drawObjectSubcard } from '../../../logic/objectCardCycle.js';
+import { buildEffectStartCard } from '../effectNotices.js';
 import {
   shouldTriggerPenaltyPreview,
   shouldWaitForPenaltyDeckRoll,
@@ -9,6 +11,7 @@ import {
   effectLabelForLog
 } from '../helpers.js';
 
+// Text hint for older cards that mention a tool but have no `tool` field (no button in the popup).
 function toolHintForCard(...parts) {
   const text = parts.filter(Boolean).join(' ').toLowerCase();
 
@@ -21,8 +24,6 @@ function toolHintForCard(...parts) {
   if (/\bplinko\b/.test(text) && /\bd\d+\b/.test(text)) return 'Open Tools \u2192 Dice, then Tools \u2192 Plinko.';
   if (/\bplinko\b/.test(text)) return 'Open Tools \u2192 Plinko.';
   if (/\b(roll|re-roll|d6|d12|d20)\b|\b1\s*[-\u2013]\s*10\b/.test(text)) return 'Open Tools \u2192 Dice.';
-  if (/\bstats?\b|drinks (taken|given)/.test(text)) return 'Open Tools \u2192 Stats.';
-  if (/\b\d+\s*[- ]?seconds?\b|\b(stopwatch|timer|times you)\b/.test(text)) return 'Open Tools \u2192 Timer.';
 
   return '';
 }
@@ -96,12 +97,21 @@ export function createObjectCardFlow({
       const bag = createBag(candidates);
       return bag?.next?.();
     });
-    const event = draw?.event;
+    let event = draw?.event;
     const drawnParentCard = draw?.parentCard || parentCard;
 
     if (event === undefined) {
       log("No valid cards available in this deck.");
       return true;
+    }
+
+    if (event?.plinko?.mode === 'd4') {
+      const dropLimit = 1 + Math.floor(resolveRng(state.rng).nextFloat() * 4);
+      event = {
+        ...event,
+        note: `Rolled ${dropLimit}. Drop exactly ${dropLimit} ${dropLimit === 1 ? 'ball' : 'balls'}.`,
+        plinko: { ...event.plinko, dropLimit }
+      };
     }
 
     let subName = "";
@@ -112,7 +122,7 @@ export function createObjectCardFlow({
 
     if (typeof event === "object") {
       subName = event.name || "";
-      subInstruction = event.instruction || "";
+      subInstruction = getCardInstruction(event);
       shownText = subInstruction || subName;
 
       if (event.effect && typeof event.effect === "object") {
@@ -129,6 +139,12 @@ export function createObjectCardFlow({
     flipCardAnimation(cardEl, shownText);
 
     const parentName = getCardDisplayValue(drawnParentCard);
+    const categoryName = drawnParentCard.testCardMode ? drawnParentCard.testCardCategory : parentName;
+    const category = categoryName === "Crowd Challenge" ? "Crowd" : categoryName === "Special Card" ? "Special" : categoryName;
+    const duration = event?.duration
+      ?? (effectDef?.untilNextTurn ? "Until your next turn" : effectDef?.turns)
+      ?? subName.match(/\((\d+) Turns\)$/)?.[1];
+    const cardMeta = { category, duration };
     const actionTitle = subName || parentName || "Card Action";
     const drawMessage = (subInstruction && subName)
       ? `${subName} - ${subInstruction}`
@@ -138,7 +154,10 @@ export function createObjectCardFlow({
     const explicitLeaderboardTopic = event?.leaderboardTopic || event?.statsTopic || event?.statsLeaderboardTopic;
     const leaderboardTopic = explicitLeaderboardTopic || resolveStatsLeaderboardTopic(subName, subInstruction);
     const countdownSeconds = event?.countdownSeconds ?? 0;
-    const toolHint = countdownSeconds > 0 || effectDef?.untilNextTurn ? '' : toolHintForCard(subName, subInstruction);
+    const toolsHinted = !(countdownSeconds > 0 || effectDef?.untilNextTurn);
+    // A card with a `tool` gets an "Open <tool>" button in its popup, so it needs no text hint.
+    const toolHint = toolsHinted && !event?.tool ? toolHintForCard(subName, subInstruction) : '';
+    const flashTools = toolsHinted && Boolean(toolHint || getCardPopupToolLabel(event?.tool));
 
     if (event?.plinko && typeof window !== 'undefined') {
       const pendingPlinko = {
@@ -211,12 +230,17 @@ export function createObjectCardFlow({
             turns: effectDef.turns,
             allowSelf: effectDef.allowSelf,
             title: actionTitle,
-            message: actionMessage || drawMessage
+            message: actionMessage || drawMessage,
+            cardMeta: { ...cardMeta, card: event }
           },
           state.currentPlayerIndex,
           log,
-          () => {
+          (_targetIndex, effect) => {
             renderEffectsPanel();
+            if (effect) {
+              const card = buildEffectStartCard(state, effect);
+              openActionScreen(actionTitle, card.setup, { variant: "normal", category, card });
+            }
             nextPlayer();
           }
         );
@@ -247,7 +271,8 @@ export function createObjectCardFlow({
       const started = startChoiceSelection(
         actionResult.choice,
         actionTitle,
-        actionMessage || drawMessage
+        actionMessage || drawMessage,
+        { ...cardMeta, card: event }
       );
       if (started) {
         renderEffectsPanel();
@@ -262,7 +287,9 @@ export function createObjectCardFlow({
       openActionScreen(actionTitle, actionMessage || drawMessage, {
         variant: "normal",
         countdownSeconds,
-        onClose: toolHint ? flashToolsButton : null
+        ...cardMeta,
+        card: event,
+        onClose: flashTools ? flashToolsButton : null
       });
     }
 

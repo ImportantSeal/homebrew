@@ -114,32 +114,44 @@ function ensureCycleState(state) {
   return state.objectCardCycle;
 }
 
-function getAllCycleKeys(parents) {
-  const keys = [];
-  const added = new Set();
+function cycleTitleKey(parentKey, name) {
+  const title = normalizeKeyPart(name).replace(/ \(\d+ turns\)$/, '');
+  return `${parentKey}::name:${title}`;
+}
+
+function getCycleKeys(parents) {
+  const validKeys = new Set();
+  const keysByTitle = new Map();
 
   parents.forEach((parent) => {
     parent.pool.forEach((entry) => {
       const key = makeCycleKey(parent, entry);
-      if (!added.has(key)) {
-        added.add(key);
-        keys.push(key);
+      validKeys.add(key);
+      for (const name of [entry?.name, entry?.previousName]) {
+        if (!name) continue;
+        const titleKey = cycleTitleKey(parent.key, name);
+        const existingKey = keysByTitle.get(titleKey);
+        // A title alone cannot identify a card if two entries share it.
+        keysByTitle.set(titleKey, keysByTitle.has(titleKey) && existingKey !== key ? null : key);
       }
     });
   });
 
-  return keys;
+  return { validKeys, keysByTitle };
 }
 
 function prepareSeenSet(state, parents) {
   const cycle = ensureCycleState(state);
-  const validKeys = new Set(getAllCycleKeys(parents));
+  const { validKeys, keysByTitle } = getCycleKeys(parents);
   const seenKeys = [];
   const added = new Set();
 
   cycle.seenKeys.forEach((rawKey) => {
-    const key = String(rawKey);
-    if (validKeys.has(key) && !added.has(key)) {
+    const savedKey = String(rawKey);
+    // Older cycle keys include the displayed title and instruction.
+    const savedTitle = savedKey.split('|', 1)[0].replace(/ \(\d+ turns\)$/, '');
+    const key = validKeys.has(savedKey) ? savedKey : keysByTitle.get(savedTitle);
+    if (key && !added.has(key)) {
       added.add(key);
       seenKeys.push(key);
     }

@@ -312,7 +312,7 @@ export function resolveStatsLeaderboardTopic(cardName = '', instruction = '') {
   const text = `${name} ${String(instruction || '').toLowerCase()}`.trim();
   if (!text) return null;
 
-  if (/mystery/.test(text) && /(pick|picked|select|selected)/.test(text)) {
+  if (/\bmystery\s+(?:picks?|selections?)\b|\bmost\s+mystery\s+cards\b/.test(text)) {
     return 'mystery_picks_max';
   }
 

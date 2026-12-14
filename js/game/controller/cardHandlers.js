@@ -1,6 +1,6 @@
 import { flipCardAnimation, flashElement } from '../../animations.js';
 
-import { getCardDisplayValue } from '../../utils/cardDisplay.js';
+import { getCardDisplayValue, getCardOutcomeLabel } from '../../utils/cardDisplay.js';
 import { systemRng } from '../../utils/rng.js';
 
 import { rollPenaltyCard, hidePenaltyCard, showPenaltyPreview } from '../../logic/penalty.js';
@@ -194,7 +194,7 @@ export function createCardHandlers({
 
       if (isRedrawHoldPenaltyOpen(state)) {
         if (!state.penaltyHintShown) {
-          log("Close the Redraw penalty window first.");
+          log("Penalty is waiting: click the Penalty Deck to confirm.");
           state.penaltyHintShown = true;
         }
         unlockUI();
@@ -263,8 +263,12 @@ export function createCardHandlers({
           applyDrinkEvent
         );
         if (dittoInfo?.message) {
-          const dittoMessage = [dittoInfo.message, ...dittoNotes].join(" ");
-          openActionScreen(dittoInfo.title || "Ditto", dittoMessage, { variant: "ditto" });
+          const dittoMessage = [dittoInfo.message, ...dittoNotes.map(getCardOutcomeLabel)].join(" ");
+          const card = dittoInfo.card && {
+            ...dittoInfo.card,
+            outcomes: [...(dittoInfo.card.outcomes || []), ...dittoNotes]
+          };
+          openActionScreen(dittoInfo.title || "Ditto", dittoMessage, { variant: "ditto", card });
         }
 
         state.dittoActive[index] = false;

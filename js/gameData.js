@@ -7,27 +7,60 @@ const makePlainCard = (id, name, spec = {}) => Object.freeze({
   ...spec
 });
 
+const makeDrinkOutcome = (amount, who = "You") => {
+  if (typeof amount === "number") return { who, kind: "drink", amount };
+  const kind = amount === "Shot+Shotgun" ? "shot_combo" : amount.toLowerCase();
+  return { who, kind };
+};
+
 const makeDrinkCard = (id, name, amount, scope = "self") =>
-  makePlainCard(id, name, { drink: { scope, amount } });
+  makePlainCard(id, name, {
+    drink: { scope, amount },
+    outcomes: [makeDrinkOutcome(amount, scope === "all" ? "Everyone" : "You")]
+  });
 
 const makeGiveCard = (id, name, amount) =>
-  makePlainCard(id, name, { give: { amount } });
+  makePlainCard(id, name, {
+    give: { amount },
+    outcomes: [{ who: "You", kind: "give", amount }]
+  });
 
 const makeMixCard = (id, name, drinkAmount, giveAmount) =>
   makePlainCard(id, name, {
     drink: { scope: "self", amount: drinkAmount },
-    give: { amount: giveAmount }
+    give: { amount: giveAmount },
+    outcomes: [makeDrinkOutcome(drinkAmount), { who: "You", kind: "give", amount: giveAmount }]
   });
 
 const makePenaltyCallCard = (id, name, penaltyCall) =>
-  makePlainCard(id, name, { penaltyCall });
+  makePlainCard(id, name, {
+    penaltyCall,
+    setup: penaltyCall === "group"
+      ? "Each player draws a card from the Penalty Deck."
+      : "Draw a card from the Penalty Deck."
+  });
 
 const makePenaltyCard = (id, name, amount) => Object.freeze({
   id,
   type: "penalty",
   name,
-  drink: { amount }
+  drink: { amount },
+  outcomes: [makeDrinkOutcome(amount)]
 });
+
+export const truthOrPenalty = {
+  name: "Truth or Penalty",
+  setup: "Pick a target and ask: 'Truth or Penalty?'",
+  outcomes: [
+    { condition: "Target chooses Penalty", who: "Target", text: "Draw a Penalty card" },
+    { condition: "Target refuses to answer", who: "Target", text: "Draw a Penalty card" }
+  ]
+};
+
+export const miniKing = {
+  name: "Mini King",
+  setup: "Everyone pours a splash into one glass. You drink it."
+};
 
 export const gameData = {
   // Sosiaaliset ja Challenge-kortit
@@ -35,134 +68,631 @@ export const gameData = {
     {
       name: "Challenge",
       subcategories: [
-        { name: "Dare", instruction: "Dare someone. They do it or drink 3." },
-        { name: "Truth or Penalty", instruction: "Ask any player: 'Truth or Penalty?'" },
-        { name: "Compliment", instruction: "Everyone compliments you. You pick the worst one; they drink 3." },
-        { name: "Would You Rather", instruction: "Ask someone Would You Rather. Others guess their answer first; wrong guessers drink 1." },
-        { name: "Rock, Paper, Scissors", instruction: "Play R,P,Sagainst someone; loser drinks three." },
-        { name: "This or That", instruction: "You pick two options and ask one player to choose immediately. If they hesitate, they drink 2." },
-        { name: "Most Likely To", instruction: "Say 'Most likely to...'. Count to three and point; the most-voted player drinks 1." },
-        { name: "Staring Contest", instruction: "Pick an opponent. First to blink takes a shot." },
-        { name: "Hot Take", instruction: "Share one hot take. Vote: if the majority disagrees, drink 2; otherwise give 2." },
-        { name: "Riddle Me", instruction: "Ask a riddle. First correct solver gives 2. If nobody solves it, you drink 2." },
-        { name: "Guess the Number", instruction: "Hold 1-5 fingers behind your back. Closest guess gives 1; exact guess gives 2." },
-        { name: "No Hands", instruction: "Take a shot without using your hands." },
-        { name: "Biggest Red Flag", instruction: "Share one big red flag in relationships." },
-        { name: "Biggest Green Flag", instruction: "Share one big green flag in relationships." },
-        { name: "Red Flag Redemption", instruction: "Name one red flag you used to have but fixed. If you cannot name one, drink 2." },
-        { name: "Instant Ick", instruction: "Name one tiny instant ick." },
-        { name: "Five-Year Forecast", instruction: "Give your prediction for your life five years from now." },
-        { name: "Learned the Hard Way", instruction: "Share one thing you learned the hard way." },
-        { name: "Stupid Purchase", instruction: "Share the dumbest thing you've spent money on." },
-        { name: "Biggest Fear", instruction: "Share one thing you're most afraid of." },
-        { name: "Advice to Younger Self", instruction: "Give one piece of advice to your younger self." },
-        { name: "Self Roast", instruction: "Roast yourself in one sentence." },
-        { name: "Common Misconception", instruction: "Share one thing most people get wrong about you." },
-        { name: "Annoying Trait", instruction: "Name one trait of yours that annoys other people." },
-        { name: "Unreasonable Pet Peeve", instruction: "Name one everyday thing you irrationally hate." },
-        { name: "5-Second Flex", instruction: "Name 3 things in a category in 5 seconds. Fail = drink 2." },
-        { name: "Reverse Compliment", instruction: "Compliment the player on your left. They decide who drinks 2: you or them." },
-        { name: "One Breath Story", instruction: "Tell a short story in one breath. If you pause for air, drink 2." },
-        { name: "Instant Nickname", instruction: "Give one player a nickname. If the group votes it weak, you drink 2." },
-        { name: "Two-Line Pitch", instruction: "Pitch yourself in exactly two sentences. If the majority says 'meh', drink 2." },
+        {
+          name: "Dare",
+          setup: "Pick a target and give them a dare.",
+          outcomes: [
+            { condition: "Target skips the dare", who: "Target", kind: "drink", amount: 3 }
+          ]
+        },
+        truthOrPenalty,
+        {
+          name: "Compliment",
+          setup: "Everyone compliments you. Choose the worst compliment.",
+          outcomes: [
+            { condition: "You pick the worst one", who: "Player who gave it", kind: "drink", amount: 3 }
+          ]
+        },
+        {
+          name: "Would You Rather",
+          setup: "Ask a target a 'Would You Rather' question. The other players guess the target's answer first.",
+          outcomes: [
+            { condition: "Target answers", who: "Each wrong guesser", kind: "drink", amount: 1 }
+          ]
+        },
+        {
+          name: "Rock, Paper, Scissors",
+          setup: "Play Rock, Paper, Scissors against another player.",
+          outcomes: [
+            { condition: "One of you loses", who: "Loser", kind: "drink", amount: 3 }
+          ]
+        },
+        {
+          name: "This or That",
+          setup: "Pick two options and ask a target to choose immediately.",
+          outcomes: [
+            { condition: "Target hesitates", who: "Target", kind: "drink", amount: 2 }
+          ]
+        },
+        {
+          name: "Most Likely To",
+          setup: "Say 'Most likely to...'. Count to 3 and everyone points at a player.",
+          outcomes: [
+            { condition: "Most fingers point at one player", who: "That player", kind: "drink", amount: 1 }
+          ]
+        },
+        {
+          name: "Staring Contest",
+          setup: "Pick an opponent.",
+          outcomes: [
+            { condition: "One of you blinks", who: "That player", kind: "shot" }
+          ]
+        },
+        {
+          name: "Hot Take",
+          setup: "Share one hot take. The group votes.",
+          outcomes: [
+            { condition: "Majority disagrees", who: "You", kind: "drink", amount: 2 },
+            { condition: "Otherwise", who: "You", kind: "give", amount: 2 }
+          ]
+        },
+        {
+          name: "Riddle Me",
+          setup: "Ask a riddle.",
+          outcomes: [
+            { condition: "Someone solves it", who: "First to solve it", kind: "give", amount: 2 },
+            { condition: "Nobody solves it", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
+        {
+          name: "Guess the Number",
+          setup: "Hold 1–5 fingers behind your back. The other players guess how many fingers you are holding up.",
+          outcomes: [
+            { condition: "Someone is exact", who: "Each exact guesser", kind: "give", amount: 2 },
+            { condition: "Nobody is exact", who: "Each closest guesser", kind: "give", amount: 1 }
+          ]
+        },
+        { name: "No Hands", setup: "Shot without using your hands." },
+        { name: "Biggest Red Flag", setup: "Share one big red flag in relationships." },
+        { name: "Biggest Green Flag", setup: "Share one big green flag in relationships." },
+        {
+          name: "Red Flag Redemption",
+          setup: "Name one red flag you used to have but fixed.",
+          outcomes: [
+            { condition: "You can't name one", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
+        { name: "Instant Ick", setup: "Name one tiny instant ick." },
+        { name: "Five-Year Forecast", setup: "Give your prediction for your life five years from now." },
+        { name: "Learned the Hard Way", setup: "Share one thing you learned the hard way." },
+        { name: "Stupid Purchase", setup: "Share the dumbest thing you've spent money on." },
+        { name: "Biggest Fear", setup: "Share one thing you're most afraid of." },
+        { name: "Advice to Younger Self", setup: "Give one piece of advice to your younger self." },
+        { name: "Self Roast", setup: "Roast yourself in one sentence." },
+        { name: "Common Misconception", setup: "Share one thing most people get wrong about you." },
+        { name: "Annoying Trait", setup: "Name one trait of yours that annoys other people." },
+        { name: "Unreasonable Pet Peeve", setup: "Name one everyday thing you irrationally hate." },
+        {
+          name: "5-Second Flex",
+          setup: "Name 3 things in a category.",
+          duration: "5 seconds",
+          tool: "timer",
+          outcomes: [
+            { condition: "You name fewer than 3 in time", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
+        {
+          name: "Reverse Compliment",
+          setup: "Compliment your left neighbor. They choose who drinks 2: you or themselves."
+        },
+        {
+          name: "One Breath Story",
+          setup: "Tell a short story in one breath.",
+          outcomes: [
+            { condition: "You pause for air", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
+        {
+          name: "Instant Nickname",
+          setup: "Give one player a nickname. The group votes on it.",
+          outcomes: [
+            { condition: "Group votes it weak", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
+        {
+          name: "Two-Line Pitch",
+          setup: "Pitch yourself in exactly 2 sentences. The group votes on the pitch.",
+          outcomes: [
+            { condition: "Majority says 'meh'", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
         {
           name: "Drinks Taken Guess",
-          instruction: "Guess your own Drinks taken from Stats. Exact guess gives 3. Wrong guess drinks 2.",
+          setup: "Guess your own Drinks taken from Stats.",
+          tool: "stats",
+          outcomes: [
+            { condition: "Your guess is exact", who: "You", kind: "give", amount: 3 },
+            { condition: "Your guess is wrong", who: "You", kind: "drink", amount: 2 }
+          ],
           leaderboardTopic: "player_drinks_taken"
         },
         {
           name: "Give Count Guess",
-          instruction: "Guess how many drinks you have given so far. If your guess is exact, give that many drinks (max 10). If your guess is wrong, drink your guessed amount (max 10).",
+          setup: "Guess how many drinks you have given so far. Give or drink at most 10.",
+          tool: "stats",
+          outcomes: [
+            { condition: "Your guess is exact", who: "You", kind: "give", amount: "your guess" },
+            { condition: "Your guess is wrong", who: "You", kind: "drink", amount: "your guess" }
+          ],
           leaderboardTopic: "player_drinks_given"
         },
-        { name: "First Thought", instruction: "The player on your right gives one random word. Say your first thought instantly; freeze over 3 seconds = drink 1." },
-        { name: "No Filter", instruction: "Say out loud the first thing that comes to mind. If you hesitate, drink 2." },
-        { name: "Dating Resume", instruction: "Give a 15-second dating pitch for yourself." },
-        { name: "Real or Fake Opinion", instruction: "State one opinion. Everyone guesses whether you truly mean it. Anyone who guesses wrong drinks 1. You drink 1 for each player who guessed correctly." },
-        { name: "Unnecessary Skill", instruction: "Share one useless skill. If the majority thinks it's actually useful, drink 2." },
-        { name: "Deal or Steal", instruction: "Pick one player. You and that player secretly choose either 'Deal' or 'Steal' and reveal at the same time. If both choose Deal, both give 1 drink. If one chooses Steal and the other chooses Deal, the Steal player gives 3 drinks total. If both choose Steal, both drink 2." },
-        { name: "Borrowed Talent", instruction: "Pick a player and name one of their skills you would borrow." },
+        {
+          name: "First Thought",
+          setup: "Your right neighbor gives one random word. Say your first thought instantly.",
+          outcomes: [
+            { condition: "You freeze", who: "You", kind: "drink", amount: 1 }
+          ]
+        },
+        {
+          name: "No Filter",
+          setup: "Say out loud the first thing that comes to mind.",
+          outcomes: [
+            { condition: "You hesitate", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
+        {
+          name: "Dating Resume",
+          setup: "Give a dating pitch for yourself.",
+          duration: "15 seconds",
+          tool: "timer"
+        },
+        {
+          name: "Real or Fake Opinion",
+          setup: "State one opinion. Everyone guesses whether you truly mean it.",
+          outcomes: [
+            { condition: "You reveal the truth", who: "Each wrong guesser", kind: "drink", amount: 1 },
+            { condition: "For each correct guess", who: "You", kind: "drink", amount: 1 }
+          ]
+        },
+        {
+          name: "Unnecessary Skill",
+          setup: "Share one useless skill.",
+          outcomes: [
+            { condition: "Majority thinks it's actually useful", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
+        {
+          name: "Deal or Steal",
+          setup: "Pick a target. You and the target secretly choose either 'Deal' or 'Steal' and reveal at the same time.",
+          outcomes: [
+            { condition: "Both choose Deal", who: "Both players", kind: "give", amount: 1 },
+            { condition: "Only one chooses Steal", who: "Player who chose Steal", kind: "give", amount: 3 },
+            { condition: "Both choose Steal", who: "Both players", kind: "drink", amount: 2 }
+          ]
+        },
+        { name: "Borrowed Talent", setup: "Pick a player and name one of their skills you would borrow." },
         {
           name: "Order for Me",
-          instruction: "Pick a player. Guess what they would order at a bar or restaurant you name. If they agree, give 3. If not, drink 2."
+          setup: "Pick a target and name a bar or restaurant. Guess what the target would order there.",
+          outcomes: [
+            { condition: "Target agrees", who: "You", kind: "give", amount: 3 },
+            { condition: "Target disagrees", who: "You", kind: "drink", amount: 2 }
+          ]
         },
         {
           name: "Price Tag",
-          instruction: "Pick a player and a weird task. Guess the lowest amount of money they would do it for. If they say you're close, give 3; if not, drink 2."
+          setup: "Pick a target and a weird task. Guess the lowest amount of money the target would do it for.",
+          outcomes: [
+            { condition: "Target says your guess is close", who: "You", kind: "give", amount: 3 },
+            { condition: "Otherwise", who: "You", kind: "drink", amount: 2 }
+          ]
         },
         {
           name: "Inside Knowledge",
-          instruction: [
-            "Pick a player and name something you think you know about them, such as their go-to karaoke song. Don't reveal the answer yet. Everyone else, except that player, gets one guess. Then say your answer, and the player confirms whether it's true.",
-            "",
-            "Your answer is wrong: take a shot.",
-            "You're right and someone else guessed it too: drink 2.",
-            "You're right and nobody else guessed it: give 2."
-          ].join("\n")
+          setup: [
+            "Pick a target and name something you think you know about them, like their go-to karaoke song. Keep your answer secret.",
+            "Each other player except the target gets one guess.",
+            "Reveal your answer. The target confirms whether it's true."
+          ],
+          outcomes: [
+            { condition: "Your answer is wrong", who: "You", kind: "shot" },
+            { condition: "You're right and a guesser got it too", who: "You", kind: "drink", amount: 2 },
+            { condition: "You're right and no guesser got it", who: "You", kind: "give", amount: 2 }
+          ]
         },
-        { name: "First Impression: Tonight", instruction: "Pick a player and describe the impression they would give if you met them for the first time tonight." },
-        { name: "Perfect Duo", instruction: "Pick a player and name an activity you would be unusually good at together. They choose whether to agree." },
-        { name: "Explain Yourself", instruction: "Share one strange personal rule or preference. Pick a player to explain why they think you have it." },
-        { name: "Business Partners", instruction: "Pick a player and pitch a business you would start together in 15 seconds. If the majority would invest, you both give 2. If not, you both drink 1." },
-        { name: "Alternate Career", instruction: "Give one player a surprising new career. They have 10 seconds to explain why they would be great at it. Convincing answer gives 2; unconvincing answer drinks 2." },
-        { name: "Chain Reaction", instruction: "Share a time you started something and left others to deal with the fallout." },
-        { name: "Dating Bio", instruction: "Write a new three-sentence dating bio for a player. If they would use it, give 2. If not, drink 2." },
-        { name: "Odd Habit", instruction: "Share something you do but are unsure whether anyone else does." },
-        { name: "Guilty Song", instruction: "Share a song you are embarrassed to admit you love." },
-        { name: "Still for Kids", instruction: "Name something intended for children that you will never outgrow. Anyone who also loves it drinks 1." },
-        { name: "Petty Protest", instruction: "Share a harmless act of petty protest from work, school, or everyday life." },
-        { name: "Style Regret", instruction: "Share an old style choice you are glad you stopped making. Anyone who thinks you should bring it back drinks 1." },
-        { name: "Instant Skill", instruction: "Name one skill you would instantly learn if you could." },
-        { name: "Useless Expertise", instruction: "Name a meaningless topic you could talk about for hours." },
-        { name: "Discontinued Favorite", instruction: "Name one discontinued product you would bring back. Anyone who remembers it drinks 1. If nobody does, drink 2." },
-        { name: "Loophole", instruction: "Share a loophole you exploited or would exploit. Anyone who would also use it drinks 1. If nobody would, drink 2." },
-        { name: "Body Snatcher", instruction: "Pick a player and ask one question that could prove they have not been replaced by an impostor." },
-        { name: "One-Day Trip", instruction: "Name a place you have never visited and plan your first 24 hours there. Anyone who would join you drinks 1. If nobody would, drink 2." },
-        { name: "One-Star Review", instruction: "Pick a player and review them as a roommate, coworker, or travel companion. They choose the category. If they disagree, drink 1." },
-        { name: "Character Build", instruction: "Give a player a class, ability and weakness. They rate it: good = you give 2, bad = you drink 2." },
-        { name: "Fake Sponsor", instruction: "Pick a player and name the brand that should sponsor them. Explain why. If they approve, give 2." },
-        { name: "Useless Superpower", instruction: "Give a player a superpower with a side effect. If they accept, you give 2. If not, you drink 2." },
-        { name: "Exact Ten", instruction: "Close your eyes and say 'stop' when you think 10 seconds have passed. Another player times you. Within one second gives 2; otherwise, drink 2." },
-        { name: "Sound Detective", instruction: "Close your eyes. A chosen player makes a sound using an object nearby. Identify the object or drink 2." },
-        { name: "Bluff Story", instruction: "Tell a short story, true or invented. Everyone votes. Each wrong voter drinks 2; each correct voter lets you drink 2." },
-        { name: "Which Hand", instruction: "Hide a small object in one hand. Pick a player to guess. Correct: you drink 3. Wrong: they drink 3." },
-        { name: "I Bet I Can", instruction: "Claim you can do something. Everyone bets yes or no, then you try. Losers of the bet drink 5." },
-        { name: "Prophecy", instruction: "Predict something that will happen in-game before your next turn. If it does, give 5. If not, drink 2." },
-        { name: "Mini Waterfall", instruction: "The player on your right joins you in a waterfall. They start; you can stop only after they stop." },
-        { name: "Reverse Mini Waterfall", instruction: "You and the player on your right start drinking. You may stop anytime, but they can stop only after you." },
-        { name: "Category Duel", instruction: "Pick a player and a category. Take turns naming items. First repeat, miss or long pause drinks 3." },
-        { name: "Top Three", instruction: "Name three things. The player on your right ranks them in their head. Guess the exact order. If you're right, give 3. If you're wrong, drink 3." },
-        { name: "Freeze", instruction: "Once before your next turn, freeze. First to notice gives 3." },
-        { name: "Blind Artist", instruction: "Draw something with your eyes closed. The first to recognize the drawing gives 2. If nobody does, drink 2." },
-        { name: "Neighbor Showdown", instruction: "Your two neighbors play Rock, Paper, Scissors. Guess the winner: correct, give 2; wrong, drink 2. The loser of the match drinks 1." },
-        { name: "Blind Touch", instruction: "Close your eyes while the other players find an object and place it in your hands. Feel it and make one guess. Guess right and give 2; guess wrong and drink 2." },
-        { name: "Mystery Taste", instruction: "Close your eyes while another player picks a drink or snack on the table for you to taste. Identify it and give 2; miss and drink 2." },
-        { name: "Number Clash", instruction: "You and a player show 1–5 fingers at once. You win if the total is odd, they win if it's even. Loser drinks the total, max 6." },
+        { name: "Fresh Eyes", previousName: "First Impression: Tonight", setup: "Pick a target. Describe what impression the target would give you on a first meeting tonight." },
+        {
+          name: "Perfect Duo",
+          setup: "Pick a target and name an activity you and the target would be unusually good at together.",
+          outcomes: [
+            { condition: "Target agrees", who: "Both players", kind: "give", amount: 2 },
+            { condition: "Target disagrees", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
+        { name: "Explain Yourself", setup: "Share one strange personal rule or preference. Pick a player to explain why they think you have it." },
+        {
+          name: "Business Partners",
+          setup: "Pick a target and pitch a business you would start with them.",
+          duration: "15 seconds",
+          tool: "timer",
+          outcomes: [
+            { condition: "Majority would invest", who: "Both players", kind: "give", amount: 2 },
+            { condition: "Otherwise", who: "Both players", kind: "drink", amount: 1 }
+          ]
+        },
+        {
+          name: "Alternate Career",
+          setup: "Give a target a surprising new career. The target explains why they would be great at it.",
+          duration: "10 seconds",
+          tool: "timer",
+          outcomes: [
+            { condition: "Group is convinced", who: "Target", kind: "give", amount: 2 },
+            { condition: "Group is unconvinced", who: "Target", kind: "drink", amount: 2 }
+          ]
+        },
+        { name: "Chain Reaction", setup: "Share a time you started something and left others to deal with the fallout." },
+        {
+          name: "Dating Bio",
+          setup: "Write a 3-sentence dating bio for a target.",
+          outcomes: [
+            { condition: "Target would use it", who: "You", kind: "give", amount: 2 },
+            { condition: "Target would not use it", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
+        { name: "Odd Habit", setup: "Share something you do but are unsure whether anyone else does." },
+        { name: "Guilty Song", setup: "Share a song you are embarrassed to admit you love." },
+        {
+          name: "Still for Kids",
+          setup: "Name something intended for children that you will never outgrow.",
+          outcomes: [
+            { condition: "Others love it too", who: "Each of them", kind: "drink", amount: 1 }
+          ]
+        },
+        { name: "Petty Protest", setup: "Share a harmless act of petty protest from work, school, or everyday life." },
+        {
+          name: "Style Regret",
+          setup: "Share an old style choice you are glad you stopped making.",
+          outcomes: [
+            { condition: "Others want it back", who: "Each of them", kind: "drink", amount: 1 }
+          ]
+        },
+        { name: "Instant Skill", setup: "Name one skill you would instantly learn if you could." },
+        { name: "Useless Expertise", setup: "Name a meaningless topic you could talk about for hours." },
+        {
+          name: "Discontinued Favorite",
+          setup: "Name one discontinued product you would bring back.",
+          outcomes: [
+            { condition: "Others remember it", who: "Each of them", kind: "drink", amount: 1 },
+            { condition: "Nobody remembers it", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
+        {
+          name: "Loophole",
+          setup: "Share a loophole you exploited or would exploit.",
+          outcomes: [
+            { condition: "Others would use it too", who: "Each of them", kind: "drink", amount: 1 },
+            { condition: "Nobody would use it", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
+        { name: "Body Snatcher", setup: "Pick a player and ask one question that could prove they have not been replaced by an impostor." },
+        {
+          name: "One-Day Trip",
+          setup: "Name a place you have never visited and plan your first 24 hours there.",
+          outcomes: [
+            { condition: "Others would join you", who: "Each of them", kind: "drink", amount: 1 },
+            { condition: "Nobody would join", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
+        {
+          name: "One-Star Review",
+          setup: "Pick a target. The target chooses a category: roommate, coworker, or travel companion. Review the target in that category.",
+          outcomes: [
+            { condition: "Target disagrees with your review", who: "You", kind: "drink", amount: 1 }
+          ]
+        },
+        {
+          name: "Character Build",
+          setup: "Give a target a class, ability and weakness. The target rates the build.",
+          outcomes: [
+            { condition: "Target rates it good", who: "You", kind: "give", amount: 2 },
+            { condition: "Target rates it bad", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
+        {
+          name: "Fake Sponsor",
+          setup: "Pick a player and name the brand that should sponsor them. Explain why.",
+          outcomes: [
+            { condition: "Player approves", who: "You", kind: "give", amount: 2 }
+          ]
+        },
+        {
+          name: "Useless Superpower",
+          setup: "Give a player a superpower with a side effect.",
+          outcomes: [
+            { condition: "Player accepts", who: "You", kind: "give", amount: 2 },
+            { condition: "Player declines", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
+        {
+          name: "Exact Ten",
+          setup: "Close your eyes and say 'stop' when you think the time is up. Another player times you.",
+          duration: "10 seconds",
+          tool: "timer",
+          outcomes: [
+            { condition: "You're within 1 second", who: "You", kind: "give", amount: 2 },
+            { condition: "You're more than 1 second off", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
+        {
+          name: "Sound Detective",
+          setup: "Close your eyes. A chosen player makes a sound using an object nearby. Identify the object.",
+          outcomes: [
+            { condition: "You can't identify it", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
+        {
+          name: "Bluff Story",
+          setup: "Tell a short story, true or invented. Everyone votes on whether it is true.",
+          outcomes: [
+            { condition: "You reveal the truth", who: "Each wrong voter", kind: "drink", amount: 2 },
+            { condition: "For each correct vote", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
+        {
+          name: "Which Hand",
+          setup: "Hide a small object in one hand. Pick a guesser to say which hand holds it.",
+          outcomes: [
+            { condition: "Guesser is right", who: "You", kind: "drink", amount: 3 },
+            { condition: "Guesser is wrong", who: "Guesser", kind: "drink", amount: 3 }
+          ]
+        },
+        {
+          name: "I Bet I Can",
+          setup: "Claim you can do something. Everyone bets yes or no, then you try.",
+          outcomes: [
+            { condition: "After your try", who: "Each losing bettor", kind: "drink", amount: 5 }
+          ]
+        },
+        {
+          name: "Prophecy",
+          setup: "Predict something that will happen in-game before your next turn.",
+          duration: "Until your next turn",
+          outcomes: [
+            { condition: "Prediction comes true in time", who: "You", kind: "give", amount: 5 },
+            { condition: "Prediction does not come true in time", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
+        {
+          name: "Mini Waterfall",
+          setup: "Your right neighbor starts a waterfall and you join in.",
+          outcomes: [
+            { condition: "After your right neighbor stops", who: "You", text: "May stop drinking" }
+          ]
+        },
+        {
+          name: "Reverse Mini Waterfall",
+          setup: "You and your right neighbor start drinking.",
+          outcomes: [
+            { condition: "Any time", who: "You", text: "May stop drinking" },
+            { condition: "After you stop", who: "Right neighbor", text: "May stop drinking" }
+          ]
+        },
+        {
+          name: "Category Duel",
+          setup: "Pick a player and a category. Take turns naming items.",
+          outcomes: [
+            { condition: "One of you repeats, misses, or pauses too long", who: "That player", kind: "drink", amount: 3 }
+          ]
+        },
+        {
+          name: "Top Three",
+          setup: "Name 3 things. Your right neighbor ranks them in their head. Guess the exact order.",
+          outcomes: [
+            { condition: "You get the order right", who: "You", kind: "give", amount: 3 },
+            { condition: "You get it wrong", who: "You", kind: "drink", amount: 3 }
+          ]
+        },
+        {
+          name: "Freeze",
+          setup: "Freeze in place once before your next turn.",
+          duration: "Until your next turn",
+          outcomes: [
+            { condition: "Someone notices", who: "First to notice", kind: "give", amount: 3 }
+          ]
+        },
+        {
+          name: "Blind Artist",
+          setup: "Draw something with your eyes closed.",
+          outcomes: [
+            { condition: "Someone recognizes it", who: "First to recognize it", kind: "give", amount: 2 },
+            { condition: "Nobody recognizes it", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
+        {
+          name: "Neighbor Showdown",
+          setup: "Your left and right neighbors play Rock, Paper, Scissors. Guess the winner.",
+          outcomes: [
+            { condition: "Your guess is right", who: "You", kind: "give", amount: 2 },
+            { condition: "Your guess is wrong", who: "You", kind: "drink", amount: 2 },
+            { condition: "The match ends", who: "Losing neighbor", kind: "drink", amount: 1 }
+          ]
+        },
+        {
+          name: "Blind Touch",
+          setup: "Close your eyes while the other players find an object and place it in your hands. Feel it and make one guess.",
+          outcomes: [
+            { condition: "Your guess is right", who: "You", kind: "give", amount: 2 },
+            { condition: "Your guess is wrong", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
+        {
+          name: "Mystery Taste",
+          setup: "Close your eyes while another player picks a drink or snack on the table for you to taste. Identify it.",
+          outcomes: [
+            { condition: "You identify it", who: "You", kind: "give", amount: 2 },
+            { condition: "You get it wrong", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
+        {
+          name: "Number Clash",
+          setup: "Pick an opponent. You and the opponent each show 1–5 fingers at the same time. Drinks are capped at 6.",
+          outcomes: [
+            { condition: "The sum is odd", who: "Opponent", kind: "drink", amount: "the sum" },
+            { condition: "The sum is even", who: "You", kind: "drink", amount: "the sum" }
+          ]
+        },
 
-        { name: "Mind Meld", instruction: "You and another player count to three and each say a random word. Then count again and both say a word that links the two. Keep going until you say the same word. You have three tries after the first words. Match: you each give 2. No match: you each drink 2." },
-        { name: "Bartender", instruction: "Make a drink for another player. They taste it and rate it from 0 to 5 stars. Give out as many drinks as the stars you got." },
-        { name: "Speed Portrait", instruction: "Draw another player. Use a 30-second timer if you like. If they keep the portrait, give 4. If they reject it, drink 4." },
-        { name: "Mystery Price", instruction: "Pick a player and secretly write down a number from 1 to 6. They either drink 3, or take the hidden number without seeing it first." },
-        { name: "Left or Right", instruction: "Secretly split 7 drinks between your two hands. Pick a player. They choose a hand and drink that many. You drink the rest." },
-        { name: "Wrong Shoes", instruction: "If you swapped lives with the player on your left, what part of their everyday life would be hardest for you? They decide if you're right. Right = they drink 2. Wrong = they give 2.", minPlayers: 2 },
-        { name: "Elephant Memory", instruction: "Name the first card drawn this game without checking Card History. Right = give 8. Wrong = drink 2." },
-        { name: "Mutual Friend", instruction: "Pick another player and name someone you both know. Each secretly choose one word to describe that person, then reveal your words. Match: you both give 3. No match: you both drink 2.", minPlayers: 2 },
+        {
+          name: "Mind Meld",
+          setup: [
+            "Choose a partner. On 3, each of you says a random word.",
+            "Count again and each say a word linking the previous 2 words. Repeat until both of you say the same word, up to 3 tries."
+          ],
+          outcomes: [
+            { condition: "Words match", who: "Both players", kind: "give", amount: 2 },
+            { condition: "Words still differ after 3 tries", who: "Both players", kind: "drink", amount: 2 }
+          ]
+        },
+        {
+          name: "Bartender",
+          setup: "Make a drink for another player. They taste it and rate it from 0 to 5 stars.",
+          outcomes: [
+            { who: "You", kind: "give", amount: "1 per star" }
+          ]
+        },
+        {
+          name: "Speed Portrait",
+          setup: "Draw another player.",
+          duration: "30 seconds, optional",
+          tool: "timer",
+          outcomes: [
+            { condition: "Player keeps the portrait", who: "You", kind: "give", amount: 4 },
+            { condition: "Player rejects the portrait", who: "You", kind: "drink", amount: 4 }
+          ]
+        },
+        {
+          name: "Mystery Price",
+          setup: "Pick a target and secretly write down a number from 1 to 6. The target chooses a fixed or hidden amount before seeing the number.",
+          outcomes: [
+            { condition: "Target chooses the fixed amount", who: "Target", kind: "drink", amount: 3 },
+            { condition: "Target chooses the hidden amount", who: "Target", kind: "drink", amount: "the number you wrote down" }
+          ]
+        },
+        {
+          name: "Left or Right",
+          setup: "Secretly split 7 drinks between your two hands. Pick a target. The target chooses a hand.",
+          outcomes: [
+            { who: "Target", kind: "drink", amount: "the amount in the chosen hand" },
+            { who: "You", kind: "drink", amount: "the rest" }
+          ]
+        },
+        {
+          name: "Wrong Shoes",
+          setup: "Imagine swapping lives with your left neighbor. Say what part of your left neighbor's everyday life would be hardest for you. Your left neighbor decides whether your answer is right.",
+          outcomes: [
+            { condition: "Answer is right", who: "Left neighbor", kind: "drink", amount: 2 },
+            { condition: "Answer is wrong", who: "Left neighbor", kind: "give", amount: 2 }
+          ],
+          minPlayers: 2
+        },
+        {
+          name: "Elephant Memory",
+          setup: "Name the first card drawn this game without checking Card History.",
+          outcomes: [
+            { condition: "You're right", who: "You", kind: "give", amount: 8 },
+            { condition: "You're wrong", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
+        {
+          name: "Mutual Friend",
+          setup: "Pick a partner and name someone you both know. Each secretly chooses one word to describe that person, then reveal both words.",
+          outcomes: [
+            { condition: "Words match", who: "Both players", kind: "give", amount: 3 },
+            { condition: "Words differ", who: "Both players", kind: "drink", amount: 2 }
+          ],
+          minPlayers: 2
+        },
         {
           name: "Two-Horse Race",
-          instruction: "Guess which two players have taken the most drinks. Reveal the top two in Card History or check Stats. Get both right and give 2. Otherwise, drink 4.",
+          setup: "Guess which two players have taken the most drinks. Reveal the top two in Card History or check Stats.",
+          tool: "stats",
+          outcomes: [
+            { condition: "Both guesses are right", who: "You", kind: "give", amount: 2 },
+            { condition: "Otherwise", who: "You", kind: "drink", amount: 4 }
+          ],
           leaderboardTopic: "drinks_taken_top_two",
           minPlayers: 2
         },
-        { name: "Final Girl", instruction: "Pick another player and describe a horror movie scenario. They say what they would do, then the group votes on whether they survive. Survive: you drink 2. Die: they drink 2.", minPlayers: 2 },
-        { name: "Dare Back", instruction: "Dare another player. They do it or dare you back. If they dare you back, do their dare or drink 4. If they do neither, they drink 3.", minPlayers: 2 },
-        { name: "Mild Toxic Trait", instruction: 'Share a mild "toxic trait" you have, like replying three days late. Anyone who shares it drinks 1. If nobody does, you drink 2.' },
-        { name: "Hard No", instruction: "Name something you would never try, no matter what. Anyone who would try it drinks 1." },
-        { name: "Overrated Ritual", instruction: "Name a tradition or trend you think is overrated. Anyone who disagrees drinks 1." },
-        { name: "Bad Habit Defender", instruction: "Share a bad habit you refuse to break and defend it in one sentence. If the group is convinced, give 2. If not, drink 2." },
-        { name: "Explain Yourselves", instruction: "Name something lots of people do that you don't understand. Anyone who does it has to defend it or drink 2." },
-        { name: "Conspiracy Corner", instruction: "Share a harmless conspiracy theory you half-believe. Anyone who also kind of believes it drinks 1. If nobody does, drink 2." },
-        { name: "Small Joys", instruction: "Name a tiny thing that makes you irrationally happy. Anyone who feels the same drinks 1. If nobody does, drink 2." },
-        { name: "Tiny Crisis", instruction: "Name a tiny thing that ruins your whole day. Anyone who relates drinks 1. If nobody does, drink 2." },
+        {
+          name: "Final Girl",
+          setup: "Pick a target and describe a horror movie scenario. The target says what they would do, then the group votes on whether the target survives.",
+          outcomes: [
+            { condition: "Target survives", who: "You", kind: "drink", amount: 2 },
+            { condition: "Target dies", who: "Target", kind: "drink", amount: 2 }
+          ],
+          minPlayers: 2
+        },
+        {
+          name: "Dare Back",
+          setup: "Give a target a dare. The target can do it or dare you back.",
+          outcomes: [
+            { condition: "Target dares you back", who: "You", text: "Do the dare or drink 4" },
+            { condition: "Target does neither", who: "Target", kind: "drink", amount: 3 }
+          ],
+          minPlayers: 2
+        },
+        {
+          name: "Mild Toxic Trait",
+          setup: "Share a mild \"toxic trait\" you have, like replying three days late.",
+          outcomes: [
+            { condition: "Others share it", who: "Each of them", kind: "drink", amount: 1 },
+            { condition: "Nobody shares it", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
+        {
+          name: "Hard No",
+          setup: "Name something you would never try, no matter what.",
+          outcomes: [
+            { condition: "Others would try it", who: "Each of them", kind: "drink", amount: 1 }
+          ]
+        },
+        {
+          name: "Overrated Ritual",
+          setup: "Name a tradition or trend you think is overrated.",
+          outcomes: [
+            { condition: "Others disagree", who: "Each of them", kind: "drink", amount: 1 }
+          ]
+        },
+        {
+          name: "Bad Habit Defender",
+          setup: "Share a bad habit you refuse to break and defend it in one sentence.",
+          outcomes: [
+            { condition: "Group is convinced", who: "You", kind: "give", amount: 2 },
+            { condition: "Group is unconvinced", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
+        {
+          name: "Make It Make Sense",
+          previousName: "Explain Yourselves",
+          setup: "Name something lots of people do that you don't understand.",
+          outcomes: [
+            { condition: "Others do it", who: "Each of them", text: "Defend it or drink 2" }
+          ]
+        },
+        {
+          name: "Conspiracy Corner",
+          setup: "Share a harmless conspiracy theory you half-believe.",
+          outcomes: [
+            { condition: "Others kind of believe it", who: "Each of them", kind: "drink", amount: 1 },
+            { condition: "Nobody else even kind of believes it", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
+        {
+          name: "Small Joys",
+          setup: "Name a tiny thing that makes you irrationally happy.",
+          outcomes: [
+            { condition: "Others share it", who: "Each of them", kind: "drink", amount: 1 },
+            { condition: "Nobody shares it", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
+        {
+          name: "Tiny Crisis",
+          setup: "Name a tiny thing that ruins your whole day.",
+          outcomes: [
+            { condition: "Others relate", who: "Each of them", kind: "drink", amount: 1 },
+            { condition: "Nobody relates", who: "You", kind: "drink", amount: 2 }
+          ]
+        },
       ]
     }
   ],
@@ -177,7 +707,7 @@ export const gameData = {
     makeDrinkCard("drink_4", "Drink 4", 4),
     makeDrinkCard("drink_5", "Drink 5", 5),
     makeDrinkCard("drink_6", "Drink 6", 6),
-    makeDrinkCard("shot", "Take a Shot", "Shot"),
+    makeDrinkCard("shot", "Shot", "Shot"),
     makeDrinkCard("shotgun", "Shotgun", "Shotgun"),
     makeGiveCard("give_1", "Give 1", 1),
     makeGiveCard("give_2", "Give 2", 2),
@@ -185,109 +715,632 @@ export const gameData = {
     makeMixCard("drink_2_give_1", "Drink 2, Give 1", 2, 1),
     makeMixCard("drink_3_give_2", "Drink 3, Give 2", 3, 2),
     makeMixCard("drink_1_give_1", "Drink 1, Give 1", 1, 1),
-    makeDrinkCard("everyone_drink_1", "Everybody drinks 1", 1, "all"),
-    makeDrinkCard("everyone_drink_2", "Everybody drinks 2", 2, "all"),
-    makeDrinkCard("everyone_drink_3", "Everybody drinks 3", 3, "all"),
-    makeDrinkCard("everyone_shot", "Everybody takes a Shot", "Shot", "all"),
-    makeDrinkCard("everyone_shotgun", "Everybody shotgun", "Shotgun", "all"),
-    makeDrinkCard("everyone_shot_shotgun", "Everybody take a shot + shotgun", "Shot+Shotgun", "all"),
+    makeDrinkCard("everyone_drink_1", "Everyone drinks 1", 1, "all"),
+    makeDrinkCard("everyone_drink_2", "Everyone drinks 2", 2, "all"),
+    makeDrinkCard("everyone_drink_3", "Everyone drinks 3", 3, "all"),
+    makeDrinkCard("everyone_shot", "Everyone: Shot", "Shot", "all"),
+    makeDrinkCard("everyone_shotgun", "Everyone: Shotgun", "Shotgun", "all"),
+    makeDrinkCard("everyone_shot_shotgun", "Everyone: Shot + Shotgun", "Shot+Shotgun", "all"),
   ],
 
   crowdChallenge: {
     name: "Crowd Challenge",
     subcategories: [
-      { name: "The Bill", instruction: "The table owes 8 drinks. Everyone secretly picks 0–4 and reveals with their fingers. If the total is at least 8, everyone drinks their own number. If not, the lowest players drink 4." },
-      { name: "Trickle Down", instruction: "Give 3 to a player. They give 2 to someone else, who then gives 1. Nobody can be picked twice.", minPlayers: 3 },
-      { name: "Waterfall", instruction: "Starting with you, everyone begins drinking; each person can stop only when the person to their right stops." },
-      { name: "Trivia Master", instruction: "You ask a trivia question. Anyone who answers wrong drinks 1. The first player to answer correctly gives 3." },
-      { name: "Group RPS",   instruction: "Play Rock, Paper, Scissors as a group. Replay ties or three-way results. Eliminate losing signs until one winner remains. The winner gives drinks equal to the player count." },
-      { name: "Categories", instruction: "Pick a category and go clockwise naming items; first repeat, pause, or miss drinks 2." },
-      { name: "This or That?", instruction: "You choose two options. Everyone picks one side at the same time; the minority side drinks 1 each." },
-      { name: "Overrated / Underrated", instruction: "Pick a thing (not a person). Everyone votes: overrated or underrated. Minority drinks 2." },
-      { name: "Color Call", instruction: "Call out a color. Anyone not wearing that color drinks 1." },
-      { name: "Fast Color Call", instruction: "Call out a color or material. Last to touch it drinks 2." },
-      { name: "Reverse Waterfall", instruction: "Everyone starts drinking; you can stop anytime, but your right neighbor must stop after you." },
-      { name: "Last Letter Chain", instruction: "Pick a category; each item must start with the last letter of the previous; first repeat or miss drinks 2." },
-      { name: "Lowest Fingers", instruction: "Everyone secretly chooses 0–5 fingers. Reveal together. Lowest number drinks 2. Anyone who matches another player drinks 1 extra." },
-      { name: "Glance & Sip", instruction: "Everyone looks at the same person (count to 3). Most looked-at drinks 3." },
-      { name: "Show Most Recent Picture", instruction: "Everyone shows their most recent picture." },
-      { name: "Race to the Bottom", instruction: "The last player to finish their drink must take a shot." },
-      { name: "Hands Up", instruction: "Last player to raise a hand drinks as many sips as there are hands in the room." },
-      { name: "Group Selfie", instruction: "Take a group selfie together." },
-      { name: "Fast Hands", instruction: "First player to take a sip gives 4 drinks total to others." },
-      { name: "Matching Drink Check", instruction: "Everyone drinking the same beverage as you drinks 1. If nobody matches, you drink 1." },
-      { name: "Name Length Ladder", instruction: "Compare first names only. Longest drinks 3. Shortest gives 1." },
-      { name: "Birthday Roulette", instruction: "Nearest upcoming birthday gives 2. Farthest drinks 2." },
-      { name: "Latest Google Search", instruction: "Everyone shows their most recent Google search." },
-      { name: "Five-Word Movie Pitch", instruction: "Describe a movie in exactly five words. First correct guess gives 4. If nobody guesses, you drink 2." },
-      { name: "Drinking Pot (d20)", instruction: "Everyone commits 1-6 drinks to the pot. Then everyone rolls a d20; the lowest roll drinks the entire pot. If there is a tie for lowest, tied players re-roll until one loser remains." },
-      { name: "Share a Secret", instruction: "Everyone shares one secret. If your secret is voted lame, drink 1." },
-      { name: "On Your Feet!", instruction: "Everyone stands up. Last one standing drinks 1." },
-      { name: "Hear Me Out", instruction: "Everyone reveals their 'hear me out' crush." },
-      { name: "Two Truths and a Lie", instruction: "Say two truths and one lie. Everyone that guesses the lie correctly gives 1." },
-      { name: "Unpopular Opinion", instruction: "Share one unpopular opinion. If nobody agrees, drink 1. If everyone agrees, drink 3." },
-      { name: "Silent Agreement", instruction: "State one opinion. Everyone who agrees drinks 1. No discussion." },
-      { name: "Never Have I Ever", instruction: "Say 'Never have I ever...' and finish it. Anyone who has done it drinks 1, including you." },
-      { name: "First Impression", instruction: "Everyone says one word about their first impression of you. Group picks the most accurate; that player gives 3." },
+      {
+        name: "The Bill",
+        setup: "The table owes 8 drinks. Everyone secretly picks 0–4 and reveals their number with their fingers.",
+        outcomes: [
+          { condition: "Total is at least 8", who: "Everyone", kind: "drink", amount: "their own number" },
+          { condition: "Total is below 8", who: "Each player with the lowest number", kind: "drink", amount: 4 }
+        ]
+      },
+      {
+        name: "Trickle Down",
+        setup: "Pick the first recipient, then pass the drinks along the chain. Nobody can be picked twice.",
+        outcomes: [
+          { who: "You", kind: "give", text: "Give 3 to the first recipient" },
+          { who: "First recipient", kind: "give", text: "Give 2 to someone else" },
+          { who: "Second recipient", kind: "give", text: "Give 1" }
+        ],
+        minPlayers: 3
+      },
+      {
+        name: "Waterfall",
+        setup: "Starting with you, everyone begins drinking. Each other player can stop only after the person on their right stops. You may stop any time."
+      },
+      {
+        name: "Trivia Master",
+        setup: "You ask a trivia question.",
+        outcomes: [
+          { condition: "Someone answers wrong", who: "That player", kind: "drink", amount: 1 },
+          { condition: "Someone answers right", who: "First to answer right", kind: "give", amount: 3 }
+        ]
+      },
+      {
+        name: "Group RPS",
+        setup: "Play Rock, Paper, Scissors as a group. Eliminate losing signs until one winner remains. Replay ties and three-way results.",
+        outcomes: [
+          { who: "Winner", kind: "give", amount: "1 per player" }
+        ]
+      },
+      {
+        name: "Categories",
+        setup: "Pick a category and go clockwise naming items.",
+        outcomes: [
+          { condition: "Someone repeats, pauses, or misses", who: "That player", kind: "drink", amount: 2 }
+        ]
+      },
+      {
+        name: "Pick a Side",
+        previousName: "This or That?",
+        setup: "You choose two options. Everyone picks a side at the same time.",
+        outcomes: [
+          { condition: "Everyone has picked", who: "Each player in the minority", kind: "drink", amount: 1 }
+        ]
+      },
+      {
+        name: "Overrated / Underrated",
+        setup: "Pick a thing, not a person, and have everyone vote overrated or underrated.",
+        outcomes: [
+          { condition: "Everyone has voted", who: "Each player in the minority", kind: "drink", amount: 2 }
+        ]
+      },
+      {
+        name: "Color Call",
+        setup: "Call out a color.",
+        outcomes: [
+          { condition: "Some players aren't wearing it", who: "Each of them", kind: "drink", amount: 1 }
+        ]
+      },
+      {
+        name: "Fast Color Call",
+        setup: "Call out a color or material. Everyone races to touch something that matches.",
+        outcomes: [
+          { condition: "Everyone has touched one", who: "Last to touch one", kind: "drink", amount: 2 }
+        ]
+      },
+      {
+        name: "Reverse Waterfall",
+        setup: "Everyone starts drinking.",
+        outcomes: [
+          { condition: "Any time", who: "You", text: "May stop drinking" },
+          { condition: "After you stop", who: "Right neighbor", text: "May stop, and so on around the table" }
+        ]
+      },
+      {
+        name: "Last Letter Chain",
+        setup: "Pick a category and go clockwise. Each item must start with the last letter of the previous item.",
+        outcomes: [
+          { condition: "Someone repeats or misses", who: "That player", kind: "drink", amount: 2 }
+        ]
+      },
+      {
+        name: "Lowest Fingers",
+        setup: "Everyone secretly chooses 0–5 fingers. Reveal together. Sharing the lowest number means drinking 3.",
+        outcomes: [
+          { condition: "Hands are revealed", who: "Each player with the lowest number", kind: "drink", amount: 2 },
+          { condition: "Numbers match", who: "Each matching player", kind: "drink", amount: "1 extra" }
+        ]
+      },
+      {
+        name: "Glance & Sip",
+        setup: "On 3, everyone looks at a player of their choice.",
+        outcomes: [
+          { condition: "Looks are counted", who: "Each player with the most looks", kind: "drink", amount: 3 }
+        ]
+      },
+      { name: "Show Most Recent Picture", setup: "Everyone shows their most recent picture." },
+      {
+        name: "Race to the Bottom",
+        setup: "Everyone races to finish their drink.",
+        outcomes: [
+          { condition: "Everyone has finished", who: "Last to finish", kind: "shot" }
+        ]
+      },
+      {
+        name: "Hands Up",
+        setup: "Raise a hand. Everyone else does the same.",
+        outcomes: [
+          { condition: "All hands are up", who: "Last to raise a hand", kind: "drink", amount: "1 per hand in the room" }
+        ]
+      },
+      { name: "Group Selfie", setup: "Take a group selfie together." },
+      {
+        name: "Fast Hands",
+        setup: "Everyone races to drink from their glass.",
+        outcomes: [
+          { condition: "Someone drinks", who: "First to drink", kind: "give", text: "Give 4 to other players" }
+        ]
+      },
+      {
+        name: "Matching Drink Check",
+        setup: "Compare everyone’s beverage with yours.",
+        outcomes: [
+          { condition: "Others have the same beverage", who: "Each of them", kind: "drink", amount: 1 },
+          { condition: "Nobody matches", who: "You", kind: "drink", amount: 1 }
+        ]
+      },
+      {
+        name: "Name Length Ladder",
+        setup: "Compare first names only.",
+        outcomes: [
+          { who: "Player with the longest first name", kind: "drink", amount: 3 },
+          { who: "Player with the shortest first name", kind: "give", amount: 1 }
+        ]
+      },
+      {
+        name: "Birthday Roulette",
+        setup: "Compare birthdays.",
+        outcomes: [
+          { who: "Player with the next birthday", kind: "give", amount: 2 },
+          { who: "Player whose birthday is furthest away", kind: "drink", amount: 2 }
+        ]
+      },
+      { name: "Latest Google Search", setup: "Everyone shows their most recent Google search." },
+      {
+        name: "Five-Word Movie Pitch",
+        setup: "Describe a movie in exactly 5 words.",
+        outcomes: [
+          { condition: "Someone guesses it", who: "First to guess it", kind: "give", amount: 4 },
+          { condition: "Nobody guesses it", who: "You", kind: "drink", amount: 2 }
+        ]
+      },
+      {
+        name: "Drinking Pot",
+        previousName: "Drinking Pot (d20)",
+        setup: "Everyone commits 1–6 drinks to the pot, then rolls a d20. Tied lowest rolls reroll until one loser remains.",
+        outcomes: [
+          { condition: "Everyone has rolled", who: "Lowest roller", kind: "drink", amount: "the pot" }
+        ],
+        tool: "dice"
+      },
+      {
+        name: "Share a Secret",
+        setup: "Everyone shares one secret.",
+        outcomes: [
+          { condition: "The group votes a secret lame", who: "Player who shared it", kind: "drink", amount: 1 }
+        ]
+      },
+      {
+        name: "On Your Feet!",
+        setup: "On 3, everyone stands up.",
+        outcomes: [
+          { condition: "Everyone is standing", who: "Last to stand up", kind: "drink", amount: 1 }
+        ]
+      },
+      { name: "Hear Me Out", setup: "Everyone reveals their 'hear me out' crush." },
+      {
+        name: "Two Truths and a Lie",
+        setup: "Say two truths and one lie. Everyone guesses the lie.",
+        outcomes: [
+          { condition: "You reveal the lie", who: "Each correct guesser", kind: "give", amount: 1 }
+        ]
+      },
+      {
+        name: "Unpopular Opinion",
+        setup: "Share one unpopular opinion.",
+        outcomes: [
+          { condition: "Nobody agrees", who: "You", kind: "drink", amount: 1 },
+          { condition: "Everyone agrees", who: "You", kind: "drink", amount: 3 }
+        ]
+      },
+      {
+        name: "Silent Agreement",
+        setup: "State one opinion. No discussion.",
+        outcomes: [
+          { condition: "Others agree", who: "Each of them", kind: "drink", amount: 1 }
+        ]
+      },
+      {
+        name: "Never Have I Ever",
+        setup: "Say 'Never have I ever...' and finish it.",
+        outcomes: [
+          { condition: "Anyone has done it, you included", who: "Each player who has", kind: "drink", amount: 1 }
+        ]
+      },
+      {
+        name: "First Impression",
+        setup: "Everyone says one word about their first impression of you. The group picks the most accurate.",
+        outcomes: [
+          { condition: "The group picks one", who: "Player who said it", kind: "give", amount: 3 }
+        ]
+      },
       {
         name: "Most Drinks Guess",
-        instruction: "Everyone guesses who has taken the most drinks. Check Stats. Correct guesses may each give 1.",
+        setup: "Everyone guesses who has taken the most drinks. Check Stats.",
+        tool: "stats",
+        outcomes: [
+          { condition: "Stats are checked", who: "Each correct guesser", kind: "give", text: "May give 1" }
+        ],
         leaderboardTopic: "drinks_taken_max"
       },
-      { name: "Cringe Archive", instruction: "Everyone shares one cringe moment." },
-      { name: "Roast Circle", instruction: "Everyone roasts themselves in one sentence. You pick the weakest; they drink 2." },
-      { name: "Room Alias", instruction: "Describe an object in the room without saying its name. First correct guess gives 2." },
-      { name: "Instant Opinion", instruction: "Name a topic. Everyone instantly gives a one-word opinion. Anyone silent drinks 3." },
-      { name: "One's Gotta Go", instruction: "Name 3 things in one category. Everyone points to one to remove. Minority choice drinks 1." },
-      { name: "Bet the Number", instruction: "Ask a numeric question. Everyone guesses once. Closest without going over gives 3. Over drinks 1. If all go over, everyone drinks 1." },
-      { name: "Guess My Score", instruction: "Name something and secretly rate it from 1 to 10. Everyone guesses the rating. Exact guess: give 3. Farthest guess: drink 2.", minPlayers: 2 },
-      { name: "Spot the Difference", instruction: "Pick a player and have them close their eyes. Change one thing on the table, then they open their eyes. They get one guess at what changed. Right: they give 2. Wrong: they drink 2.", minPlayers: 2 },
-      { name: "Rhyme Crime", instruction: "Pick a word. Going clockwise, everyone takes turns saying a word that rhymes with it. First to repeat, miss or hesitate drinks 3.", minPlayers: 2 },
-      { name: "Chaos Referendum", instruction: "Group vote together: either everybody drinks 6 OR everybody takes a Penalty card.", action: ACTION_CODES.CHAOS_REFERENDUM_GROUP },
-      { name: "Song Association", instruction: "You say one word. First to sing a lyric containing that word gives 3." },
-      { name: "Flirting Style", instruction: "Everyone describes their flirting style in 3 words. Group picks the cringiest answer; that player drinks 2." },
-      { name: "Cancel Confession", instruction: "Everyone shares one reason they could get cancelled. Group votes for the most believable confession; that player gives 2 drinks." },
-      { name: "Majority Rules", instruction: "Ask a yes/no question. Minority side drinks 2." },
-      { name: "Silent Lineup", instruction: "Line up by birth month without speaking. If your group breaks silence, everyone drinks 1." },
-      { name: "Lightning Category", instruction: "Pick a category. Go around fast; first blank, repeat, or long pause drinks 2." },
-      { name: "Common Ground", instruction: "Everyone quickly says one thing they did this week. Anyone whose answer matches someone else's drinks 1." },
-      { name: "Tempo Tap", instruction: "Start a table tap rhythm. First player to break rhythm drinks 2." },
+      { name: "Cringe Archive", setup: "Everyone shares one cringe moment." },
+      {
+        name: "Roast Circle",
+        setup: "Everyone roasts themselves in one sentence. You pick the weakest roast.",
+        outcomes: [
+          { condition: "You pick the weakest one", who: "Player who said it", kind: "drink", amount: 2 }
+        ]
+      },
+      {
+        name: "Room Alias",
+        setup: "Describe an object in the room without saying its name.",
+        outcomes: [
+          { condition: "Someone guesses it", who: "First to guess it", kind: "give", amount: 2 }
+        ]
+      },
+      {
+        name: "Instant Opinion",
+        setup: "Name a topic. Everyone instantly gives a one-word opinion.",
+        outcomes: [
+          { condition: "Someone stays silent", who: "That player", kind: "drink", amount: 3 }
+        ]
+      },
+      {
+        name: "One's Gotta Go",
+        setup: "Name 3 things in one category. Everyone points to one to remove.",
+        outcomes: [
+          { condition: "Everyone has pointed", who: "Each player in the minority", kind: "drink", amount: 1 }
+        ]
+      },
+      {
+        name: "Bet the Number",
+        setup: "Ask a numeric question. Everyone guesses once. If everyone goes over, nobody gives.",
+        outcomes: [
+          { condition: "Someone is closest without going over", who: "That player", kind: "give", amount: 3 },
+          { condition: "Some players go over", who: "Each of them", kind: "drink", amount: 1 }
+        ]
+      },
+      {
+        name: "Guess My Score",
+        setup: "Name something and secretly rate it from 1 to 10. Everyone guesses the rating.",
+        outcomes: [
+          { condition: "Someone is exact", who: "Each exact guesser", kind: "give", amount: 3 },
+          { condition: "Some guesses are wrong", who: "Each guesser farthest off", kind: "drink", amount: 2 }
+        ],
+        minPlayers: 2
+      },
+      {
+        name: "Spot the Difference",
+        setup: [
+          "Pick a guesser. They close their eyes while you change one thing on the table.",
+          "The guesser opens their eyes and gets one guess at what changed."
+        ],
+        outcomes: [
+          { condition: "Guesser is right", who: "Guesser", kind: "give", amount: 2 },
+          { condition: "Guesser is wrong", who: "Guesser", kind: "drink", amount: 2 }
+        ],
+        minPlayers: 2
+      },
+      {
+        name: "Rhyme Crime",
+        setup: "Pick a word. Going clockwise, everyone takes turns saying a word that rhymes with it.",
+        outcomes: [
+          { condition: "Someone repeats, misses, or hesitates", who: "That player", kind: "drink", amount: 3 }
+        ],
+        minPlayers: 2
+      },
+      {
+        name: "Chaos Referendum",
+        setup: "Vote as a group for Drink or Penalty, then select the result.",
+        outcomes: [
+          { condition: "Drink wins", who: "Everyone", kind: "drink", amount: 5 },
+          { condition: "Penalty wins", who: "Everyone", text: "Draw a Penalty card" }
+        ],
+        action: ACTION_CODES.CHAOS_REFERENDUM_GROUP
+      },
+      {
+        name: "Song Association",
+        setup: "You say one word.",
+        outcomes: [
+          { condition: "Someone sings a lyric with the word", who: "First to sing one", kind: "give", amount: 3 }
+        ]
+      },
+      {
+        name: "Flirting Style",
+        setup: "Everyone describes their flirting style in 3 words. The group picks the cringiest answer.",
+        outcomes: [
+          { condition: "The group picks one", who: "Player who said it", kind: "drink", amount: 2 }
+        ]
+      },
+      {
+        name: "Cancel Confession",
+        setup: "Everyone shares one reason they could get cancelled. The group votes for the most believable confession.",
+        outcomes: [
+          { condition: "The group picks one", who: "Player who said it", kind: "give", amount: 2 }
+        ]
+      },
+      {
+        name: "Majority Rules",
+        setup: "Ask a yes/no question. Everyone votes.",
+        outcomes: [
+          { condition: "Everyone has voted", who: "Each player in the minority", kind: "drink", amount: 2 }
+        ]
+      },
+      {
+        name: "Silent Lineup",
+        setup: "Line up by birth month without speaking.",
+        outcomes: [
+          { condition: "The group breaks the silence", who: "Everyone", kind: "drink", amount: 1 }
+        ]
+      },
+      {
+        name: "Lightning Category",
+        setup: "Pick a category. Go around fast.",
+        outcomes: [
+          { condition: "Someone blanks, repeats, or pauses too long", who: "That player", kind: "drink", amount: 2 }
+        ]
+      },
+      {
+        name: "Common Ground",
+        setup: "Everyone quickly says one thing they did this week.",
+        outcomes: [
+          { condition: "Answers match", who: "Each matching player", kind: "drink", amount: 1 }
+        ]
+      },
+      {
+        name: "Tempo Tap",
+        setup: "Tap a rhythm on the table. Everyone joins in.",
+        outcomes: [
+          { condition: "Someone breaks the rhythm", who: "First to break it", kind: "drink", amount: 2 }
+        ]
+      },
       {
         name: "Stats Bounty",
-        instruction: "Everyone points to who gave the most drinks. Check Stats. Wrong guess drinks 1.",
+        setup: "Everyone points to who gave the most drinks. Check Stats.",
+        tool: "stats",
+        outcomes: [
+          { condition: "Stats are checked", who: "Each wrong guesser", kind: "drink", amount: 1 }
+        ],
         leaderboardTopic: "drinks_given_max"
       },
-      { name: "Moral Dilemma", instruction: "Create a harmless moral dilemma with two choices. Everyone chooses at the same time; the minority drinks 1." },
-      { name: "Get Away With It", instruction: "Everyone names something you get away with that they never could. Choose the most accurate answer; that player gives 2." },
-      { name: "Underrated Trait", instruction: "Everyone names one thing they appreciate about you that others might overlook." },
-      { name: "Dream Headline", instruction: "Everyone invents a news alert that would make the player on their left extremely happy." },
-      { name: "Dating Warning", instruction: "Everyone gives one warning to someone considering dating you. Choose the most accurate answer; that player gives 2." },
-      { name: "Bad Influence", instruction: "Everyone names one habit, phrase, or interest they picked up from you. Choose the most accurate answer; that player gives 2." },
-      { name: "Mystery Trait", instruction: "Everyone names one thing about you they will never understand." },
-      { name: "Different Taste", instruction: "Everyone names something they love but expect you to hate. Anyone whose choice you actually like drinks 1." },
-      { name: "Fake Awards", instruction: "Everyone gives the player on their left an award based on tonight." },
-      { name: "Finger Gun", instruction: "First player to point at someone and shout 'Bang!' shoots them. The target drinks 3." },
-      { name: "Count to Twenty", instruction: "Count to 20 as a group. Everyone who spoke at once drinks 3. (max 3 attempts)." },
-      { name: "Floor Is Lava", instruction: "Last player with feet off the floor drinks 4." },
-      { name: "Sacrifice", instruction: "The group has 10 seconds to agree on one player to drink 6. No agreement: everyone drinks 3." },
-      { name: "Highest Alone", instruction: "Everyone shows 1-5 fingers. Matching numbers drink 2. The highest unmatched number gives that many." },
-      { name: "Spin the Bottle", instruction: "Spin a bottle. The player it points at drinks as many as there are players in the circle.", minPlayers: 2 },
-      { name: "Trust Fall", instruction: "Everyone secretly chooses Trust or Betray, then reveals at the same time. If everyone chooses Trust, everyone drinks 1. If exactly one player chooses Betray, they give 6. If two or more choose Betray, each of them drinks 6.", minPlayers: 2 },
-      { name: "Coin Royale", instruction: "Everyone calls heads or tails, then flip a coin. Anyone who guessed wrong drinks 1 and is out. Keep flipping with the remaining players until only one is left. The last one standing gives 4. If everyone guesses wrong, flip again with the same players.", minPlayers: 2 },      { name: "Drawing Straws", instruction: "On three, everyone points at who should get an extra turn. Select the player with the most votes. They take an extra turn now, then the regular turn order resumes.", minPlayers: 2, action: ACTION_CODES.DRAWING_STRAWS },
-      { name: "Wheel Party", instruction: "Everyone spins the wheel once and follows their own result." },
-      { name: "Mob Rule", instruction: "Everyone votes: you drink 4 or give 4. The majority decides. Tie: you drink 2.", minPlayers: 2, action: ACTION_CODES.MOB_RULE },
-      { name: "Birth Order", instruction: "Only children drink 2. Oldest siblings give 2. Youngest siblings drink 2. Middle children are safe." },
-      { name: "Weekly Lowlights", instruction: "Everyone shares the worst moment of their week. The group picks the winner, who gives 3.", minPlayers: 2 },
-      { name: "Who's Who", instruction: "Describe a player in three words without naming them. On three, everyone else points at who they think it is. Each correct guesser gives 2. Each wrong guesser drinks 1. If nobody is right, you drink 3.", minPlayers: 2 },
-      { name: "Survival Clock", instruction: "Name something to live without, like your phone, coffee or heating. On three, everyone says how long they'd last. The shortest time drinks 2. The longest has to justify it, and if the others don't buy it, they drink 3.", minPlayers: 2 },
-      { name: "New Law", instruction: "Propose one new law, serious or ridiculous. Everyone votes for or against at once. If it passes, give 3. If it fails, drink 3.", minPlayers: 2 },
-      { name: "Deal Breaker", instruction: 'Describe a perfect partner, job or apartment with one fatal flaw. On three, everyone votes "deal" or "no deal". The minority drinks 2.', minPlayers: 2 },
-      { name: "Ladder", instruction: "Going clockwise, each player drinks 1 more than the previous player, starting with you at 1. On your turn you can take a shot instead, which resets the count to 1. It ends after everyone has had two turns.", minPlayers: 2 },
-      { name: "Countdown", instruction: "Start at 15. Going clockwise, each player lowers the number by 1, 2 or 3 and drinks the amount they took off. Whoever brings it to 0 also takes a shot.", minPlayers: 2 },
-      { name: "Bomb", instruction: 'Secretly pick a number from 1 to 30. Going clockwise, players name a number, and you answer "higher" or "lower". Whoever hits the bomb drinks 5.', minPlayers: 2 },
-      { name: "Hit Me Baby One More Time", instruction: "Starting with you and going clockwise, each player rolls a d12 as many times as they want, adding up the total. Stop whenever you like. Go over 21 and you bust: drink 4. When everyone has played, the highest total gives 5. If the highest total is tied, all tied players give 5.", minPlayers: 2 },
-      { name: "Mulligan", instruction: "Everyone rolls a d12. Starting with you and going clockwise, each player can reroll as many times as they want, but every reroll costs 1 sip. Only your last roll counts. The lowest final roll drinks 4.", minPlayers: 2 },
-      { name: "Weird Flex", instruction: "Name something weird you do. On three, everyone shows thumbs up if they do it too. If nobody does, drink 3. If everyone does, give 3.", minPlayers: 2 },
+      {
+        name: "Moral Dilemma",
+        setup: "Create a harmless moral dilemma with two choices. Everyone chooses at the same time.",
+        outcomes: [
+          { condition: "Everyone has chosen", who: "Each player in the minority", kind: "drink", amount: 1 }
+        ]
+      },
+      {
+        name: "Get Away With It",
+        setup: "Everyone names something you get away with that they never could. Choose the most accurate answer.",
+        outcomes: [
+          { condition: "You pick the most accurate", who: "Player who said it", kind: "give", amount: 2 }
+        ]
+      },
+      { name: "Underrated Trait", setup: "Everyone names one thing they appreciate about you that others might overlook." },
+      { name: "Dream Headline", setup: "Everyone invents a news alert that would make the player on their left extremely happy." },
+      {
+        name: "Dating Warning",
+        setup: "Everyone gives one warning to someone considering dating you. Choose the most accurate answer.",
+        outcomes: [
+          { condition: "You pick the most accurate", who: "Player who said it", kind: "give", amount: 2 }
+        ]
+      },
+      {
+        name: "Bad Influence",
+        setup: "Everyone names one habit, phrase, or interest they picked up from you. Choose the most accurate answer.",
+        outcomes: [
+          { condition: "You pick the most accurate", who: "Player who said it", kind: "give", amount: 2 }
+        ]
+      },
+      { name: "Mystery Trait", setup: "Everyone names one thing about you they will never understand." },
+      {
+        name: "Different Taste",
+        setup: "Everyone names something they love but expect you to hate.",
+        outcomes: [
+          { condition: "You like someone's pick", who: "That player", kind: "drink", amount: 1 }
+        ]
+      },
+      { name: "Fake Awards", setup: "Everyone gives the player on their left an award based on tonight." },
+      {
+        name: "Finger Gun",
+        setup: "On 3, everyone points at someone and shouts 'Bang!'.",
+        outcomes: [
+          { condition: "Someone points and shouts first", who: "Their target", kind: "drink", amount: 3 }
+        ]
+      },
+      {
+        name: "Count to Twenty",
+        setup: "Count to 20 as a group, in no set order. Maximum 3 attempts.",
+        outcomes: [
+          { condition: "Two or more speak at once", who: "Each of them", kind: "drink", amount: 3 }
+        ]
+      },
+      {
+        name: "Floor Is Lava",
+        setup: "Everyone races to get both feet off the floor.",
+        outcomes: [
+          { condition: "Everyone's feet are up", who: "Last to lift both feet", kind: "drink", amount: 4 }
+        ]
+      },
+      {
+        name: "Sacrifice",
+        setup: "Agree as a group on one player.",
+        duration: "10 seconds",
+        tool: "timer",
+        outcomes: [
+          { condition: "Group agrees", who: "Chosen player", kind: "drink", amount: 6 },
+          { condition: "No agreement in time", who: "Everyone", kind: "drink", amount: 3 }
+        ]
+      },
+      {
+        name: "Highest Alone",
+        setup: "Everyone shows 1–5 fingers.",
+        outcomes: [
+          { condition: "Numbers match", who: "Each matching player", kind: "drink", amount: 2 },
+          { condition: "Someone shows the highest unmatched number", who: "That player", kind: "give", amount: "that number" }
+        ]
+      },
+      {
+        name: "Spin the Bottle",
+        setup: "Spin a bottle.",
+        outcomes: [
+          { condition: "The bottle stops", who: "Player it points at", kind: "drink", amount: "1 per player in the circle" }
+        ],
+        minPlayers: 2
+      },
+      {
+        name: "Trust Fall",
+        setup: "Everyone secretly chooses Trust or Betray, then reveals at the same time.",
+        outcomes: [
+          { condition: "Everyone chooses Trust", who: "Everyone", kind: "drink", amount: 1 },
+          { condition: "Exactly one player chooses Betray", who: "That player", kind: "give", amount: 6 },
+          { condition: "Two or more players choose Betray", who: "Each betrayer", kind: "drink", amount: 6 }
+        ],
+        minPlayers: 2
+      },
+      {
+        name: "Coin Royale",
+        setup: [
+          "Everyone calls heads or tails, then flip a coin.",
+          "Keep flipping with the remaining players until only one is left. If everyone guesses wrong, flip again with the same players."
+        ],
+        tool: "coin-flip",
+        outcomes: [
+          { condition: "The coin lands", who: "Each wrong guesser", kind: "drink", text: "Drink 1 and sit out" },
+          { condition: "One player is left", who: "That player", kind: "give", amount: 4 }
+        ],
+        minPlayers: 2
+      },
+      {
+        name: "Drawing Straws",
+        setup: "On 3, everyone points at who should get an extra turn. Select the player with the most votes. The regular turn order resumes afterwards.",
+        outcomes: [
+          { condition: "Votes are counted", who: "Player with the most votes", text: "Take an extra turn now" }
+        ],
+        minPlayers: 2,
+        action: ACTION_CODES.DRAWING_STRAWS
+      },
+      {
+        name: "Wheel Party",
+        setup: "Everyone spins the wheel once and follows their own result.",
+        tool: "spin-wheel"
+      },
+      {
+        name: "Mob Rule",
+        setup: "Everyone votes on whether you drink or give. Select the majority result. On a tie, choose Drink and drink 2.",
+        outcomes: [
+          { condition: "Drink wins", who: "You", kind: "drink", amount: 4 },
+          { condition: "Give wins", who: "You", kind: "give", amount: 4 }
+        ],
+        minPlayers: 2,
+        action: ACTION_CODES.MOB_RULE
+      },
+      {
+        name: "Birth Order",
+        outcomes: [
+          { who: "Each only child", kind: "drink", amount: 2 },
+          { who: "Each oldest sibling", kind: "give", amount: 2 },
+          { who: "Each youngest sibling", kind: "drink", amount: 2 },
+          { who: "Each middle child", text: "Safe" }
+        ]
+      },
+      {
+        name: "Weekly Lowlights",
+        setup: "Everyone shares the worst moment of their week. The group picks the winner.",
+        outcomes: [
+          { condition: "The group picks one", who: "Player who shared it", kind: "give", amount: 3 }
+        ],
+        minPlayers: 2
+      },
+      {
+        name: "Who's Who",
+        setup: "Describe a player in 3 words without naming them. On 3, everyone else points at who they think it is.",
+        outcomes: [
+          { condition: "Some players guess right", who: "Each of them", kind: "give", amount: 2 },
+          { condition: "Some players guess wrong", who: "Each of them", kind: "drink", amount: 1 },
+          { condition: "Nobody guesses right", who: "You", kind: "drink", amount: 3 }
+        ],
+        minPlayers: 2
+      },
+      {
+        name: "Survival Clock",
+        setup: "Name something to live without, like your phone, coffee or heating. On 3, everyone says how long they’d last. The player with the longest time has to justify it.",
+        outcomes: [
+          { condition: "Everyone has answered", who: "Player with the shortest time", kind: "drink", amount: 2 },
+          { condition: "The others do not buy the explanation", who: "Player with the longest time", kind: "drink", amount: 3 }
+        ],
+        minPlayers: 2
+      },
+      {
+        name: "New Law",
+        setup: "Propose one new law, serious or ridiculous. Everyone votes for or against at once.",
+        outcomes: [
+          { condition: "Law passes", who: "You", kind: "give", amount: 3 },
+          { condition: "Law fails", who: "You", kind: "drink", amount: 3 }
+        ],
+        minPlayers: 2
+      },
+      {
+        name: "Deal Breaker",
+        setup: "Describe a perfect partner, job or apartment with one fatal flaw. On 3, everyone votes \"deal\" or \"no deal\".",
+        outcomes: [
+          { condition: "Everyone has voted", who: "Each player in the minority", kind: "drink", amount: 2 }
+        ],
+        minPlayers: 2
+      },
+      {
+        name: "Ladder",
+        previousName: "Ladder (2 Turns)",
+        setup: "Take turns clockwise, starting with you. Any player may choose Shot instead on their own turn. A Shot resets the count to 1.",
+        duration: "2 turns per player",
+        outcomes: [
+          { condition: "You start", who: "You", kind: "drink", amount: 1 },
+          { condition: "The ladder continues", who: "Next player", kind: "drink", amount: "1 more than the previous player" },
+          { condition: "Someone chooses Shot", who: "That player", kind: "shot" }
+        ],
+        minPlayers: 2
+      },
+      {
+        name: "Countdown",
+        setup: "Start at 15. Going clockwise, each player lowers the number by 1, 2 or 3.",
+        outcomes: [
+          { condition: "Someone lowers the number", who: "That player", kind: "drink", amount: "the amount they took off" },
+          { condition: "Someone hits 0", who: "That player", kind: "shot" }
+        ],
+        minPlayers: 2
+      },
+      {
+        name: "Bomb",
+        setup: "Secretly pick a number from 1 to 30. Going clockwise, players name a number, and you answer \"higher\" or \"lower\".",
+        outcomes: [
+          { condition: "Someone names your number", who: "That player", kind: "drink", amount: 5 }
+        ],
+        minPlayers: 2
+      },
+      {
+        name: "Hit Me Baby One More Time",
+        setup: "Starting with you and going clockwise, each player rolls a d12 and adds up their rolls. Each player can stop whenever they like.",
+        tool: "dice",
+        outcomes: [
+          { condition: "Someone goes over 21", who: "That player", kind: "drink", text: "Drink 4 and drop out of the running" },
+          { condition: "Everyone has played", who: "Each player with the highest total of 21 or less", kind: "give", amount: 5 }
+        ],
+        minPlayers: 2
+      },
+      {
+        name: "Mulligan",
+        setup: [
+          "Everyone rolls a d12.",
+          "Starting with you and going clockwise, each player can reroll as many times as they want. Only each roller’s last roll counts."
+        ],
+        tool: "dice",
+        outcomes: [
+          { condition: "For each reroll", who: "Player who rerolls", kind: "drink", text: "Take 1 sip" },
+          { condition: "Everyone is done", who: "Player with the lowest final roll", kind: "drink", amount: 4 }
+        ],
+        minPlayers: 2
+      },
+      {
+        name: "Weird Flex",
+        setup: "Name something weird you do. On 3, everyone shows thumbs up if they do it too.",
+        outcomes: [
+          { condition: "Nobody does it too", who: "You", kind: "drink", amount: 3 },
+          { condition: "Everyone does it too", who: "You", kind: "give", amount: 3 }
+        ],
+        minPlayers: 2
+      },
 
     ]
   },
@@ -297,400 +1350,1047 @@ export const gameData = {
     subcategories: [
       {
         name: "Inflation",
-        instruction: "For 4 turns, every Drink and Give amount is 1 higher.",
+        previousName: "Inflation (4 Turns)",
+        duration: 4,
+        outcomes: [
+          { condition: "Anyone drinks or gives", who: "That player", text: "Add 1 to the amount" }
+        ],
         effect: { type: EFFECT_TYPES.INFLATION, turns: 4, global: true }
       },
-      { name: "Hitman", instruction: "Secretly write down a target. If someone else makes that player drink before your next turn, give 4. If not, drink 4." },
-      { name: "Four or Fate", instruction: "Drink 4, or roll a d8 and drink the result." },
-      { name: "Feeling Lucky?", instruction: "Roll a d12 as many times as you want, adding up the total. Stop at 18–21 and give 4. End up under 18 or over 21 and drink 4." },
-      { name: "Safe or Spicy", instruction: "Choose one: give 3, or flip a coin. Heads: give 6. Tails: drink 6." },
+      {
+        name: "Hitman",
+        setup: "Secretly write down a target. Before your next turn, get another player to make them drink.",
+        duration: "Until your next turn",
+        outcomes: [
+          { condition: "Someone else makes the target drink in time", who: "You", kind: "give", amount: 4 },
+          { condition: "Otherwise", who: "You", kind: "drink", amount: 4 }
+        ]
+      },
+      {
+        name: "Four or Fate",
+        setup: "Choose a fixed amount or roll a d8.",
+        tool: "dice",
+        outcomes: [
+          { condition: "Choose the fixed amount", who: "You", kind: "drink", amount: 4 },
+          { condition: "Choose the roll", who: "You", kind: "drink", amount: "the result" }
+        ]
+      },
+      {
+        name: "Feeling Lucky?",
+        setup: "Roll a d12 as many times as you want and add up the rolls.",
+        tool: "dice",
+        outcomes: [
+          { condition: "You stop at 18–21", who: "You", kind: "give", amount: 4 },
+          { condition: "You end below 18 or above 21", who: "You", kind: "drink", amount: 4 }
+        ]
+      },
+      {
+        name: "Safe or Spicy",
+        setup: "Choose Give 3 or flip a coin.",
+        tool: "coin-flip",
+        outcomes: [
+          { condition: "Choose the fixed amount", who: "You", kind: "give", amount: 3 },
+          { condition: "The coin lands heads", who: "You", kind: "give", amount: 6 },
+          { condition: "The coin lands tails", who: "You", kind: "drink", amount: 6 }
+        ]
+      },
       {
         name: "Pressure Cooker",
-        instruction: "A pot starts at 1 and grows by 1 every turn. On their own turn, any player can open it and flip a coin: heads, give the pot; tails, drink it. If nobody opens it within 7 turns, the last player drinks it.",
+        previousName: "Pressure Cooker (7 Turns)",
+        setup: "Start the pot at 1 and add 1 every turn. On their own turn, any player may open the pot and flip a coin.",
+        duration: 7,
+        tool: "coin-flip",
+        outcomes: [
+          { condition: "Opener flips heads", who: "Opener", kind: "give", amount: "the pot" },
+          { condition: "Opener flips tails", who: "Opener", kind: "drink", amount: "the pot" },
+          { condition: "The pot stays closed until time runs out", who: "Player on the last turn", kind: "drink", amount: "the pot" }
+        ],
         effect: { type: EFFECT_TYPES.PRESSURE_COOKER, turns: 7, global: true }
       },
-      { name: "Second Opinion", instruction: "Spin the wheel. You may drink 3 to spin again and keep the second result." },
-      { name: "Wheel Veto", instruction: "Spin the wheel. Any one player may veto the result. If someone does, they spin instead and perform the new result. Otherwise, follow your original result.", minPlayers: 2 },
-      { name: "Witching Hour", instruction: "If it's after midnight, everybody drinks 3. If not, you give 3." },
-      { name: "Skip the Line", instruction: "Skip the next player's turn. They give 16 as compensation.", action: ACTION_CODES.SKIP_THE_LINE },
-      { name: "Card Swap", instruction: "Pick a player. You draw their next card, and they draw yours.", action: ACTION_CODES.CARD_SWAP },
-      { name: "Snake Eyes", instruction: "Roll two d6. Double ones: everyone else drinks 6. Any other double: give 6. Otherwise, drink 2." },
-      { name: "Pocket Tax", instruction: "Everybody drinks as many as the number of items they hold.", action: ACTION_CODES.POCKET_TAX },
-      { name: "Odds Drink", instruction: "Roll 1-10. Odd result: you drink that many. Even result: you give that many." },
-      { name: "Even Drink", instruction: "Roll 1-10. Even result: you drink that many. Odd result: you give that many." },
-      { name: "Odds Give", instruction: "Roll 1-10. Odd result: you give that many. Even result: you drink that many." },
-      { name: "Even Give", instruction: "Roll 1-10. Even result: you give that many. Odd result: you drink that many." },
-      { name: "Mini King", instruction: "Everyone adds to the King's Cup. You drink the King's Cup." },
-      { name: "Everybody Drink", instruction: "Everybody drinks 1 and clinks glasses.", action: ACTION_CODES.EVERYBODY_DRINK_CLINK },
-      { name: "Double Social", instruction: "Everyone drinks two." },
-      { name: "Youngest Drinks", instruction: "The youngest player drinks 1." },
-      { name: "Respect Your Elders", instruction: "The oldest player drinks 1." },
-      { name: "Shield Check", instruction: "If you hold any item, give 2. If you hold none, drink 2.", itemRelated: true },
-      { name: "Crowd Tax", instruction: "If there are 6+ players, everybody drinks 2. Otherwise, everybody drinks 1." },
       {
-        name: "Quick Notification Curse (6 Turns)",
-        instruction: "For the next 6 turns, if your phone gets a notification, you drink 1.",
-        effect: { type: EFFECT_TYPES.NOTIFICATION_CURSE, turns: 6 }
+        name: "Second Opinion",
+        setup: "Spin the wheel.",
+        tool: "spin-wheel",
+        outcomes: [
+          { condition: "Keep the first spin", who: "You", text: "Take the first result" },
+          { condition: "Choose a second spin", who: "You", kind: "drink", text: "Drink 3, spin again, and keep the new result" }
+        ]
       },
       {
-        name: "Short Lie Mode (2 Turns)",
-        instruction: "Choose one player (you may choose yourself). For the next 2 turns, they may speak only lies. Truth = drink 2.",
-        effect: { type: EFFECT_TYPES.LIE_MODE, turns: 2, needsTarget: true }
+        name: "Wheel Veto",
+        setup: "Spin the wheel. One player may veto the result.",
+        tool: "spin-wheel",
+        outcomes: [
+          { condition: "Someone vetoes the result", who: "Player who vetoed", text: "Spin again and perform the new result" },
+          { condition: "Nobody vetoes the result", who: "You", text: "Perform the original result" }
+        ],
+        minPlayers: 2
       },
       {
-        name: "Double Drinks Sprint (3 Turns)",
-        instruction: "For the next 3 turns, every drink amount you take is doubled.",
-        effect: { type: EFFECT_TYPES.DOUBLE_DRINKS, turns: 3 }
+        name: "Witching Hour",
+        outcomes: [
+          { condition: "It's after midnight", who: "Everyone", kind: "drink", amount: 3 },
+          { condition: "Otherwise", who: "You", kind: "give", amount: 3 }
+        ]
       },
       {
-        name: "Quick King's Tax (4 Turns)",
-        instruction: "Choose a temporary king for 4 turns (you may choose yourself). Anyone interrupting the king drinks 2.",
-        effect: { type: EFFECT_TYPES.KINGS_TAX, turns: 4, needsTarget: true }
+        name: "Skip the Line",
+        setup: "Skip the next player’s turn.",
+        outcomes: [
+          { who: "Skipped player", kind: "give", amount: 16 }
+        ],
+        action: ACTION_CODES.SKIP_THE_LINE
       },
       {
-        name: "Third Person (4 Turns)",
-        instruction: "Choose a player. For 4 turns, they must refer to themselves in the third person. Fail = drink 3.",
+        name: "Card Swap",
+        setup: "Pick another player, then choose one of two hands. The other hand goes to that player.",
+        outcomes: [
+          { who: "You", text: "Draw your chosen hand on your next turn" },
+          { who: "Chosen player", text: "Draw the other hand on their next turn" }
+        ],
+        action: ACTION_CODES.CARD_SWAP
+      },
+      {
+        name: "Snake Eyes",
+        setup: "Roll 2 d6.",
+        tool: "dice",
+        outcomes: [
+          { condition: "You roll two 1s", who: "Everyone else", kind: "drink", amount: 6 },
+          { condition: "You roll any other double", who: "You", kind: "give", amount: 6 },
+          { condition: "You roll no double", who: "You", kind: "drink", amount: 2 }
+        ]
+      },
+      {
+        name: "Pocket Tax",
+        outcomes: [
+          { who: "Each player", kind: "drink", amount: "1 per item they hold" }
+        ],
+        action: ACTION_CODES.POCKET_TAX,
+        itemRelated: true
+      },
+      {
+        name: "Odds Drink",
+        setup: "Roll 1–10.",
+        tool: "dice",
+        outcomes: [
+          { condition: "The result is odd", who: "You", kind: "drink", amount: "the result" },
+          { condition: "The result is even", who: "You", kind: "give", amount: "the result" }
+        ]
+      },
+      {
+        name: "Even Drink",
+        setup: "Roll 1–10.",
+        tool: "dice",
+        outcomes: [
+          { condition: "The result is even", who: "You", kind: "drink", amount: "the result" },
+          { condition: "The result is odd", who: "You", kind: "give", amount: "the result" }
+        ]
+      },
+      miniKing,
+      {
+        name: "Everybody Drink",
+        setup: "Clink glasses.",
+        outcomes: [
+          { who: "Everyone", kind: "drink", amount: 1 }
+        ],
+        action: ACTION_CODES.EVERYBODY_DRINK_CLINK
+      },
+      {
+        name: "Double Social",
+        outcomes: [
+          { who: "Everyone", kind: "drink", amount: 2 }
+        ]
+      },
+      {
+        name: "Youngest Drinks",
+        outcomes: [
+          { who: "Youngest player", kind: "drink", amount: 1 }
+        ]
+      },
+      {
+        name: "Respect Your Elders",
+        outcomes: [
+          { who: "Oldest player", kind: "drink", amount: 1 }
+        ]
+      },
+      {
+        name: "Shield Check",
+        outcomes: [
+          { condition: "You hold at least one item", who: "You", kind: "give", amount: 2 },
+          { condition: "You hold no items", who: "You", kind: "drink", amount: 2 }
+        ],
+        itemRelated: true
+      },
+      {
+        name: "Crowd Tax",
+        outcomes: [
+          { condition: "There are 6 or more players", who: "Everyone", kind: "drink", amount: 2 },
+          { condition: "There are fewer than 6 players", who: "Everyone", kind: "drink", amount: 1 }
+        ]
+      },
+      {
+        name: "Third Person",
+        previousName: "Third Person (4 Turns)",
+        setup: "Choose a target. The target must refer to themselves in the third person.",
+        duration: 4,
+        outcomes: [
+          { condition: "Target slips out of third person", who: "Target", kind: "drink", amount: 3 }
+        ],
         effect: { type: EFFECT_TYPES.THIRD_PERSON, turns: 4, needsTarget: true }
       },
       {
         name: "Library Rules",
-        instruction: "Choose a player. For 4 turns, they may only whisper. Normal voice = drink 3.",
+        previousName: "Library Rules (4 Turns)",
+        setup: "Choose a target. The target may only whisper.",
+        duration: 4,
+        outcomes: [
+          { condition: "Target speaks in a normal voice", who: "Target", kind: "drink", amount: 3 }
+        ],
         effect: { type: EFFECT_TYPES.WHISPER_MODE, turns: 4, needsTarget: true }
       },
       {
         name: "Pointless",
-        instruction: "For 6 turns, anyone who points at something or someone drinks 6.",
+        previousName: "Pointless (6 Turns)",
+        setup: "Nobody may point at anything or anyone.",
+        duration: 6,
+        outcomes: [
+          { condition: "Someone points", who: "That player", kind: "drink", amount: 6 }
+        ],
         effect: { type: EFFECT_TYPES.NO_POINTING, turns: 6 }
       },
       {
-        name: "One-Word Answers (4 Turns)",
-        instruction: "Choose a player. For 4 turns, they may answer questions using only one word. Fail = drink 4.",
+        name: "One-Word Answers",
+        previousName: "One-Word Answers (4 Turns)",
+        setup: "Choose a target. The target may answer questions using only one word.",
+        duration: 4,
+        outcomes: [
+          { condition: "Target breaks the one-word rule", who: "Target", kind: "drink", amount: 4 }
+        ],
         effect: { type: EFFECT_TYPES.ONE_WORD_ANSWERS, turns: 4, needsTarget: true }
       },
       {
-        name: "Royal We (4 Turns)",
-        instruction: "Choose a player. For 4 turns, they must refer to themselves as 'we'. Fail = drink 3.",
+        name: "Royal We",
+        previousName: "Royal We (4 Turns)",
+        setup: "Choose a target. The target must refer to themselves as 'we'.",
+        duration: 4,
+        outcomes: [
+          { condition: "Target slips", who: "Target", kind: "drink", amount: 3 }
+        ],
         effect: { type: EFFECT_TYPES.ROYAL_WE, turns: 4, needsTarget: true }
       },
       {
-        name: "Eye Contact Rule (6 Turns)",
-        instruction: "For 6 turns, anyone giving drinks must maintain eye contact with the target for as long as the target drinks. Break eye contact = drink 4.",
+        name: "Eye Contact Rule",
+        previousName: "Eye Contact Rule (6 Turns)",
+        setup: "Anyone giving drinks must keep eye contact with the recipient while they drink.",
+        duration: 6,
+        outcomes: [
+          { condition: "Giver breaks eye contact", who: "Giver", kind: "drink", amount: 4 }
+        ],
         effect: { type: EFFECT_TYPES.EYE_CONTACT_RULE, turns: 6 }
       },
       {
         name: "Poetic Justice",
-        instruction: "Choose a player. For the next 3 turns, everything they say must rhyme. Fail = drink 2.",
+        previousName: "Poetic Justice (3 Turns)",
+        setup: "Choose a target. Everything the target says must rhyme.",
+        duration: 3,
+        outcomes: [
+          { condition: "Target says something that doesn't rhyme", who: "Target", kind: "drink", amount: 2 }
+        ],
         effect: { type: EFFECT_TYPES.POETIC_JUSTICE, turns: 3, needsTarget: true }
       },
       {
         name: "Toast of the Town",
-        instruction: "For the next 5 turns, anyone giving drinks must first make a one-sentence toast. Skip the toast = drink 2.",
+        previousName: "Toast of the Town (5 Turns)",
+        setup: "Anyone giving drinks must first make a one-sentence toast.",
+        duration: 5,
+        outcomes: [
+          { condition: "Giver skips the toast", who: "Giver", kind: "drink", amount: 2 }
+        ],
         effect: { type: EFFECT_TYPES.TOAST_OF_THE_TOWN, turns: 5 }
       },
       {
-        name: "Invisible Microphone (4 Turns)",
-        instruction: "Choose a player. For 4 turns, they must hold an imaginary microphone whenever they speak. Fail = drink 3.",
+        name: "Invisible Microphone",
+        previousName: "Invisible Microphone (4 Turns)",
+        setup: "Choose a target. The target must hold an imaginary microphone whenever they speak.",
+        duration: 4,
+        outcomes: [
+          { condition: "Target speaks without the microphone", who: "Target", kind: "drink", amount: 3 }
+        ],
         effect: { type: EFFECT_TYPES.INVISIBLE_MICROPHONE, turns: 4, needsTarget: true }
       },
       {
-        name: "Slow Motion (4 Turns)",
-        instruction: "Choose a player. For 4 turns, they must move and speak entirely in slow motion. Break character = drink 3.",
+        name: "Slow Motion",
+        previousName: "Slow Motion (4 Turns)",
+        setup: "Choose a target. The target must move and speak entirely in slow motion.",
+        duration: 4,
+        outcomes: [
+          { condition: "Target breaks character", who: "Target", kind: "drink", amount: 3 }
+        ],
         effect: { type: EFFECT_TYPES.SLOW_MOTION, turns: 4, needsTarget: true }
       },
       {
-        name: "Pinky Rule (6 Turns)",
-        instruction: "For 6 turns, everyone must raise their pinky while drinking. Fail = drink 2.",
+        name: "Pinky Rule",
+        previousName: "Pinky Rule (6 Turns)",
+        setup: "Everyone raises their pinky while drinking.",
+        duration: 6,
+        outcomes: [
+          { condition: "Someone forgets their pinky", who: "That player", kind: "drink", amount: 2 }
+        ],
         effect: { type: EFFECT_TYPES.PINKY_RULE, turns: 6 }
       },
       {
         name: "Maybe Mode",
-        instruction: "For 5 turns, nobody may say 'yes' or 'no'. Slip = drink 1.",
+        previousName: "Maybe Mode (5 Turns)",
+        setup: "Nobody may say 'yes' or 'no'.",
+        duration: 5,
+        outcomes: [
+          { condition: "Someone says 'yes' or 'no'", who: "That player", kind: "drink", amount: 1 }
+        ],
         effect: { type: EFFECT_TYPES.NO_YES_NO, turns: 5 }
       },
       {
-        name: "Secret Rule (5 Turns)",
-        instruction: "Invent a hidden rule and write it down. For 5 turns, breakers drink 1. Whoever guesses the rule gives 3 and ends it.",
+        name: "Secret Rule",
+        previousName: "Secret Rule (5 Turns)",
+        setup: "Invent a hidden rule, write it down and enforce it.",
+        duration: 5,
+        outcomes: [
+          { condition: "Someone breaks the rule", who: "That player", kind: "drink", amount: 1 },
+          { condition: "Someone guesses the rule", who: "That player", kind: "give", text: "Give 3 and end the rule" }
+        ],
         effect: { type: EFFECT_TYPES.SECRET_RULE, turns: 5 }
       },
       {
-        name: "Table Referendum",
-        instruction: "Group vote together: either everybody drinks 6 OR everybody takes a Penalty card.",
-        action: ACTION_CODES.CHAOS_REFERENDUM_GROUP
+        name: "Wheel Gamble",
+        setup: "Spin the wheel once. Choose to accept the result or spin again. You must accept the second result.",
+        tool: "spin-wheel",
+        outcomes: [
+          { condition: "Accept the first spin", who: "You", text: "Perform the first result" },
+          { condition: "Spin again", who: "You", text: "Perform double the second result" }
+        ]
       },
-      { name: "Wheel Gamble", instruction: "Spin the wheel once. Accept the result or spin again. The second result is doubled and cannot be refused." },
-      { name: "Wheel Dealer", instruction: "Spin the wheel twice. Assign the two results to two different players. One of them may be you." },
-      { name: "Wheel Mirror", instruction: "Pick a player, then spin the wheel. You both receive the same result." },
-      { name: "Wheel Choice", instruction: "Spin the wheel twice. Choose which result applies to you. The player on your left receives the other." },
-      { name: "Hush Money", instruction: "Spin the wheel. Any player may drink 2 to cancel your result." },
+      {
+        name: "Wheel Dealer",
+        setup: "Spin the wheel twice. Assign the results to two different players. One can be you.",
+        tool: "spin-wheel"
+      },
+      {
+        name: "Wheel Mirror",
+        setup: "Pick a target and spin the wheel.",
+        tool: "spin-wheel",
+        outcomes: [
+          { who: "You and the target", text: "Perform the same result" }
+        ]
+      },
+      {
+        name: "Wheel Choice",
+        setup: "Spin the wheel twice. Choose which result applies to you.",
+        tool: "spin-wheel",
+        outcomes: [
+          { who: "You", text: "Perform the chosen result" },
+          { who: "Left neighbor", text: "Perform the other result" }
+        ]
+      },
+      {
+        name: "Hush Money",
+        setup: "Spin the wheel. Another player may volunteer to cancel your result.",
+        tool: "spin-wheel",
+        outcomes: [
+          { condition: "Someone volunteers", who: "Volunteer", kind: "drink", text: "Drink 2 to cancel the result" }
+        ]
+      },
       {
         name: "Click or Treat",
-        instruction: "Open Russian Roulette in Tools. Pull the trigger once. Click: give 2. Bang: drink 6."
+        setup: "Pull the trigger once in Russian Roulette.",
+        tool: "roulette",
+        outcomes: [
+          { condition: "The gun clicks", who: "You", kind: "give", amount: 2 },
+          { condition: "The gun goes bang", who: "You", kind: "drink", amount: 6 }
+        ]
       },
       {
         name: "Wrong Gun, Buddy",
-        instruction: "Open Russian Roulette in Tools. Pull the trigger up to 5 times. After each click, you may stop and give 3 drinks per click. Bang: shotgun your drink and give nothing."
+        setup: "Pull the trigger in Russian Roulette, up to 5 times. You may stop after any click.",
+        tool: "roulette",
+        outcomes: [
+          { condition: "You stop after a click", who: "You", kind: "give", amount: "3 per click" },
+          { condition: "The gun goes bang", who: "You", kind: "shotgun", text: "Shotgun and give nothing" }
+        ]
       },
       {
-        name: "Hot Potato (Loaded)",
-        instruction: "Open Russian Roulette in Tools. Starting with you, players take turns pulling the trigger. Whoever gets the bang drinks 6."
+        name: "Loaded Hot Potato",
+        previousName: "Hot Potato (Loaded)",
+        setup: "Starting with you, players take turns pulling the trigger in Russian Roulette.",
+        tool: "roulette",
+        outcomes: [
+          { condition: "The gun goes bang", who: "Player who pulled it", kind: "drink", amount: 6 }
+        ]
       },
       {
         name: "Russian Roulette: Duel",
-        instruction: "Open Russian Roulette in Tools. Choose an opponent. Take turns pulling the trigger, starting with you. Whoever gets the bang drinks 6."
+        setup: "Choose an opponent. Take turns pulling the trigger in Russian Roulette, starting with you.",
+        tool: "roulette",
+        outcomes: [
+          { condition: "The gun goes bang", who: "Player who pulled it", kind: "drink", amount: 6 }
+        ]
       },
       {
         name: "Russian Roulette: Place Your Bets",
-        instruction: "Open Russian Roulette in Tools. Everyone else guesses 'click' or 'bang', then you pull once. Wrong guessers drink 3; correct 'bang' guessers give 3. If you get a shot, drink 3."
+        setup: "Everyone else guesses 'click' or 'bang'. Pull the trigger once in Russian Roulette.",
+        tool: "roulette",
+        outcomes: [
+          { condition: "Some players guess wrong", who: "Each of them", kind: "drink", amount: 3 },
+          { condition: "Some players called the bang", who: "Each of them", kind: "give", amount: 3 },
+          { condition: "The gun goes bang", who: "You", kind: "drink", amount: 3 }
+        ]
       },
       {
         name: "Russian Roulette: Double Trouble",
-        instruction: "Open Russian Roulette in Tools. Pull the trigger twice. Two clicks: give 6. Bang: drink 6."
+        setup: "Pull the trigger twice in Russian Roulette.",
+        tool: "roulette",
+        outcomes: [
+          { condition: "Both pulls click", who: "You", kind: "give", amount: 6 },
+          { condition: "The gun goes bang", who: "You", kind: "drink", amount: 6 }
+        ]
       },
       {
         name: "Quack Casino",
-        instruction: "Open Duck Race in Tools. Everyone picks a duck and bets 1–5 drinks. Start the race. If your duck wins, give your bet. If not, drink it."
+        setup: "Each player picks a duck and bets 1–5 drinks. Start the race.",
+        tool: "duck-race",
+        outcomes: [
+          { condition: "Someone's duck wins", who: "That player", kind: "give", amount: "their bet" },
+          { condition: "Someone's duck doesn't win", who: "That player", kind: "drink", amount: "their bet" }
+        ]
       },
       {
         name: "Lone Duck",
-        instruction: "Open Duck Race in Tools. Only you play. Pick a duck, bet 1–5 drinks and start the race. If your duck wins, give double your bet. If not, drink your bet."
+        setup: "Play alone. Pick a duck, bet 1–5 drinks and start the race.",
+        tool: "duck-race",
+        outcomes: [
+          { condition: "Your duck wins", who: "You", kind: "give", amount: "double your bet" },
+          { condition: "Your duck does not win", who: "You", kind: "drink", amount: "your bet" }
+        ]
       },
       {
         name: "Duck Off",
-        instruction: "Open Duck Race in Tools. Choose an opponent. You each pick a different duck and bet 1–5 drinks, then start the race. Whoever's duck finishes higher gives their bet; the other drinks theirs."
+        setup: "Choose an opponent. Pick different ducks, each bet 1–5 drinks, then start the race.",
+        tool: "duck-race",
+        outcomes: [
+          { condition: "The race ends", who: "Player with the faster duck", kind: "give", amount: "their bet" },
+          { condition: "The race ends", who: "Player with the slower duck", kind: "drink", amount: "their bet" }
+        ]
       },
       {
         name: "Duck Race: Head to Head",
-        instruction: "Open Duck Race in Tools. Choose an opponent. You each pick a different duck, then start the race. Whoever's duck finishes behind the other drinks 4."
+        setup: "Choose an opponent. Pick different ducks, then start the race.",
+        tool: "duck-race",
+        outcomes: [
+          { condition: "The race ends", who: "Player with the slower duck", kind: "drink", amount: 4 }
+        ]
       },
       {
         name: "Duck Race: Golden Race",
-        instruction: "Open Duck Race in Tools. Everyone picks a duck and bets 1–6 drinks. Start the race. If your duck wins, give double your bet. If not, drink double your bet."
+        setup: "Each player picks a duck and bets 1–6 drinks. Start the race.",
+        tool: "duck-race",
+        outcomes: [
+          { condition: "Someone's duck wins", who: "That player", kind: "give", amount: "double their bet" },
+          { condition: "Someone's duck doesn't win", who: "That player", kind: "drink", amount: "double their bet" }
+        ]
       },
       {
         name: "Duck It All",
-        instruction: "Open Duck Race in Tools. Everyone picks a duck and starts with a bet of 4 drinks. Start the race. If your duck wins, give 4. If not, drink 4."
+        setup: "Each player picks a duck and bets 4. Start the race.",
+        tool: "duck-race",
+        outcomes: [
+          { condition: "Someone's duck wins", who: "That player", kind: "give", amount: 4 },
+          { condition: "Someone's duck doesn't win", who: "That player", kind: "drink", amount: 4 }
+        ]
       },
       {
         name: "Sitting Duck",
-        instruction: "Open Duck Race in Tools. Everyone picks the duck they think will finish last. Start the race. If you're right, give 3. If not, drink 3."
+        setup: "Each player picks the duck they think will finish last. Start the race.",
+        tool: "duck-race",
+        outcomes: [
+          { condition: "Some players guess right", who: "Each of them", kind: "give", amount: 3 },
+          { condition: "Some players guess wrong", who: "Each of them", kind: "drink", amount: 3 }
+        ]
       },
       {
         name: "Duck Race: Switcheroo",
-        instruction: "Open Duck Race in Tools. Everyone picks a duck, then start the race. During the first 5 seconds, you may drink 1 to switch ducks once. If your final duck wins, give 2. If not, drink 2."
+        setup: "Everyone picks a duck, then start the race. Each player may switch ducks once during the first 5 seconds.",
+        tool: "duck-race",
+        outcomes: [
+          { condition: "Someone switches ducks", who: "That player", kind: "drink", amount: 1 },
+          { condition: "Someone's final duck wins", who: "That player", kind: "give", amount: 2 },
+          { condition: "Someone's final duck doesn't win", who: "That player", kind: "drink", amount: 2 }
+        ]
       },
       {
         name: "Duck Race: Underbird",
-        instruction: "Open Duck Race in Tools. You are betting on The Underbird. Bet 1–4 drinks and start the race. If The Underbird wins, give triple your bet. If not, drink your bet."
+        setup: "Bet 1–4 drinks on The Underbird and start the race.",
+        tool: "duck-race",
+        outcomes: [
+          { condition: "The Underbird wins", who: "You", kind: "give", amount: "triple your bet" },
+          { condition: "The Underbird does not win", who: "You", kind: "drink", amount: "your bet" }
+        ]
       },
       {
         name: "Quack or Nothing",
-        instruction: "Open Duck Race in Tools. Only you play. Pick a duck and start the race. If it wins, you may give 3 or race again: win again to give 12, or lose and drink 6. If your first duck loses, drink 3."
+        setup: "Play alone. Pick a duck and start the race. A win in the first race lets you take the reward or race again.",
+        tool: "duck-race",
+        outcomes: [
+          { condition: "You win and take the reward", who: "You", kind: "give", amount: 3 },
+          { condition: "You win again", who: "You", kind: "give", amount: 12 },
+          { condition: "You lose the second race", who: "You", kind: "drink", amount: 6 },
+          { condition: "You lose the first race", who: "You", kind: "drink", amount: 3 }
+        ]
       },
       {
         name: "Ball Knows Best",
-        instruction: "Open Plinko and drop exactly one ball. You perform the result where it lands.",
+        setup: "Drop exactly one Plinko ball.",
+        tool: "plinko",
+        outcomes: [
+          { who: "You", text: "Perform the result" }
+        ],
         plinko: { mode: "one", dropLimit: 1 }
       },
       {
         name: "Ball Pit Party",
-        instruction: "Roll a d4, then open Plinko and drop as many balls as you like. Perform every result.",
+        setup: "The card rolls a d4. Drop exactly that many balls in Plinko.",
+        tool: "plinko",
+        outcomes: [
+          { who: "You", text: "Perform every result" }
+        ],
         plinko: { mode: "d4" }
       },
       {
         name: "Plan B",
-        instruction: "Open Plinko and drop two balls. After both land, choose one result to perform; ignore the other.",
+        setup: "Drop two Plinko balls.",
+        tool: "plinko",
+        outcomes: [
+          { condition: "Both balls have landed", who: "You", text: "Choose and perform one result. Ignore the other" }
+        ],
         plinko: { mode: "choose-one", dropLimit: 2 }
       },
       {
         name: "Bounce Back",
-        instruction: "Choose another player, then drop one Plinko ball. The chosen player performs the result instead of you.",
+        setup: "Choose another player, then drop one Plinko ball.",
+        tool: "plinko",
+        outcomes: [
+          { who: "Chosen player", text: "Perform the result instead of you" }
+        ],
         plinko: { mode: "target", dropLimit: 1 }
       },
       {
         name: "Misery Loves Company",
-        instruction: "Choose another player, then drop one Plinko ball. You and that player both perform the full result.",
+        setup: "Choose another player as the target, then drop one Plinko ball.",
+        tool: "plinko",
+        outcomes: [
+          { who: "You and the target", text: "Both perform the full result" }
+        ],
         plinko: { mode: "shared", dropLimit: 1 }
       },
       {
         name: "Double or Nothing",
-        instruction: "Drop one Plinko ball. Either accept that result, or reject it and drop two new balls. If you continue, perform both new results and ignore the first.",
+        setup: "Drop one Plinko ball. Accept the result or reject it and drop two new balls.",
+        tool: "plinko",
+        outcomes: [
+          { condition: "Accept the first result", who: "You", text: "Perform the first result" },
+          { condition: "Drop two new balls", who: "You", text: "Perform both new results and ignore the first" }
+        ],
         plinko: { mode: "double-or-nothing", dropLimit: 3 }
       },
       {
         name: "Ball Storm",
-        instruction: "Open Plinko and press Drop all to release one ball per player. When all balls land, follow the result next to your name.",
+        setup: "Press Drop all in Plinko to release one ball per player.",
+        tool: "plinko",
+        outcomes: [
+          { condition: "All balls have landed", who: "Each player", text: "Perform the result next to their own name" }
+        ],
         plinko: { mode: "ball-storm" }
       },
       {
         name: "Golden Ball",
-        instruction: "Drop one Plinko ball. Double only the Give amount of its result; Drink and shot amounts stay unchanged.",
+        setup: "Drop one Plinko ball. Drink and Shot amounts use the original values.",
+        tool: "plinko",
+        outcomes: [
+          { condition: "The result includes Give", who: "You", kind: "give", text: "Double the Give amount" }
+        ],
         plinko: { mode: "golden", dropLimit: 1, giveMultiplier: 2 }
       },
       {
         name: "Cursed Ball",
-        instruction: "Drop one Plinko ball. Double only the Drink amount of its result; Give and shot amounts stay unchanged.",
+        setup: "Drop one Plinko ball. Give and Shot amounts use the original values.",
+        tool: "plinko",
+        outcomes: [
+          { condition: "The result includes Drink", who: "You", kind: "drink", text: "Double the Drink amount" }
+        ],
         plinko: { mode: "cursed", dropLimit: 1, drinkMultiplier: 2 }
       },
-      { name: "Lucky Seven", instruction: "Roll two d6. Total 7: give 7. Otherwise drink 2." },
-      { name: "Dice Duel", instruction: "Pick a player. Both roll a d20. Loser drinks the difference (max 8)." },
-      { name: "Mini Pot (d20)", instruction: "Pick a player. You each put 1–6 drinks in the pot and roll a d20. The lower roll drinks the whole pot. Re-roll ties." },
-      { name: "Higher or Lower", instruction: "Roll a d20, then guess if the next roll is higher or lower. Correct: give 3; wrong: drink 3. A tie means everyone drinks 1." },
-      { name: "Bounty Roll", instruction: "Pick a player. Both roll a d20. If you win, they drink 4; if you lose, you drink 2." },
+      {
+        name: "Lucky Seven",
+        setup: "Roll 2 d6.",
+        tool: "dice",
+        outcomes: [
+          { condition: "Total is 7", who: "You", kind: "give", amount: 7 },
+          { condition: "Total is anything else", who: "You", kind: "drink", amount: 2 }
+        ]
+      },
+      {
+        name: "Dice Duel",
+        setup: "Pick a player. Both roll a d20. Drinks are capped at 8.",
+        tool: "dice",
+        outcomes: [
+          { condition: "One of you rolls lower", who: "That player", kind: "drink", amount: "the difference" }
+        ]
+      },
+      {
+        name: "Mini Pot",
+        previousName: "Mini Pot (d20)",
+        setup: "Pick a player. You each put 1–6 drinks in the pot and roll a d20. Reroll ties.",
+        tool: "dice",
+        outcomes: [
+          { condition: "One of you rolls lower", who: "That player", kind: "drink", amount: "the whole pot" }
+        ]
+      },
+      {
+        name: "Higher or Lower",
+        setup: "Roll a d20, then predict whether the next roll will be higher or lower. Roll again.",
+        tool: "dice",
+        outcomes: [
+          { condition: "Your guess is right", who: "You", kind: "give", amount: 3 },
+          { condition: "Your guess is wrong", who: "You", kind: "drink", amount: 3 },
+          { condition: "The rolls tie", who: "Everyone", kind: "drink", amount: 1 }
+        ]
+      },
+      {
+        name: "Bounty Roll",
+        setup: "Pick an opponent. You and the opponent both roll a d20.",
+        tool: "dice",
+        outcomes: [
+          { condition: "You win", who: "Opponent", kind: "drink", amount: 4 },
+          { condition: "You lose", who: "You", kind: "drink", amount: 2 }
+        ]
+      },
       {
         name: "The Bank",
-        instruction: "Until your next turn, each time another player draws a card that makes them drink, the Bank grows by 1 (max 10). "
-          + "They still drink their own card as normal. On your next turn, pick heads or tails to mean drink, then flip a coin. "
-          + "Your side: you drink the number in the Bank. Other side: you give that many drinks.",
+        setup: "Until your next turn, the Bank gains 1 each time another player drinks (max 10). On your next turn, call heads or tails and flip.",
+        duration: "Until your next turn",
+        tool: "coin-flip",
+        outcomes: [
+          { condition: "You call it right", who: "You", kind: "give", amount: "the Bank total" },
+          { condition: "You call it wrong", who: "You", kind: "drink", amount: "the Bank total" }
+        ],
         effect: { type: EFFECT_TYPES.BANK, untilNextTurn: true },
         statusOnly: true
       },
-      { name: "High Roller", instruction: "Everyone rolls a d6. Highest gives 3. Lowest drinks 3. Ties re-roll." },
+      {
+        name: "High Roller",
+        setup: "Everyone rolls a d6. Reroll ties.",
+        tool: "dice",
+        outcomes: [
+          { who: "Highest roller", kind: "give", amount: 3 },
+          { who: "Lowest roller", kind: "drink", amount: 3 }
+        ]
+      },
       {
         name: "Stats Equalizer",
-        instruction: "Player(s) with the most Drinks taken give the difference to the player(s) with the fewest (max 6).",
+        setup: "The difference is capped at 6.",
+        tool: "stats",
+        outcomes: [
+          { who: "Each player with the most Drinks taken", kind: "give", text: "Give the difference to the player(s) with the fewest" }
+        ],
         leaderboardTopic: "drinks_taken_spread"
       },
       {
-        name: "Ditto Bait (4 Turns)",
-        instruction: "For the next 4 turns, whenever Ditto triggers for anyone, you give 6.",
+        name: "Ditto Bait",
+        previousName: "Ditto Bait (4 Turns)",
+        duration: 4,
+        outcomes: [
+          { condition: "Ditto triggers for anyone", who: "You", kind: "give", amount: 6 }
+        ],
         effect: { type: EFFECT_TYPES.DITTO_BAIT, turns: 4 }
       },
-      { name: "Call Your Shot", instruction: "Call heads or tails, then flip the coin. Correct call: give 3. Wrong call: drink 3." },
-      { name: "Call It, Pal", instruction: "Pick a player. They call heads or tails, then you flip the coin. Correct call: you drink 3. Wrong call: they drink 3.", minPlayers: 2 },
-      { name: "Wheel Hijack", instruction: "Before spinning the wheel, any player may volunteer to take the result. If nobody volunteers, spin the wheel and double the result for yourself." },
+      {
+        name: "Call Your Shot",
+        setup: "Call heads or tails, then flip the coin.",
+        tool: "coin-flip",
+        outcomes: [
+          { condition: "You call it right", who: "You", kind: "give", amount: 3 },
+          { condition: "You call it wrong", who: "You", kind: "drink", amount: 3 }
+        ]
+      },
+      {
+        name: "Call It, Pal",
+        setup: "Pick a caller. The caller calls heads or tails, then you flip the coin.",
+        tool: "coin-flip",
+        outcomes: [
+          { condition: "Caller calls it right", who: "You", kind: "drink", amount: 3 },
+          { condition: "Caller calls it wrong", who: "Caller", kind: "drink", amount: 3 }
+        ],
+        minPlayers: 2
+      },
+      {
+        name: "Wheel Hijack",
+        setup: "Ask for volunteers before spinning the wheel. Then spin.",
+        tool: "spin-wheel",
+        outcomes: [
+          { condition: "Someone volunteers", who: "Volunteer", text: "Take the result" },
+          { condition: "Nobody volunteers", who: "You", text: "Perform double the result" }
+        ]
+      },
       {
         name: "Sugar Daddy Tax",
-        instruction: "Player(s) with the most Drinks given drink 2.",
+        tool: "stats",
+        outcomes: [
+          { who: "Each player with the most Drinks given", kind: "drink", amount: 2 }
+        ],
         leaderboardTopic: "drinks_given_max"
       },
       {
         name: "Least Penalized Bonus",
-        instruction: "Player(s) with the fewest Penalties give 2.",
+        tool: "stats",
+        outcomes: [
+          { who: "Each player with the fewest Penalties", kind: "give", amount: 2 }
+        ],
         leaderboardTopic: "penalties_min"
       },
       {
         name: "Lightweight Tax",
-        instruction: "The player with the fewest drinks so far drinks 1.",
+        tool: "stats",
+        outcomes: [
+          { who: "Each player with the fewest drinks so far", kind: "drink", amount: 1 }
+        ],
         leaderboardTopic: "drinks_taken_min"
       },
       {
         name: "Training Wheels Off",
-        instruction: "The player with the fewest Drinks taken drinks the difference between their total and the second-fewest player's total (max 8).",
+        setup: "Drinks are capped at 8.",
+        tool: "stats",
+        outcomes: [
+          { who: "Player with the fewest Drinks taken", kind: "drink", amount: "the gap to the second-fewest total" }
+        ],
         leaderboardTopic: "drinks_taken_bottom_gap",
         minPlayers: 2
       },
       {
         name: "Party Sponsor",
-        instruction: "The drunkest player gives out 3 drinks.",
+        tool: "stats",
+        outcomes: [
+          { who: "Drunkest player", kind: "give", amount: 3 }
+        ],
         leaderboardTopic: "drinks_taken_max"
       },
-      { name: "Table for One", instruction: "All single players drink 1." },
-      { name: "Love Tax", instruction: "All players in a relationship drink 2." },
-      { name: "Flush Fund", instruction: "The player who last used the bathroom drinks 1." },
-      { name: "Lilo and Stitch", instruction: "If you have siblings, drink as many sips as the total number of your siblings." },
-      { name: "Sloth", instruction: "Lie on your back and drink." },
-      { name: "To The Western Sky", instruction: "The player to your left must drink." },
-      { name: "Social Distancing", instruction: "Everyone drinks if they are sitting less than 1 meter apart." },
-      { name: "Host Tax", instruction: "Host drinks as many sips as there are players at the table." },
-      { name: "Last Arrival", instruction: "The last player to arrive drinks the same amount as the most recent Drink card value in Card History." },
-      { name: "Battery Debt", instruction: "Everyone shows phone battery %. Lowest battery drinks the difference to the highest battery (rounded down, max 8)." },
+      {
+        name: "Table for One",
+        outcomes: [
+          { who: "All single players", kind: "drink", amount: 1 }
+        ]
+      },
+      {
+        name: "Love Tax",
+        outcomes: [
+          { who: "Players in a relationship", kind: "drink", amount: 2 }
+        ]
+      },
+      {
+        name: "Flush Fund",
+        outcomes: [
+          { who: "Last to use the bathroom", kind: "drink", amount: 1 }
+        ]
+      },
+      {
+        name: "Lilo and Stitch",
+        outcomes: [
+          { who: "You", kind: "drink", amount: "1 per sibling you have" }
+        ]
+      },
+      {
+        name: "Sloth",
+        setup: "Lie on your back.",
+        outcomes: [
+          { who: "You", kind: "drink", amount: 3 }
+        ]
+      },
+      {
+        name: "To The Western Sky",
+        outcomes: [
+          { who: "Left neighbor", kind: "drink", amount: 2 }
+        ]
+      },
+      {
+        name: "Social Distancing",
+        outcomes: [
+          { condition: "Players sit less than 1 meter apart", who: "Everyone", kind: "drink", amount: 2 }
+        ]
+      },
+      {
+        name: "Host Tax",
+        outcomes: [
+          { who: "Host", kind: "drink", amount: "1 per player at the table" }
+        ]
+      },
+      {
+        name: "Last Arrival",
+        setup: "Find the most recent Drink card value in Card History.",
+        outcomes: [
+          { who: "Last to arrive", kind: "drink", amount: "that amount" }
+        ]
+      },
+      {
+        name: "Battery Debt",
+        setup: "Everyone shows their phone’s battery percentage. Drinks are capped at 8.",
+        outcomes: [
+          { who: "Player with the lowest battery", kind: "drink", amount: "1 per full 10-point gap to the highest" }
+        ]
+      },
       {
         name: "Notification Curse",
-        instruction: "For the next 10 turns, if your phone gets a notification, you drink 1.",
+        previousName: "Notification Curse (10 Turns)",
+        duration: 10,
+        outcomes: [
+          { condition: "Your phone gets a notification", who: "You", kind: "drink", amount: 1 }
+        ],
         effect: { type: EFFECT_TYPES.NOTIFICATION_CURSE, turns: 10 }
       },
-      { name: "Most Recent Sip", instruction: "The person who last took a sip drinks 3." },
-      { name: "Generation Gap Bill", instruction: "Find the oldest and youngest players. The oldest drinks the age difference." },
-      { name: "Generation Gap Rebate", instruction: "Find the oldest and youngest players. The youngest drinks the age difference." },
-      { name: "Pessimist's Penalty", instruction: "Anyone whose drink is below the halfway mark must finish it." },
-      { name: "Straight-Line Test", instruction: "Walk in a straight line. If you succeed, give 2 drinks. If you fail, drink water." },
-      { name: "Encore", instruction: "Repeat the last Drink card value and drink it again. (If last was Everybody drinks, only you repeat it.)" },
-      { name: "Left-Handed Justice", instruction: "If you are left-handed: give 2. If not: drink 1. (Yes, it's unfair.)" },
-      { name: "Give Echo", instruction: "Give the last 'Give X' value shown in Card History. If none, give 2." },
-      { name: "Rewind", instruction: "Choose any earlier Drink card from Card History. Then pick a player to perform it." },
-      { name: "No U", instruction: "Redirect the most recent Drink/Give aimed at you to another player. If none applies, drink 1." },
-      { name: "Bounty Hunter", instruction: 'Put a bounty on a player. The first to make them say "yes" gives 4. If they survive 6 turns, they give 4.' },
+      {
+        name: "Last to Drink",
+        outcomes: [
+          { who: "Player who drank most recently", kind: "drink", amount: 3 }
+        ]
+      },
+      {
+        name: "Generation Gap Bill",
+        setup: "Find the oldest and youngest players.",
+        outcomes: [
+          { who: "Oldest player", kind: "drink", amount: "the age difference" }
+        ]
+      },
+      {
+        name: "Generation Gap Rebate",
+        setup: "Find the oldest and youngest players.",
+        outcomes: [
+          { who: "Youngest player", kind: "drink", amount: "the age difference" }
+        ]
+      },
+      {
+        name: "Pessimist's Penalty",
+        outcomes: [
+          { condition: "Someone's drink is below halfway", who: "That player", kind: "drink", text: "Finish the drink" }
+        ]
+      },
+      {
+        name: "Straight-Line Test",
+        setup: "Walk in a straight line.",
+        outcomes: [
+          { condition: "You succeed", who: "You", kind: "give", amount: 2 },
+          { condition: "You fail", who: "You", kind: "drink", text: "Drink water" }
+        ]
+      },
+      {
+        name: "Encore",
+        setup: "Find the last Drink card value. Only you repeat it, even when the last card was Everyone drinks.",
+        outcomes: [
+          { who: "You", text: "Repeat that Drink card value", kind: "drink" }
+        ]
+      },
+      {
+        name: "Left-Handed Justice",
+        outcomes: [
+          { condition: "You're left-handed", who: "You", kind: "give", amount: 2 },
+          { condition: "Otherwise", who: "You", kind: "drink", amount: 1 }
+        ],
+        note: "Yes, it’s unfair."
+      },
+      {
+        name: "Give Echo",
+        setup: "Look up the last Give value in Card History.",
+        outcomes: [
+          { condition: "There is a Give value", who: "You", kind: "give", amount: "that value" },
+          { condition: "There is no Give value", who: "You", kind: "give", amount: 2 }
+        ]
+      },
+      {
+        name: "Rewind",
+        setup: "Choose an earlier Drink card from Card History. Pick a player to perform it."
+      },
+      {
+        name: "No U",
+        setup: "Find the most recent Drink aimed at you. Another player drinks it instead.",
+        outcomes: [
+          { condition: "There is no such Drink", who: "You", kind: "drink", amount: 1 }
+        ]
+      },
+      {
+        name: "Bounty Hunter",
+        previousName: "Bounty Hunter (6 Turns)",
+        setup: "Put a bounty on a target. It lasts 6 turns.",
+        duration: 6,
+        outcomes: [
+          { condition: "Someone makes the target say \"yes\"", who: "First to do it", kind: "give", amount: 4 },
+          { condition: "Nobody does it in time", who: "Target", kind: "give", amount: 4 }
+        ]
+      },
       {
         name: "Politician Mode",
-        instruction: "Choose one player (you may choose yourself). For the next 4 turns, they may speak only lies. If they tell the truth, they drink 2.",
+        previousName: "Politician Mode (4 Turns)",
+        setup: "Choose a target. The target may speak only lies.",
+        duration: 4,
+        outcomes: [
+          { condition: "Target tells the truth", who: "Target", kind: "drink", amount: 2 }
+        ],
         effect: { type: EFFECT_TYPES.LIE_MODE, turns: 4, needsTarget: true }
       },
       {
-        name: "Domino Curse (6 Turns)",
-        instruction: "Pick one player (you may choose yourself). For the next 6 turns, whenever they drink, all other players drink 1.",
+        name: "Domino Curse",
+        previousName: "Domino Curse (6 Turns)",
+        setup: "Choose a target.",
+        duration: 6,
+        outcomes: [
+          { condition: "Target drinks", who: "All other players", kind: "drink", amount: 1 }
+        ],
         effect: { type: EFFECT_TYPES.DOMINO_CURSE, turns: 6, needsTarget: true }
       },
       {
-        name: "Nemesis Mark (3 Turns)",
-        instruction: "Pick one nemesis for 3 turns. Whenever they drink, you may give 1.",
+        name: "Nemesis Mark",
+        previousName: "Nemesis Mark (3 Turns)",
+        setup: "Pick one nemesis.",
+        duration: 3,
+        outcomes: [
+          { condition: "Nemesis drinks", who: "You", kind: "give", text: "May give 1" }
+        ],
         effect: { type: EFFECT_TYPES.NEMESIS_MARK, turns: 3, needsTarget: true }
       },
       {
-        name: "Forbidden Word (8 Turns)",
-        instruction: "Set one forbidden word for 8 turns. Anyone saying it drinks 1.",
+        name: "Forbidden Word",
+        previousName: "Forbidden Word (8 Turns)",
+        setup: "Set one forbidden word.",
+        duration: 8,
+        outcomes: [
+          { condition: "Someone says the word", who: "That player", kind: "drink", amount: 1 }
+        ],
         effect: { type: EFFECT_TYPES.FORBIDDEN_WORD, turns: 8 }
       },
       {
-        name: "Question Master (6 Turns)",
-        instruction: "You are Question Master for 6 turns. If someone answers your question directly, they drink 2.",
+        name: "Question Master",
+        previousName: "Question Master (6 Turns)",
+        setup: "Anyone who answers your question drinks 2.",
+        duration: 6,
         effect: { type: EFFECT_TYPES.QUESTION_MASTER, turns: 6 }
       },
       {
-        name: "Double Drinks (5 Turns)",
-        instruction: "For the next 5 turns, every drink amount you take is doubled.",
+        name: "Double Drinks",
+        previousName: "Double Drinks (5 Turns)",
+        duration: 5,
+        outcomes: [
+          { condition: "Whenever you drink", who: "You", kind: "drink", text: "Drink double" }
+        ],
         effect: { type: EFFECT_TYPES.DOUBLE_DRINKS, turns: 5 }
       },
       {
-        name: "Double Drinks Target (5 Turns)",
-        instruction: "Pick one player (you may choose yourself). For the next 5 turns, every drink amount they take is doubled.",
+        name: "Double Drinks Target",
+        previousName: "Double Drinks Target (5 Turns)",
+        setup: "Pick a target.",
+        duration: 5,
+        outcomes: [
+          { condition: "Whenever the target drinks", who: "Target", kind: "drink", text: "Drink double" }
+        ],
         effect: { type: EFFECT_TYPES.DOUBLE_DRINKS, turns: 5, needsTarget: true }
       },
       {
         name: "Share Penalty",
-        instruction: "Reveal a Penalty card now and share that same penalty with one other player.",
+        setup: "Reveal a Penalty card now and choose one other player to share it with.",
+        outcomes: [
+          { who: "You and the chosen player", text: "Take the same Penalty" }
+        ],
         action: ACTION_CODES.SHARE_PENALTY_LOCKED
       },
-      { name: "Fun for Whole Family", instruction: "Roll the Penalty deck once. The same penalty applies to all players.", action: ACTION_CODES.PENALTY_ALL_MANUAL },
-      { name: "Water Break", instruction: "Drink some water... or take a shot, it's your life." },
-      { name: "Little Unfair", instruction: "If you have an item, give out 3 drinks. If not, drink 3.", itemRelated: true },
+      {
+        name: "Fun for Whole Family",
+        setup: "Roll the Penalty Deck once.",
+        outcomes: [
+          { who: "Everyone", text: "Take the same Penalty" }
+        ],
+        action: ACTION_CODES.PENALTY_ALL_MANUAL
+      },
+      {
+        name: "Water Break",
+        setup: "Choose water or Shot.",
+        outcomes: [
+          { condition: "Choose water", who: "You", kind: "drink", text: "Drink some water" },
+          { condition: "Choose Shot", who: "You", kind: "shot" }
+        ]
+      },
+      {
+        name: "Little Unfair",
+        outcomes: [
+          { condition: "You hold an item", who: "You", kind: "give", amount: 3 },
+          { condition: "You hold no items", who: "You", kind: "drink", amount: 3 }
+        ],
+        itemRelated: true
+      },
       {
         name: "Clean Sheet Punishment",
-        instruction: "If your Penalties are 0, draw a Penalty Card.",
+        tool: "stats",
+        outcomes: [
+          { condition: "Your Penalties are 0", who: "You", text: "Draw a Penalty Card" }
+        ],
         leaderboardTopic: "player_penalties"
       },
       {
         name: "Philanthropist Award",
-        instruction: "Player(s) with the most Drinks given give 3.",
+        tool: "stats",
+        outcomes: [
+          { who: "Each player with the most Drinks given", kind: "give", amount: 3 }
+        ],
         leaderboardTopic: "drinks_given_max"
       },
       {
         name: "Quiet Hands",
-        instruction: "Player(s) with the least Drinks given drink 2.",
+        tool: "stats",
+        outcomes: [
+          { who: "Each player with the fewest Drinks given", kind: "drink", amount: 2 }
+        ],
         leaderboardTopic: "drinks_given_min"
       },
       {
         name: "Sponge Payout",
-        instruction: "Player(s) with the most Drinks taken give 2.",
+        tool: "stats",
+        outcomes: [
+          { who: "Each player with the most Drinks taken", kind: "give", amount: 2 }
+        ],
         leaderboardTopic: "drinks_taken_max"
       },
       {
         name: "Penalty Veteran Reward",
-        instruction: "Player(s) with the most Penalties give 5.",
+        tool: "stats",
+        outcomes: [
+          { who: "Each player with the most Penalties", kind: "give", amount: 5 }
+        ],
         leaderboardTopic: "penalties_max"
       },
       {
         name: "Untouched Tank",
-        instruction: "Check the Stats page. If your Drinks taken is 0, drink 9.",
+        setup: "Check the Stats page.",
+        tool: "stats",
+        outcomes: [
+          { condition: "Your Drinks taken is 0", who: "You", kind: "drink", amount: 9 }
+        ],
         leaderboardTopic: "player_drinks_taken"
       },
       {
         name: "No-Show Giver",
-        instruction: "If your Drinks given is 0, drink 9.",
+        tool: "stats",
+        outcomes: [
+          { condition: "Your Drinks given is 0", who: "You", kind: "drink", amount: 9 }
+        ],
         leaderboardTopic: "player_drinks_given"
       },
       {
         name: "Mix Master",
-        instruction: "Player(s) with the highest Drink + Give count drink 3 and give 3.",
+        tool: "stats",
+        outcomes: [
+          { who: "Each player with the highest Drink + Give count", text: "Drink 3 and give 3" }
+        ],
         leaderboardTopic: "mix_total_max"
       },
 
@@ -698,202 +2398,357 @@ export const gameData = {
 
       {
         name: "Who Knows You",
-        instruction:
-          "The card drawer asks anyone a question about themselves. Wrong answer -> responder drinks 3. Correct answer -> card drawer drinks 3.",
+        setup: "Ask a guesser a question about yourself.",
+        outcomes: [
+          { condition: "Guesser answers wrong", who: "Guesser", kind: "drink", amount: 3 },
+          { condition: "Guesser answers right", who: "You", kind: "drink", amount: 3 }
+        ],
         action: ACTION_CODES.WHO_KNOWS_YOU
       },
       {
-        name: "Double or Nothing (d6)",
-        instruction:
-          "Drink 4, or go double or nothing: roll a d6. On 4-6, you drink nothing. On 1-3, you drink 8.",
+        name: "Double Down",
+        previousName: "Double or Nothing (d6)",
+        setup: "Choose Drink 4 or let the card roll a d6.",
+        outcomes: [
+          { condition: "Choose Drink 4", who: "You", kind: "drink", amount: 4 },
+          { condition: "The card rolls 4–6", who: "You", kind: "drink", amount: 0 },
+          { condition: "The card rolls 1–3", who: "You", kind: "drink", amount: 8 }
+        ],
         action: ACTION_CODES.DOUBLE_OR_NOTHING_D6
       },
 
       // ===== NEW ONE-SHOT LOGIC CARDS =====
       {
-        name: "Risky Roll (d20)",
-        instruction: "Roll a d20. On 1: you down your drink. On 20: everyone else downs. On 2-19: nothing happens.",
+        name: "Risky Roll",
+        previousName: "Risky Roll (d20)",
+        setup: "Roll a d20.",
+        tool: "dice",
+        outcomes: [
+          { condition: "You roll 1", who: "You", kind: "drink", text: "Finish your drink" },
+          { condition: "You roll 20", who: "Everyone else", kind: "drink", text: "Finish their drink" },
+          { condition: "You roll 2–19", text: "Nothing happens" }
+        ],
         action: ACTION_CODES.RISKY_ROLL_D20
       },
       {
         name: "The Collector",
-        instruction: "If you currently have the MOST items, you drink as many as you have items.",
+        outcomes: [
+          { condition: "You have the most items", who: "You", kind: "drink", amount: "1 per item you have" }
+        ],
         action: ACTION_CODES.COLLECTOR
       },
       {
         name: "The Minimalist",
-        instruction: "If you have 0 items, you GIVE as many drinks as the total number of items held by other players.",
+        outcomes: [
+          { condition: "You have 0 items", who: "You", kind: "give", amount: "1 per item held by other players" }
+        ],
         action: ACTION_CODES.MINIMALIST
       },
       {
         name: "Drink and Draw Again",
-        instruction: "Drink 1. Your turn does not pass; draw new cards.",
+        outcomes: [
+          { who: "You", text: "Drink 1 and draw new cards without passing your turn", kind: "drink" }
+        ],
         action: ACTION_CODES.DRINK_AND_DRAW_AGAIN
       },
       {
         name: "Chaos Button",
-        instruction: "Choose one: everybody drinks 3 now, OR you drink 1 and draw one extra card.",
+        setup: "Choose a group drink or an extra draw.",
+        outcomes: [
+          { condition: "Choose the group drink", who: "Everyone", kind: "drink", amount: 3 },
+          { condition: "Choose an extra draw", who: "You", kind: "drink", text: "Drink 1 and draw one extra card" }
+        ],
         action: ACTION_CODES.CHAOS_BUTTON
       },
       {
         name: "Selfish Switch",
-        instruction: "Choose one: drink 4, OR give 6 drinks total.",
+        setup: "Choose Drink or Give.",
+        outcomes: [
+          { condition: "Choose Drink", who: "You", kind: "drink", amount: 4 },
+          { condition: "Choose Give", who: "You", kind: "give", amount: 6 }
+        ],
         action: ACTION_CODES.SELFISH_SWITCH
       },
       {
         name: "Mercy or Mayhem",
-        instruction: "Choose one: everybody drinks 1, OR pick one player (including yourself) to drink 4.",
+        setup: "Choose a group drink or pick one player.",
+        outcomes: [
+          { condition: "Choose the group drink", who: "Everyone", kind: "drink", amount: 1 },
+          { condition: "Pick a player", who: "Chosen player", kind: "drink", amount: 4 }
+        ],
         action: ACTION_CODES.MERCY_OR_MAYHEM
       },
       {
         name: "Last Call Insurance",
-        instruction: "Choose one: take a Shot, OR everybody drinks 2.",
+        setup: "Choose Shot or a group drink.",
+        outcomes: [
+          { condition: "Choose Shot", who: "You", kind: "shot" },
+          { condition: "Choose the group drink", who: "Everyone", kind: "drink", amount: 2 }
+        ],
         action: ACTION_CODES.LAST_CALL_INSURANCE
       },
       {
         name: "Penalty Insurance",
-        instruction: "Choose one: draw a Penalty card now, OR drink 5 to avoid the penalty.",
+        setup: "Choose a Penalty card or drink to avoid it.",
+        outcomes: [
+          { condition: "Choose a Penalty card", who: "You", text: "Draw a Penalty card now" },
+          { condition: "Choose to avoid the penalty", who: "You", kind: "drink", amount: 5 }
+        ],
         action: ACTION_CODES.PENALTY_INSURANCE
       },
       {
         name: "Deal with Devil",
-        instruction: "Choose one: draw a Penalty card, then give 6 drinks total, OR drink 4.",
+        setup: "Choose whether to take the deal.",
+        outcomes: [
+          { condition: "Take the deal", who: "You", kind: "give", text: "Give 6, then draw a Penalty card" },
+          { condition: "Decline the deal", who: "You", kind: "drink", amount: 4 }
+        ],
         action: ACTION_CODES.DEAL_WITH_DEVIL
       },
       {
         name: "Immunity or Suffer",
-        instruction: "Choose one: gain an Immunity item and drink 5, OR skip the item and drink 2.",
+        setup: "Choose to gain or skip an Immunity item.",
+        outcomes: [
+          { condition: "Gain Immunity", who: "You", kind: "drink", text: "Gain the item and drink 5" },
+          { condition: "Skip the item", who: "You", kind: "drink", amount: 2 }
+        ],
         action: ACTION_CODES.IMMUNITY_OR_SUFFER
       },
       {
         name: "Item Buyout",
-        instruction: "Choose one: discard 1 item and give 8 drinks total, OR keep your items and drink 3.",
+        setup: "Choose to discard 1 item or keep your items.",
+        outcomes: [
+          { condition: "Discard 1 item", who: "You", kind: "give", amount: 8 },
+          { condition: "Keep your items", who: "You", kind: "drink", amount: 3 }
+        ],
         action: ACTION_CODES.ITEM_BUYOUT
       },
       {
         name: "Final Offer",
-        instruction: "Choose one: take a Shot and end your turn, OR drink 5 and draw one extra card.",
+        setup: "Choose Shot or an extra draw.",
+        outcomes: [
+          { condition: "Choose Shot", who: "You", kind: "shot", text: "Shot and end your turn" },
+          { condition: "Choose the extra draw", who: "You", kind: "drink", text: "Drink 5 and draw one extra card" }
+        ],
         action: ACTION_CODES.FINAL_OFFER
       },
       {
         name: "Cold Exit",
-        instruction: "Choose one: drink 4 and end your turn, OR give 2 and redraw cards.",
+        setup: "Choose to end your turn or redraw cards.",
+        outcomes: [
+          { condition: "Choose to end your turn", who: "You", kind: "drink", text: "Drink 4 and end your turn" },
+          { condition: "Choose to redraw", who: "You", kind: "give", text: "Give 2 and redraw cards" }
+        ],
         action: ACTION_CODES.COLD_EXIT
       },
       {
         name: "All-In Tax",
-        instruction: "Choose one: drink 6, OR give 6 and draw a Penalty card.",
+        setup: "Choose Drink or Give.",
+        outcomes: [
+          { condition: "Choose Drink", who: "You", kind: "drink", amount: 3 },
+          { condition: "Choose Give", who: "You", kind: "give", text: "Give 3 and draw a Penalty card" }
+        ],
         action: ACTION_CODES.ALL_IN_TAX
       },
       {
         name: "Effect Surge",
-        instruction: "If any timed effect is active, everybody drinks 3.",
+        outcomes: [
+          { condition: "Any timed effect is active", who: "Everyone", kind: "drink", amount: 3 }
+        ],
         action: ACTION_CODES.IF_ACTIVE_EFFECTS_EVERYBODY_DRINKS_3
       },
       {
         name: "Calm Table Tax",
-        instruction: "If no timed effects are active, everybody drinks 3.",
+        outcomes: [
+          { condition: "No timed effect is active", who: "Everyone", kind: "drink", amount: 3 }
+        ],
         action: ACTION_CODES.IF_NO_ACTIVE_EFFECTS_EVERYBODY_DRINKS_3
       },
       {
         name: "Mutual Damage",
-        instruction: "Choose one: you and one player (including yourself) drink 3, OR everybody else drinks 1.",
+        setup: "Pick yourself, pick another player, or choose Everyone else.",
+        outcomes: [
+          { condition: "Pick yourself", who: "Only you", kind: "drink", amount: 3 },
+          { condition: "Pick another player", who: "You and the chosen player", kind: "drink", amount: 3 },
+          { condition: "Choose Everyone else", who: "Everyone except you", kind: "drink", amount: 1 }
+        ],
         action: ACTION_CODES.MUTUAL_DAMAGE
       },
       {
-        name: "Mercy Clause",
-        instruction: "Choose one: everybody drinks 1, OR pick one player (including yourself) to drink 4.",
-        action: ACTION_CODES.MERCY_CLAUSE
-      },
-      {
         name: "King's Tax",
-        instruction: "Choose a temporary king for six turns (you may choose yourself). Anyone who interrupts the king drinks 2.",
+        previousName: "King's Tax (6 Turns)",
+        setup: "Choose a temporary king.",
+        duration: 6,
+        outcomes: [
+          { condition: "Someone interrupts the king", who: "That player", kind: "drink", amount: 2 }
+        ],
         effect: { type: EFFECT_TYPES.KINGS_TAX, turns: 6, needsTarget: true }
       },
       {
-        name: "Delayed Reaction (3 Turns)",
-        instruction: "No instant reactions for 3 turns. If you react in under 2 seconds, drink 1.",
+        name: "Delayed Reaction",
+        previousName: "Delayed Reaction (3 Turns)",
+        setup: "Wait 2 seconds before answering anyone.",
+        duration: 3,
+        outcomes: [
+          { condition: "You answer in under 2 seconds", who: "You", kind: "drink", amount: 1 }
+        ],
         effect: { type: EFFECT_TYPES.DELAYED_REACTION, turns: 3 }
       },
       {
         name: "Identity Crisis",
-        instruction: "Choose two players. For 4 turns, they use each other's names. Wrong name -> drink 1.",
+        previousName: "Identity Crisis (4 Turns)",
+        setup: "Choose two players. Everyone calls them by each other's names.",
+        duration: 4,
+        outcomes: [
+          { condition: "Someone uses the wrong name", who: "That player", kind: "drink", amount: 1 }
+        ],
         effect: { type: EFFECT_TYPES.NAME_SWAP, turns: 4 }
       },
       {
         name: "Table Manners",
-        instruction: "For 4 turns, everyones drink must be on the table before speaking. Break it -> drink 1.",
+        previousName: "Table Manners (4 Turns)",
+        setup: "Everyone must put their drink on the table before speaking.",
+        duration: 4,
+        outcomes: [
+          { condition: "Someone speaks holding their drink", who: "That player", kind: "drink", amount: 1 }
+        ],
         effect: { type: EFFECT_TYPES.GLASS_DOWN, turns: 4 }
       },
 
       // ===== EFFECT CARDS =====
       {
-        name: "Trading Places (4 Turns)",
-        instruction: "Pick another player. For the next 4 turns, whenever either of you would drink, the other drinks instead.",
+        name: "Trading Places",
+        previousName: "Trading Places (4 Turns)",
+        setup: "Choose another player as the target.",
+        duration: 4,
+        outcomes: [
+          { condition: "You would drink", who: "Target", kind: "drink", text: "Drink instead" },
+          { condition: "Target would drink", who: "You", kind: "drink", text: "Drink instead" }
+        ],
         minPlayers: 2,
         effect: { type: EFFECT_TYPES.TRADING_PLACES, turns: 4, needsTarget: true, allowSelf: false }
       },
       {
-        name: "Opposite Day (3 Turns)",
-        instruction: "For the next 3 turns, every Give becomes Drink and every Drink becomes Give.",
+        name: "Opposite Day",
+        previousName: "Opposite Day (3 Turns)",
+        duration: 3,
+        outcomes: [
+          { condition: "Someone would give", who: "That player", kind: "drink", text: "Drink instead" },
+          { condition: "Someone would drink", who: "That player", kind: "give", text: "Give instead" }
+        ],
         effect: { type: EFFECT_TYPES.OPPOSITE_DAY, turns: 3, global: true }
       },
       {
-        name: "Formal Dinner (4 Turns)",
-        instruction: "For the next 4 turns, everyone must address each other as 'Sir' or 'Madam'. Slip: drink 2.",
+        name: "Formal Dinner",
+        previousName: "Formal Dinner (4 Turns)",
+        setup: "Everyone must address each other as 'Sir' or 'Madam'.",
+        duration: 4,
+        outcomes: [
+          { condition: "Someone slips", who: "That player", kind: "drink", amount: 2 }
+        ],
         effect: { type: EFFECT_TYPES.FORMAL_DINNER, turns: 4, global: true }
       },
       {
-        name: "Guardian Angel (4 Turns)",
-        instruction: "Choose another player. For the next 4 turns, the first drink aimed at them goes to you instead.",
+        name: "Guardian Angel",
+        previousName: "Guardian Angel (4 Turns)",
+        setup: "Choose another player as the target.",
+        duration: 4,
+        outcomes: [
+          { condition: "The first drink is aimed at the target", who: "You", kind: "drink", text: "Drink instead" }
+        ],
         minPlayers: 2,
         effect: { type: EFFECT_TYPES.GUARDIAN_ANGEL, turns: 4, needsTarget: true, allowSelf: false }
       },
       {
-        name: "Nameless (4 Turns)",
-        instruction: "Choose a player. For the next 4 turns, nobody may say their name. If you slip, drink 2.",
+        name: "Nameless",
+        previousName: "Nameless (4 Turns)",
+        setup: "Choose a player. Nobody may say the chosen player's name.",
+        duration: 4,
+        outcomes: [
+          { condition: "Someone says the chosen player's name", who: "That player", kind: "drink", amount: 2 }
+        ],
         effect: { type: EFFECT_TYPES.NAMELESS, turns: 4, needsTarget: true }
       },
       {
-        name: "Meat Shield (4 Turns)",
-        instruction: "Choose another player. For the next 4 turns, whenever you would drink, they drink half, rounded up, and you drink the rest.",
+        name: "Meat Shield",
+        previousName: "Meat Shield (4 Turns)",
+        setup: "Choose another player as the target.",
+        duration: 4,
+        outcomes: [
+          { condition: "You would drink", who: "Target", kind: "drink", amount: "half, rounded up" },
+          { condition: "You would drink", who: "You", kind: "drink", amount: "the rest" }
+        ],
         minPlayers: 2,
         effect: { type: EFFECT_TYPES.MEAT_SHIELD, turns: 4, needsTarget: true, allowSelf: false }
       },
       {
-        name: "Sidekick (6 Turns)",
-        instruction: "Pick another player. For the next 6 turns, whenever you give drinks, they may give 1 too.",
+        name: "Sidekick",
+        previousName: "Sidekick (6 Turns)",
+        setup: "Choose another player as the target.",
+        duration: 6,
+        outcomes: [
+          { condition: "Whenever you give drinks", who: "Target", kind: "give", text: "May give 1 too" }
+        ],
         minPlayers: 2,
         effect: { type: EFFECT_TYPES.SIDEKICK, turns: 6, needsTarget: true, allowSelf: false }
       },
       {
         name: "Left Hand Rule",
-        instruction: "For the next 6 turns, everyone drinks with their LEFT hand.",
+        previousName: "Left Hand Rule (6 Turns)",
+        setup: "Everyone drinks with their left hand.",
+        duration: 6,
+        outcomes: [
+          { condition: "Someone drinks right-handed", who: "That player", kind: "drink", amount: 2 }
+        ],
         effect: { type: EFFECT_TYPES.LEFT_HAND, turns: 6 }
       },
       {
         name: "Witness Protection",
-        instruction: "For the next 10 turns, you are not allowed to say ANY names.",
+        previousName: "Witness Protection (10 Turns)",
+        setup: "Do not say any names.",
+        duration: 10,
+        outcomes: [
+          { condition: "You say a name", who: "You", kind: "drink", amount: 2 }
+        ],
         effect: { type: EFFECT_TYPES.NO_NAMES, turns: 10 }
       },
       {
         name: "Swear Jar",
-        instruction: "For the next 10 turns, the next person who swears drinks 4.",
+        previousName: "Swear Jar (10 Turns)",
+        duration: 10,
+        outcomes: [
+          { condition: "Someone swears", who: "First to swear", kind: "drink", amount: 4 }
+        ],
         effect: { type: EFFECT_TYPES.NO_SWEARING, turns: 10 }
       },
       {
         name: "Touch Grass",
-        instruction: "For the next 10 turns, everyone keeps their phone away. The first player who touches their own phone drinks 2.",
+        previousName: "Touch Grass (10 Turns)",
+        setup: "Everyone keeps their phone away.",
+        duration: 10,
+        outcomes: [
+          { condition: "Someone touches their phone", who: "First to touch it", kind: "drink", amount: 2 }
+        ],
         effect: { type: EFFECT_TYPES.NO_PHONE_TOUCH, turns: 10 }
       },
       {
-        name: "Drink Buddy (Pick a Target)",
-        instruction: "Pick a player (you may choose yourself). For the next 6 turns, that player drinks whenever YOU drink.",
+        name: "Drink Buddy",
+        previousName: "Drink Buddy (Pick a Target)",
+        setup: "Choose a target.",
+        duration: 6,
+        outcomes: [
+          { condition: "Whenever you drink", who: "Target", kind: "drink", text: "Drinks too" }
+        ],
         effect: { type: EFFECT_TYPES.DRINK_BUDDY, turns: 6, needsTarget: true }
       },
       {
-        name: "Ditto Magnet (Pick a Target)",
-        instruction: "Pick a player (you may choose yourself). For the next 5 turns, if Ditto triggers for anyone, they take a Shot.",
+        name: "Ditto Magnet",
+        previousName: "Ditto Magnet (Pick a Target)",
+        setup: "Pick a player. The effect ends as soon as it triggers.",
+        duration: 5,
+        outcomes: [
+          { condition: "Ditto triggers for the chosen player", who: "Chosen player", kind: "shot" }
+        ],
         effect: { type: EFFECT_TYPES.DITTO_MAGNET, turns: 5, needsTarget: true }
       }
     ]
@@ -908,5 +2763,45 @@ export const gameData = {
     makePenaltyCard("penalty_shotgun", "Shotgun", "Shotgun")
   ],
 
-  itemCards: ["Shield", "Reveal Free", "Mirror", "Immunity", "Skip Turn"],
+  itemCards: [
+    {
+      id: "shield",
+      type: "item",
+      name: "Shield",
+      setup: "Activate Shield from your inventory on your turn.",
+      duration: "Until your next penalty",
+      outcomes: [{ condition: "Your next penalty", who: "You", text: "Block the penalty" }]
+    },
+    {
+      id: "reveal_free",
+      type: "item",
+      name: "Reveal Free",
+      setup: "Use Reveal Free from your inventory on your turn.",
+      outcomes: [
+        { condition: "A Mystery card is hidden", text: "Reveal the Mystery card" },
+        { condition: "No Mystery card is hidden", text: "Spend the item without revealing a card" }
+      ]
+    },
+    {
+      id: "mirror",
+      type: "item",
+      name: "Mirror",
+      setup: "Use Mirror from your inventory on your turn.",
+      outcomes: [{ text: "Spend Mirror and record its use" }]
+    },
+    {
+      id: "immunity",
+      type: "item",
+      name: "Immunity",
+      setup: "Use Immunity from your inventory at any time.",
+      outcomes: [{ who: "You", text: "Spend Immunity and resolve it manually" }]
+    },
+    {
+      id: "skip_turn",
+      type: "item",
+      name: "Skip Turn",
+      setup: "Use Skip Turn from your inventory on your own turn.",
+      outcomes: [{ who: "You", text: "End your turn immediately" }]
+    }
+  ],
 };

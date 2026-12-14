@@ -30,7 +30,8 @@ const makePenaltyCard = (id, name, amount) => Object.freeze({
 });
 
 // Set this to null to use the normal random deck.
-// While testing, replace null with one card object, helper call, id, or card name.
+// While testing, use one card object, helper call, id, or card name.
+// A list deals consecutive groups of three and loops back to the start.
 //
 // Example values:
 // makeDrinkCard("drink_3", "Drink 3", 3)

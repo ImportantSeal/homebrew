@@ -5,8 +5,9 @@ import { createObjectCardFlow } from '../js/game/controller/cardHandlers/objectC
 import { gameData } from '../js/gameData.js';
 import { addEffect, createEffect, expireEffectsAtTurnStart, tickEffects } from '../js/logic/effects.js';
 import { advanceTurnOrder } from '../js/logic/turnOrder.js';
+import { getCardInstruction } from '../js/utils/cardDisplay.js';
 
-function createHarness(event) {
+function createHarness(event, overrides = {}) {
   const state = {
     currentPlayerIndex: 0,
     players: [{ name: 'A', inventory: [] }],
@@ -58,7 +59,8 @@ function createHarness(event) {
     },
     flipCardAnimation: (cardEl, text) => {
       calls.flipCardAnimation.push({ cardEl, text });
-    }
+    },
+    ...overrides
   });
 
   return { state, logs, logEntries, actionScreens, calls, flow };
@@ -86,7 +88,7 @@ test('object card flow logs and opens action screen for simple subcard', () => {
 test('table cards show instructions without a choice menu or countdown', () => {
   const decks = [...gameData.socialCards, gameData.crowdChallenge, gameData.special];
   const names = [
-    'Mind Meld', 'Left or Right', 'Bartender', 'Speed Portrait', 'Mystery Price',
+    'Mind Meld', 'Left or Right', 'Bartender', 'Speed Portrait', 'Mystery Price', 'Truth or Penalty',
     'The Bill', 'Trickle Down', 'Hitman', 'Mutual Friend', 'Final Girl', 'Birth Order',
     'Witching Hour', 'Weekly Lowlights', 'Dare Back', "Who's Who"
   ];
@@ -99,29 +101,29 @@ test('table cards show instructions without a choice menu or countdown', () => {
     assert.equal(flow.handleObjectCardDraw({}, parentCard), true, name);
     assert.equal(actionScreens.length, 1, name);
     assert.equal(actionScreens[0].title, name);
-    assert.equal(actionScreens[0].message, event.instruction, name);
+    assert.equal(actionScreens[0].message, getCardInstruction(event), name);
     assert.equal(actionScreens[0].options.variant, 'normal', name);
     assert.equal(actionScreens[0].options.actions, undefined, name);
     assert.equal(actionScreens[0].options.countdownSeconds, 0, name);
     const toolHints = logs.filter((line) => line.includes('Open Tools'));
-    assert.deepEqual(toolHints, name === 'Speed Portrait' ? ['Open Tools \u2192 Timer.'] : [], name);
+    assert.deepEqual(toolHints, [], name);
   }
 });
 
-test('Two-Horse Race offers a top-two leaderboard and a Stats hint', () => {
+test('Two-Horse Race keeps its Card History leaderboard without a Stats shortcut hint', () => {
   const parentCard = gameData.socialCards.find((card) => card.subcategories.some(({ name }) => name === 'Two-Horse Race'));
   const event = parentCard.subcategories.find(({ name }) => name === 'Two-Horse Race');
   const { state, logs, logEntries, actionScreens, flow } = createHarness(event);
   state.players.push({ name: 'B', inventory: [] });
 
   assert.equal(flow.handleObjectCardDraw({}, parentCard), true);
-  assert.equal(actionScreens[0].message, event.instruction);
+  assert.equal(actionScreens[0].message, getCardInstruction(event));
   assert.equal(logEntries[0].options.leaderboardTopic, 'drinks_taken_top_two');
-  assert.ok(logs.some((line) => /Open Tools.*Stats/.test(line)));
+  assert.ok(!logs.some((line) => /Open Tools.*Stats/.test(line)));
 });
 
-for (const [cardName, toolName] of [['Safe or Spicy', 'Coin Flip'], ['Four or Fate', 'Dice']]) {
-  test(`${cardName} shows its instructions and flashes Tools when closed`, () => {
+for (const [cardName, tool] of [['Safe or Spicy', 'coin-flip'], ['Four or Fate', 'dice']]) {
+  test(`${cardName} shows its instructions and tool button and flashes Tools when closed`, () => {
     const parentCard = gameData.special;
     const event = parentCard.subcategories.find(({ name }) => name === cardName);
     const { state, logs, actionScreens, calls, flow } = createHarness(event);
@@ -131,16 +133,56 @@ for (const [cardName, toolName] of [['Safe or Spicy', 'Coin Flip'], ['Four or Fa
     assert.equal(actionScreens.length, 1);
     const [screen] = actionScreens;
     assert.equal(screen.title, cardName);
-    assert.equal(screen.message, event.instruction);
+    assert.equal(screen.message, getCardInstruction(event));
     assert.equal(screen.options.actions, undefined);
-    assert.ok(logs.includes(`Open Tools → ${toolName}.`));
+    assert.equal(screen.options.card.tool, tool);
+    assert.deepEqual(logs.filter((line) => line.includes('Open Tools')), []);
     assert.equal(calls.flashToolsButton, 0);
     screen.options.onClose();
     assert.equal(calls.flashToolsButton, 1);
   });
 }
 
-test('wheel cards direct players to the Spin Wheel tool', () => {
+test('a targeted effect shows who it links once the target is picked', () => {
+  const parentCard = gameData.special;
+  const event = parentCard.subcategories.find(({ name }) => name === 'Drink Buddy');
+  let finishPick = null;
+  let turnsEnded = 0;
+  const { state, actionScreens, flow } = createHarness(event, {
+    beginTargetedEffectSelection: (innerState, def, sourceIndex, log, onDone) => {
+      finishPick = () => {
+        const effect = createEffect(def.type, def.turns, { sourceIndex, targetIndex: 1 });
+        addEffect(innerState, effect);
+        onDone(1, effect);
+      };
+    },
+    nextPlayer: () => { turnsEnded += 1; }
+  });
+  state.players.push({ name: 'B', inventory: [] });
+
+  assert.equal(flow.handleObjectCardDraw({}, parentCard), false);
+  assert.deepEqual(actionScreens, []);
+  finishPick();
+
+  assert.equal(turnsEnded, 1);
+  assert.equal(actionScreens.length, 1);
+  const [screen] = actionScreens;
+  assert.equal(screen.title, 'Drink Buddy');
+  assert.equal(screen.options.category, 'Special');
+  assert.deepEqual(screen.options.card, { setup: 'B drinks whenever A drinks.', duration: event.effect.turns });
+});
+
+test('a legacy card that only mentions a tool still gets a Tools hint', () => {
+  const event = { name: 'Old Coin Card', instruction: 'Flip a coin. Heads: give 2. Tails: drink 2.' };
+  const { logs, actionScreens, calls, flow } = createHarness(event);
+
+  assert.equal(flow.handleObjectCardDraw({}, { name: 'Special', subcategories: [event] }), true);
+  assert.ok(logs.includes('Open Tools → Coin Flip.'));
+  actionScreens[0].options.onClose();
+  assert.equal(calls.flashToolsButton, 1);
+});
+
+test('wheel cards open the Spin Wheel from their popup button', () => {
   const wheelCards = [
     [gameData.crowdChallenge, 'Wheel Party'],
     [gameData.special, 'Second Opinion'],
@@ -152,14 +194,15 @@ test('wheel cards direct players to the Spin Wheel tool', () => {
     state.players.push({ name: 'B', inventory: [] });
 
     assert.equal(flow.handleObjectCardDraw({}, parentCard), true);
-    assert.equal(actionScreens[0].message, event.instruction);
-    assert.ok(logs.some((line) => /Open Tools.*Spin Wheel/.test(line)));
+    assert.equal(actionScreens[0].message, getCardInstruction(event));
+    assert.equal(actionScreens[0].options.card.tool, 'spin-wheel');
+    assert.ok(!logs.some((line) => /Open Tools/.test(line)));
   }
 });
 
 test('Formal Dinner activates a table-wide effect for four full turns', () => {
   const parentCard = gameData.special;
-  const event = parentCard.subcategories.find(({ name }) => name === 'Formal Dinner (4 Turns)');
+  const event = parentCard.subcategories.find(({ name }) => name === 'Formal Dinner');
   const { state, logs, flow } = createHarness(event);
 
   assert.equal(flow.handleObjectCardDraw({}, parentCard), true);
@@ -202,7 +245,7 @@ test('The Bank stays active until its owner actually starts their next turn', ()
   expireEffectsAtTurnStart(state, log);
   assert.equal(state.currentPlayerIndex, 0);
   assert.deepEqual(state.effects, []);
-  assert.match(logs.at(-1), /The Bank: A, pick heads or tails/);
+  assert.match(logs.at(-1), /The Bank: collected 0\. A, pick heads or tails/);
 });
 
 test('object card flow prefers explicit leaderboard topic metadata', () => {

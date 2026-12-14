@@ -42,7 +42,15 @@ export function createPenaltyGroupQueueFlow({
       openActionScreen(
         'Savior',
         `An angel descends! ${name} is saved and does not have to take a Penalty card. Everybody else still takes theirs.`,
-        { variant: 'savior', closeLabel: 'Amen' }
+        {
+          variant: 'savior',
+          closeLabel: 'Amen',
+          card: {
+            setup: 'An angel descends!',
+            outcomes: [{ who: name, text: 'Skips their Penalty card' }],
+            note: 'Everybody else still takes theirs.'
+          }
+        }
       );
     }
   }

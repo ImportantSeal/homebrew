@@ -40,14 +40,14 @@ function parseDrink(text) {
   const t = normalizeText(text);
   if (!t) return null;
 
-  // Everybody take(s) a Shot + Shotgun
-  if (/^Everybody\s+(take|takes)\s+(a\s+)?Shot\s*\+\s*Shotgun\b/i.test(t)) {
+  // Everyone: Shot + Shotgun (also accepts legacy labels)
+  if (/^(?:Everyone:\s*|Everybody\s+takes?\s+(?:a\s+)?)Shot\s*\+\s*Shotgun\b/i.test(t)) {
     return { scope: "all", amount: "Shot+Shotgun" };
   }
 
-  // Everybody takes a Shot / Shotgun
-  const allShot = t.match(/^Everybody\s+((take|takes)\s+)?(a\s+)?(Shotgun|Shot)\b/i);
-  if (allShot) return { scope: "all", amount: allShot[4] };
+  // Everyone: Shot / Shotgun (also accepts legacy labels)
+  const allShot = t.match(/^(?:Everyone:\s*|Everybody\s+(?:takes?\s+)?(?:a\s+)?)(Shotgun|Shot)\b/i);
+  if (allShot) return { scope: "all", amount: allShot[1] };
 
   // Shot + Shotgun (self)
   if (/^(take\s+a\s+)?Shot\s*\+\s*Shotgun\b/i.test(t) || /^Shot\s*\+\s*Shotgun$/i.test(t)) {
@@ -58,8 +58,8 @@ function parseDrink(text) {
   if (/^(take\s+a\s+)?Shotgun\b/i.test(t) || /^Shotgun$/i.test(t)) return { scope: "self", amount: "Shotgun" };
   if (/^(take\s+a\s+)?Shot\b/i.test(t) || /^Shot$/i.test(t)) return { scope: "self", amount: "Shot" };
 
-  // Everybody drinks N
-  const all = t.match(/^Everybody drinks\s+(\d+)\b/i);
+  // Everyone drinks N
+  const all = t.match(/^(?:Everyone|Everybody) drinks\s+(\d+)\b/i);
   if (all) return { scope: "all", amount: parseInt(all[1], 10) };
 
   // Drink N (also matches "Drink 2, Give 1")
