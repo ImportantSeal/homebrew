@@ -68,6 +68,7 @@ function normalizeActions(actions) {
         label,
         variant: resolveActionVariant(action.variant),
         playerColor: String(action.playerColor || '').trim(),
+        handPreview: action.handPreview,
         closeOnSelect: action.closeOnSelect !== false
       };
     })
@@ -331,6 +332,7 @@ export function showCardActionModal(options = {}) {
   if (closeBottomEl) closeBottomEl.textContent = safeCloseLabel;
 
   clearActionButtons(actionsEl);
+  actionsEl.classList.toggle('card-action__actions--hands', normalizedActions.some(action => action.handPreview?.length));
   if (normalizedActions.length > 0) {
     actionsEl.hidden = false;
 
@@ -340,7 +342,14 @@ export function showCardActionModal(options = {}) {
       button.className = 'card-action__button card-action__button--option';
       button.dataset.variant = action.variant;
       button.dataset.actionId = action.id;
-      if (action.playerColor) {
+      if (action.handPreview?.length) {
+        addTextElement(button, 'span', 'card-action__hand-label', action.label);
+        const hand = addTextElement(button, 'span', 'card-action__hand-preview', '');
+        for (const card of action.handPreview) {
+          const preview = addTextElement(hand, 'span', 'card card-action__hand-card', card.label);
+          preview.dataset.kind = card.kind;
+        }
+      } else if (action.playerColor) {
         button.classList.add('card-action__button--player');
         applyPlayerColor(button, action.playerColor);
 

@@ -41,6 +41,7 @@ function normalizeChoiceOptions(options) {
         label,
         variant: normalizeChoiceText(option.variant, 'primary').toLowerCase(),
         playerColor: normalizeChoiceText(option.playerColor, ''),
+        ...(option.hand ? { hand: option.hand } : {}),
         run: option.run
       };
     })

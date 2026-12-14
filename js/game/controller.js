@@ -779,7 +779,7 @@ function updateTurn() {
   const swapped = player?.swappedHand;
   if (swapped) {
     delete player.swappedHand;
-    log(`${player.name} draws ${swapped.from}'s set of cards (Card Swap).`);
+    log(`${player.name} draws their reserved hand from Card Swap with ${swapped.from}.`);
   }
   resetCards({ hand: swapped?.hand });
   turnUndo.captureTurnStart();

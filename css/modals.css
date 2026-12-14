@@ -639,6 +639,52 @@ ul.card-action__outcomes .card-action__outcome {
   gap: 0.55rem;
 }
 
+@media (min-width: 630px) {
+  .modal--card-action:has(.card-action__actions--hands) .modal__panel {
+    width: min(45rem, 92vw);
+  }
+
+  .card-action__actions--hands {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.card-action__hand-label {
+  display: block;
+  margin-bottom: 0.55rem;
+  color: var(--action-accent);
+}
+
+.card-action__hand-preview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.card.card-action__hand-card {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 4rem;
+  padding: 0.45rem 0.2rem;
+  border-radius: var(--radius-sm);
+  background: var(--front-bg);
+  color: var(--front-text);
+  box-shadow: none;
+  font-size: 0.77rem;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.card.card-action__hand-card[data-kind="mystery"] {
+  border-style: dashed;
+  border-color: var(--panel-border);
+  background: var(--panel-strong);
+  color: var(--muted);
+}
+
 .card-action__button {
   width: 100%;
   border: 1px solid var(--panel-border);

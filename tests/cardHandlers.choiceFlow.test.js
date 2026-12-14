@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { createChoiceFlow } from '../js/game/controller/cardHandlers/choiceFlow.js';
 import { runSpecialAction } from '../js/game/controller/specialActions.js';
 import { advanceTurnOrder } from '../js/logic/turnOrder.js';
+import { createInitialState } from '../js/state.js';
+import { createSeededRng } from '../js/utils/rng.js';
 import { importFresh, installDom } from './domHarness.js';
 
 function createHarness({
@@ -190,6 +192,54 @@ test('choice flow keeps a result message open after advancing the turn', () => {
   assert.equal(actionScreens[1].message, 'You rolled 8.');
   assert.equal(actionScreens[1].options.category, 'Crowd');
   assert.equal(actionScreens[1].options.card, undefined);
+});
+
+test('Card Swap previews only visible cards and lets the player choose either hand', async (t) => {
+  const dom = installDom();
+  t.after(dom.cleanup);
+  const { showCardActionModal, closeCardActionModal } = await importFresh('../js/ui/cardActionModal.js', import.meta.url);
+  const { actions, message } = addCardActionModal(dom.document);
+  const { state, counts, flow } = createHarness({ showAction: showCardActionModal });
+  Object.assign(state, createInitialState(), {
+    players: [{ name: 'A' }, { name: 'B' }],
+    rng: createSeededRng(42)
+  });
+  const { choice } = runSpecialAction('CARD_SWAP', {
+    state,
+    currentPlayer: state.players[0],
+    currentPlayerIndex: 0
+  });
+  assert.equal(flow.startChoiceSelection(choice), true);
+
+  dom.click(actions.querySelector('button'));
+  await dom.flush();
+  assert.equal(counts.nextPlayer, 0);
+  assert.match(message.textContent, /B gets the other hand/);
+
+  const options = state.choiceSelection.pending.options;
+  const buttons = actions.querySelectorAll('button');
+  assert.equal(buttons.length, 2);
+  buttons.forEach((button, index) => {
+    const { hand } = options[index];
+    const previews = button.querySelectorAll('.card-action__hand-card');
+    assert.equal(previews.length, 3);
+    previews.forEach((preview, position) => {
+      if (position === hand.hiddenIndex) {
+        assert.equal(preview.textContent, 'Mystery');
+        assert.equal(preview.dataset.kind, 'mystery');
+      } else {
+        assert.equal(preview.textContent, hand.cards[position].name ?? hand.cards[position]);
+      }
+    });
+  });
+
+  dom.click(buttons[0]);
+  await dom.flush();
+  assert.equal(counts.nextPlayer, 1);
+  assert.equal(state.players[0].swappedHand.hand, options[0].hand);
+  assert.equal(state.players[1].swappedHand.hand, options[1].hand);
+  assert.match(message.textContent, /You get Hand A\. B gets Hand B\./);
+  closeCardActionModal();
 });
 
 test('card action countdown reveals the options after 30 seconds', async (t) => {

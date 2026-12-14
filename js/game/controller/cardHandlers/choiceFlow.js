@@ -1,6 +1,8 @@
 import { runSpecialChoiceAction } from '../specialActions.js';
 import { isChoiceSelectionActive, clearChoiceSelection } from './guards.js';
 import { FLOW_TRANSITIONS, transitionFlow } from '../../../logic/flowMachine.js';
+import { getCardDisplayValue } from '../../../utils/cardDisplay.js';
+import { computeKind } from '../../../ui/cards.js';
 
 export function createChoiceFlow({
   state,
@@ -46,7 +48,12 @@ export function createChoiceFlow({
         id: option.id,
         label: option.label,
         variant: option.variant || "primary",
-        playerColor: option.playerColor || ''
+        playerColor: option.playerColor || '',
+        handPreview: option.hand?.cards.map((entry, index) => (
+          index === option.hand.hiddenIndex
+            ? { label: 'Mystery', kind: 'mystery' }
+            : { label: getCardDisplayValue(entry), kind: computeKind(state, entry) }
+        ))
       })),
       onAction: (selectedAction) => {
         if (!isChoiceSelectionActive(state)) return false;

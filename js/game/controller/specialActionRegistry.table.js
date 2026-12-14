@@ -63,14 +63,21 @@ function handleCardSwap(context) {
     ]);
   }
 
-  return pickPlayer(context, title, 'Pick a player to swap your next set of cards with. The swap applies when each of you next draws for a new turn.', (ctx, index, name) => {
+  return pickPlayer(context, title, 'Pick the player who will get the hand you leave behind.', (ctx, index, name) => {
     const partner = state.players[index];
-    const actorHand = drawTurnHand(state);
-    const partnerHand = drawTurnHand(state);
-    currentPlayer.swappedHand = { from: partner.name, hand: partnerHand };
-    partner.swappedHand = { from: currentPlayer.name, hand: actorHand };
-    ctx.log(`${currentPlayer.name} and ${name} swap their next sets of cards.`);
-    return { message: `Your next cards are swapped with ${name}'s.` };
+    const hands = [drawTurnHand(state), drawTurnHand(state)];
+    const labels = ['Hand A', 'Hand B'];
+    const options = hands.map((hand, handIndex) => ({
+      ...option(`hand_${handIndex}`, `Take ${labels[handIndex]}`, ({ log }) => {
+        const otherIndex = 1 - handIndex;
+        currentPlayer.swappedHand = { from: partner.name, hand };
+        partner.swappedHand = { from: currentPlayer.name, hand: hands[otherIndex] };
+        log(`Card Swap: ${currentPlayer.name} chose ${labels[handIndex]}. ${name} gets ${labels[otherIndex]}.`);
+        return { message: `You get ${labels[handIndex]}. ${name} gets ${labels[otherIndex]}. Each hand is dealt on its player's next turn.` };
+      }),
+      hand
+    }));
+    return choose(title, `Choose the hand you want for your next turn. ${name} gets the other hand on their next turn.`, options);
   }, canSwap);
 }
 

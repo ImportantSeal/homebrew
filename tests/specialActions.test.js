@@ -249,23 +249,35 @@ test('Skip the Line pays compensation and skips exactly one turn', () => {
   assert.equal(state.currentPlayerIndex, 1);
 });
 
-test('Card Swap deals the reserved hand and preserves the mystery card', () => {
+test('Card Swap reserves the chosen hand only after selection and preserves both mystery cards', () => {
   const state = createInitialState();
   state.players = createState().players;
   const originalHand = state.currentCards;
   const { log } = createLogCollector();
   const { choice } = runSpecialAction('CARD_SWAP', createContext(state, log));
-  runChoice(choice, 'target_1', state, log);
+  const { choice: handChoice } = runChoice(choice, 'target_1', state, log);
+  const [handA, handB] = handChoice.options.map(option => option.hand);
 
   const [actor, partner] = state.players;
   assert.equal(state.currentCards, originalHand);
+  assert.equal(actor.swappedHand, undefined);
+  assert.equal(partner.swappedHand, undefined);
+  assert.equal(handA.cards.length, 3);
+  assert.equal(handB.cards.length, 3);
+
+  runChoice(handChoice, 'hand_1', state, log);
+
   assert.equal(actor.swappedHand.from, 'B');
   assert.equal(partner.swappedHand.from, 'A');
-  assert.notEqual(actor.swappedHand.hand, partner.swappedHand.hand);
-  dealTurnCards(state, { nextFloat: () => assert.fail('Unexpected fresh deal') }, partner.swappedHand.hand);
-  assert.equal(state.currentCards, partner.swappedHand.hand.cards);
-  assert.equal(state.hiddenIndex, partner.swappedHand.hand.hiddenIndex);
-  assert.equal(state.revealed[state.hiddenIndex], false);
+  assert.equal(actor.swappedHand.hand, handB);
+  assert.equal(partner.swappedHand.hand, handA);
+
+  for (const { swappedHand: { hand } } of [partner, actor]) {
+    dealTurnCards(state, { nextFloat: () => assert.fail('Unexpected fresh deal') }, hand);
+    assert.equal(state.currentCards, hand.cards);
+    assert.equal(state.hiddenIndex, hand.hiddenIndex);
+    assert.equal(state.revealed[state.hiddenIndex], false);
+  }
 });
 
 test('Drawing Straws inserts an extra turn before the next regular player', () => {

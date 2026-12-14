@@ -1368,10 +1368,10 @@ export const gameData = {
       },
       {
         name: "Card Swap",
-        setup: "Pick a target.",
+        setup: "Pick another player, then choose one of two hands. The other hand goes to that player.",
         outcomes: [
-          { who: "You", text: "Draw the target’s next card" },
-          { who: "Target", text: "Draw your next card" }
+          { who: "You", text: "Draw your chosen hand on your next turn" },
+          { who: "Chosen player", text: "Draw the other hand on their next turn" }
         ],
         action: ACTION_CODES.CARD_SWAP
       },
