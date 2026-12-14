@@ -628,6 +628,47 @@ html[data-theme="chromatic-preview"] {
   color: var(--preview-notice-accent);
 }
 
+/* Card popup: rule details read as plain text so only the real actions look clickable. */
+[data-theme="chromatic-preview"] .card-action__badges {
+  gap: 0.2rem 0.55rem;
+}
+
+[data-theme="chromatic-preview"] :is(.card-action__badge, .card-action__outcome-chip) {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+[data-theme="chromatic-preview"] .card-action__badge {
+  color: var(--accent2);
+}
+
+[data-theme="chromatic-preview"] .card-action__badge--duration {
+  color: var(--muted);
+}
+
+[data-theme="chromatic-preview"] .card-action__badge + .card-action__badge::before {
+  content: "·";
+  margin-inline-end: 0.55rem;
+  color: var(--muted);
+}
+
+[data-theme="chromatic-preview"] .card-action__outcome-chip {
+  color: var(--text);
+  font-weight: 700;
+}
+
+[data-theme="chromatic-preview"] .card-action__outcome-chip:is([data-kind="drink"], [data-kind="shot"],
+  [data-kind="shotgun"], [data-kind="shot_combo"]) {
+  color: color-mix(in srgb, var(--accent3) 70%, var(--text));
+}
+
+[data-theme="chromatic-preview"] .card-action__outcome-chip[data-kind="give"] {
+  color: color-mix(in srgb, var(--accent) 60%, var(--text));
+}
+
 /* Card kinds set a tone. The shared finish also covers new kinds with the default tone. */
 [data-theme="chromatic-preview"] :is(.card, .penalty-deck) {
   --preview-card-tone: var(--card-face);

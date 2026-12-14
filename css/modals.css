@@ -603,13 +603,9 @@ ul.card-action__outcomes .card-action__outcome {
 .card-action__outcome-chip {
   --outcome-tone: var(--text);
   justify-self: end;
-  padding: 0.22rem 0.52rem;
-  border: 1px solid color-mix(in srgb, var(--outcome-tone) 26%, transparent);
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--outcome-tone) 9%, transparent);
-  color: color-mix(in srgb, var(--outcome-tone) 78%, var(--text));
+  color: color-mix(in srgb, var(--outcome-tone) 36%, var(--text));
   text-align: right;
-  font-weight: 750;
+  font-weight: 650;
 }
 
 .card-action__outcome-chip:is([data-kind="drink"], [data-kind="shot"], [data-kind="shotgun"], [data-kind="shot_combo"]) {
