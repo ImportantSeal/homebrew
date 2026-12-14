@@ -134,6 +134,7 @@ export function createCardHandlers({
   const { handlePlainCard } = createPlainCardFlow({
     state,
     rng,
+    onPenaltyDeckClick,
     log,
     currentPlayer,
     nextPlayer,

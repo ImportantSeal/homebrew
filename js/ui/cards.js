@@ -1,5 +1,5 @@
 import { flipCardAnimation } from '../animations.js';
-import { getCardDisplayValue } from '../utils/cardDisplay.js';
+import { findItemCard, getCardDisplayValue } from '../utils/cardDisplay.js';
 import { bindTap } from '../utils/tap.js';
 import { cancelClassAnimationRestart } from '../utils/restartClassAnimation.js';
 import { getPlainCardKind } from '../logic/cardSchema.js';
@@ -304,7 +304,7 @@ export function computeKind(state, cardData) {
   const value = String(getCardDisplayValue(cardData) ?? "").trim();
 
   // Items
-  if (state.itemCards && state.itemCards.includes(value)) return 'item';
+  if (findItemCard(state.itemCards, value)) return 'item';
 
   return getPlainCardKind(cardData);
 }

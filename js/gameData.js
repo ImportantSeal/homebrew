@@ -7,26 +7,45 @@ const makePlainCard = (id, name, spec = {}) => Object.freeze({
   ...spec
 });
 
+const makeDrinkOutcome = (amount, who = "You") => {
+  if (typeof amount === "number") return { who, kind: "drink", amount };
+  const kind = amount === "Shot+Shotgun" ? "shot_combo" : amount.toLowerCase();
+  return { who, kind };
+};
+
 const makeDrinkCard = (id, name, amount, scope = "self") =>
-  makePlainCard(id, name, { drink: { scope, amount } });
+  makePlainCard(id, name, {
+    drink: { scope, amount },
+    outcomes: [makeDrinkOutcome(amount, scope === "all" ? "Everyone" : "You")]
+  });
 
 const makeGiveCard = (id, name, amount) =>
-  makePlainCard(id, name, { give: { amount } });
+  makePlainCard(id, name, {
+    give: { amount },
+    outcomes: [{ who: "You", kind: "give", amount }]
+  });
 
 const makeMixCard = (id, name, drinkAmount, giveAmount) =>
   makePlainCard(id, name, {
     drink: { scope: "self", amount: drinkAmount },
-    give: { amount: giveAmount }
+    give: { amount: giveAmount },
+    outcomes: [makeDrinkOutcome(drinkAmount), { who: "You", kind: "give", amount: giveAmount }]
   });
 
 const makePenaltyCallCard = (id, name, penaltyCall) =>
-  makePlainCard(id, name, { penaltyCall });
+  makePlainCard(id, name, {
+    penaltyCall,
+    setup: penaltyCall === "group"
+      ? "Each player draws a card from the Penalty Deck."
+      : "Draw a card from the Penalty Deck."
+  });
 
 const makePenaltyCard = (id, name, amount) => Object.freeze({
   id,
   type: "penalty",
   name,
-  drink: { amount }
+  drink: { amount },
+  outcomes: [makeDrinkOutcome(amount)]
 });
 
 export const truthOrPenalty = {
@@ -908,5 +927,39 @@ export const gameData = {
     makePenaltyCard("penalty_shotgun", "Shotgun", "Shotgun")
   ],
 
-  itemCards: ["Shield", "Reveal Free", "Mirror", "Immunity", "Skip Turn"],
+  itemCards: [
+    {
+      id: "shield",
+      type: "item",
+      name: "Shield",
+      setup: "Activate Shield from your inventory on your turn.",
+      duration: "Until your next penalty",
+      outcomes: [{ condition: "Your next penalty", who: "You", text: "Block the penalty" }]
+    },
+    {
+      id: "reveal_free",
+      type: "item",
+      name: "Reveal Free",
+      setup: "Use Reveal Free from your inventory on your turn.",
+      outcomes: [
+        { condition: "A Mystery card is hidden", text: "Reveal the Mystery card" },
+        { condition: "No Mystery card is hidden", text: "Spend the item without revealing a card" }
+      ]
+    },
+    {
+      id: "mirror",
+      type: "item",
+      name: "Mirror",
+      setup: "Use Mirror from your inventory on your turn.",
+      outcomes: [{ text: "Spend Mirror and record its use" }]
+    },
+    {
+      id: "immunity",
+      type: "item",
+      name: "Immunity",
+      setup: "Use Immunity from your inventory at any time.",
+      outcomes: [{ who: "You", text: "Spend Immunity and resolve it manually" }]
+    },
+    "Skip Turn"
+  ],
 };

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createPlainCardFlow } from '../js/game/controller/cardHandlers/plainCardFlow.js';
 import { EFFECT_TYPES } from '../js/logic/actionEffectRegistry.js';
 import { createEffect } from '../js/logic/effects.js';
+import { gameData } from '../js/gameData.js';
 
 function createHarness() {
   const state = {
@@ -14,6 +15,7 @@ function createHarness() {
   };
 
   const logs = [];
+  const screens = [];
   const counts = {
     nextPlayer: 0,
     unlockUI: 0,
@@ -44,8 +46,9 @@ function createHarness() {
     renderTurnOrder: () => {
       counts.renderTurnOrder += 1;
     },
-    openActionScreen: () => {
+    openActionScreen: (title, message, options) => {
       counts.openActionScreen += 1;
+      screens.push({ title, options });
     },
     applyDrinkEvent: () => {},
     activateDitto: () => {},
@@ -58,7 +61,7 @@ function createHarness() {
     syncBackgroundScene: () => {}
   });
 
-  return { state, logs, counts, flow };
+  return { state, logs, counts, screens, flow };
 }
 
 test('plain card flow handles item acquisition', () => {
@@ -75,6 +78,18 @@ test('plain card flow handles item acquisition', () => {
   assert.equal(counts.renderEffectsPanel, 1);
   assert.equal(counts.nextPlayer, 1);
   assert.equal(counts.unlockUI, 1);
+});
+
+test('structured item cards keep inventory names and show their card details', () => {
+  const { state, counts, screens, flow } = createHarness();
+  state.itemCards = gameData.itemCards;
+  const shield = state.itemCards.find(card => card.name === 'Shield');
+
+  flow.handlePlainCard({}, shield, 'item');
+
+  assert.deepEqual(state.players[0].inventory, ['Shield']);
+  assert.deepEqual(screens, [{ title: 'Shield', options: { category: 'Item', card: shield } }]);
+  assert.equal(counts.nextPlayer, 1);
 });
 
 test('Give logs the active Sidekick reminder and advances the turn without opening a screen', () => {

@@ -92,24 +92,51 @@ export function createPenaltyFlow({
     }
   }
 
+  function showPenaltyCardDetails({ shared = false, onClose } = {}) {
+    const penalty = state.penaltyCard;
+    if (!penalty?.outcomes?.length) return false;
+
+    const recipient = shared
+      ? 'Each affected player'
+      : playerName(state.penaltyRollPlayerIndex ?? state.currentPlayerIndex);
+    openActionScreen(getPenaltyDisplayValue(penalty), '', {
+      variant: 'penalty',
+      deferIfOpen: true,
+      card: {
+        ...penalty,
+        outcomes: penalty.outcomes.map(outcome => ({ ...outcome, who: recipient }))
+      },
+      onClose,
+      ...(!onClose && state.penaltyConfirmArmed ? {
+        actions: [{ id: 'confirm_penalty', label: 'Confirm Penalty' }],
+        onAction: () => {
+          if (state.uiLocked) return false;
+          onPenaltyDeckClick();
+        }
+      } : {})
+    });
+    return true;
+  }
+
   function redrawGame() {
     rollPenaltyCard(state, log, PENALTY_SOURCES.REDRAW_HOLD);
 
     if (isRedrawLockedPenaltyOpen(state)) {
-      const penaltyText = getPenaltyDisplayValue(state.penaltyCard);
-      const message = penaltyText
-        ? `Penalty: ${penaltyText}.`
-        : 'Penalty rolled from Redraw.';
-      openActionScreen('Redraw Penalty', message, {
-        variant: 'penalty',
-        fallbackMessage: '',
-        onClose: () => {
-          if (isRedrawLockedPenaltyOpen(state)) {
-            hidePenaltyCard(state);
-            renderEffectsPanel();
-          }
+      const onClose = () => {
+        if (isRedrawLockedPenaltyOpen(state)) {
+          hidePenaltyCard(state);
+          renderEffectsPanel();
         }
-      });
+      };
+      if (!showPenaltyCardDetails({ onClose })) {
+        const penaltyText = getPenaltyDisplayValue(state.penaltyCard);
+        const message = penaltyText ? `Penalty: ${penaltyText}.` : 'Penalty rolled from Redraw.';
+        openActionScreen('Redraw Penalty', message, {
+          variant: 'penalty',
+          fallbackMessage: '',
+          onClose
+        });
+      }
     }
 
     const hand = state.currentCards;
@@ -183,6 +210,7 @@ export function createPenaltyFlow({
         return;
       }
 
+      showPenaltyCardDetails({ shared: Boolean(sharedTargetIndexes) });
       unlockAfter(timing.PENALTY_UNLOCK_MS);
       renderEffectsPanel();
       return;
@@ -199,6 +227,7 @@ export function createPenaltyFlow({
       }
 
       if (groupStep.shown) {
+        showPenaltyCardDetails();
         unlockAfter(timing.PENALTY_UNLOCK_MS);
       } else {
         unlockUI();
@@ -237,6 +266,7 @@ export function createPenaltyFlow({
         }
 
         if (groupStep.shown) {
+          showPenaltyCardDetails();
           unlockAfter(timing.PENALTY_UNLOCK_MS);
         } else {
           unlockUI();
@@ -267,6 +297,7 @@ export function createPenaltyFlow({
       onPenaltyDeckAction?.();
       lockUI();
       rollPenaltyCard(state, log, PENALTY_SOURCES.DECK, applyDrinkEvent);
+      if (state.penaltyShown) showPenaltyCardDetails();
 
       unlockAfter(timing.PENALTY_UNLOCK_MS);
       renderEffectsPanel();

@@ -560,7 +560,7 @@
   overflow-wrap: anywhere;
 }
 
-.card-action__message--structured :is(p, ol, dl, dd) {
+.card-action__message--structured :is(p, ol, ul, dl, dd) {
   margin: 0;
 }
 
@@ -592,8 +592,16 @@
   padding-bottom: 0;
 }
 
+ul.card-action__outcomes .card-action__outcome {
+  display: flex;
+  justify-content: flex-start;
+  margin: 0;
+  padding: 0.22rem 0;
+  border: 0;
+}
+
 .card-action__outcome-chip {
-  --outcome-tone: var(--action-drink);
+  --outcome-tone: var(--text);
   justify-self: end;
   padding: 0.22rem 0.52rem;
   border: 1px solid color-mix(in srgb, var(--outcome-tone) 26%, transparent);
@@ -602,6 +610,10 @@
   color: color-mix(in srgb, var(--outcome-tone) 78%, var(--text));
   text-align: right;
   font-weight: 750;
+}
+
+.card-action__outcome-chip:is([data-kind="drink"], [data-kind="shot"], [data-kind="shotgun"], [data-kind="shot_combo"]) {
+  --outcome-tone: var(--action-drink);
 }
 
 .card-action__outcome-chip[data-kind="give"] {

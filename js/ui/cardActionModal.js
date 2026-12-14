@@ -129,12 +129,13 @@ function renderCardMessage(messageEl, card, fallbackMessage) {
   }
 
   if (outcomes?.length) {
-    const list = addTextElement(messageEl, 'dl', 'card-action__outcomes', '');
+    const conditional = outcomes.some(outcome => outcome.condition);
+    const list = addTextElement(messageEl, conditional ? 'dl' : 'ul', 'card-action__outcomes', '');
     for (const outcome of outcomes) {
-      const row = addTextElement(list, 'div', 'card-action__outcome', '');
-      addTextElement(row, 'dt', '', outcome.condition);
-      const chip = addTextElement(row, 'dd', 'card-action__outcome-chip', getCardOutcomeLabel(outcome));
-      chip.dataset.kind = outcome.kind;
+      const row = addTextElement(list, conditional ? 'div' : 'li', 'card-action__outcome', '');
+      if (conditional) addTextElement(row, 'dt', '', outcome.condition || '');
+      const chip = addTextElement(row, conditional ? 'dd' : 'span', 'card-action__outcome-chip', getCardOutcomeLabel(outcome));
+      if (outcome.kind) chip.dataset.kind = outcome.kind;
     }
   }
 

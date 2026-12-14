@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createPenaltyFlow } from '../js/game/controller/cardHandlers/penaltyFlow.js';
+import { gameData } from '../js/gameData.js';
 
 function createHarness(stateOverrides = {}, dependencyOverrides = {}) {
   const state = {
@@ -57,7 +58,7 @@ function createHarness(stateOverrides = {}, dependencyOverrides = {}) {
     },
     renderItems: () => {},
     resetCards: () => {},
-    openActionScreen: () => {},
+    openActionScreen: dependencyOverrides.openActionScreen ?? (() => {}),
     applyDrinkEvent: () => {},
     rollPenaltyCard: dependencyOverrides.rollPenaltyCard ?? ((...args) => {
       calls.rollPenaltyCard.push(args);
@@ -86,6 +87,32 @@ test('penalty flow confirms redraw penalties without ending turn', () => {
   assert.equal(counts.unlockUI, 1);
   assert.equal(counts.renderEffectsPanel, 1);
   assert.equal(counts.unlockAfter, 0);
+});
+
+test('structured penalty confirmation continues through the existing deck flow', () => {
+  const screens = [];
+  const penalty = gameData.penaltyDeck[0];
+  const { state, counts, flow } = createHarness({}, {
+    rollPenaltyCard: (innerState) => {
+      innerState.penaltyShown = true;
+      innerState.penaltyConfirmArmed = true;
+      innerState.penaltySource = 'deck';
+      innerState.penaltyRollPlayerIndex = 0;
+      innerState.penaltyCard = penalty;
+    },
+    openActionScreen: (title, message, options) => screens.push({ title, options })
+  });
+
+  flow.onPenaltyDeckClick();
+  assert.equal(counts.nextPlayer, 0);
+  assert.equal(screens[0].title, 'Drink 3');
+  assert.deepEqual(screens[0].options.card.outcomes, [{ who: 'A', kind: 'drink', amount: 3 }]);
+  assert.equal(screens[0].options.actions[0].id, 'confirm_penalty');
+
+  screens[0].options.onAction();
+  assert.equal(counts.hidePenaltyCard, 1);
+  assert.equal(counts.nextPlayer, 1);
+  assert.equal(state.penaltyCard, penalty);
 });
 
 test('group penalty rolls the next queued player and waits for confirmation', () => {
