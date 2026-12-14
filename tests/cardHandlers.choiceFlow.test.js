@@ -67,16 +67,71 @@ function addCardActionModal(document) {
   panel.className = 'modal__panel';
   const title = document.createElement('h2');
   title.id = 'card-action-title';
+  const badges = document.createElement('div');
+  badges.id = 'card-action-badges';
   const message = document.createElement('div');
   message.id = 'card-action-message';
+  const tool = document.createElement('button');
+  tool.id = 'card-action-tool';
   const actions = document.createElement('div');
   actions.id = 'card-action-actions';
-  panel.append(title, message, actions);
+  panel.append(badges, title, message, tool, actions);
   modal.appendChild(panel);
   document.body.appendChild(modal);
   document.body.matches = () => false;
-  return { modal, title, message, actions };
+  return { modal, title, badges, message, tool, actions };
 }
+
+test('structured card dialog renders rules, launches its tool, and clears fields for a legacy card', async () => {
+  const dom = installDom();
+  try {
+    const { showCardActionModal, closeCardActionModal } = await importFresh('../js/ui/cardActionModal.js', import.meta.url);
+    const { modal, badges, message, tool } = addCardActionModal(dom.document);
+    const toggle = dom.document.createElement('button');
+    toggle.id = 'dice-toggle';
+    const label = dom.document.createElement('span');
+    label.className = 'settings-tool-button__label';
+    label.textContent = 'Dice';
+    toggle.appendChild(label);
+    dom.document.body.appendChild(toggle);
+    let opens = 0;
+    toggle.addEventListener('click', () => {
+      assert.equal(modal.classList.contains('is-open'), false);
+      opens += 1;
+    });
+
+    showCardActionModal({
+      category: 'Crowd',
+      card: {
+        duration: 2,
+        setup: ['Make a pot.', 'Roll a die.'],
+        outcomes: [{ condition: 'Lowest roll', who: 'Loser', kind: 'drink', amount: 'the pot' }],
+        note: 'Reroll ties.',
+        tool: 'dice'
+      }
+    });
+
+    assert.deepEqual(Array.from(badges.children, badge => badge.textContent), ['Crowd', '2 Turns']);
+    assert.equal(message.querySelectorAll('li').length, 2);
+    const chip = message.querySelector('dd');
+    assert.equal(chip.textContent, 'Loser · Drink the pot');
+    assert.equal(chip.dataset.kind, 'drink');
+    assert.equal(message.querySelector('.card-action__note').textContent, 'Reroll ties.');
+    assert.equal(tool.hidden, false);
+    assert.equal(tool.textContent, 'Open Dice');
+    tool.click();
+    assert.equal(opens, 1);
+
+    showCardActionModal({ message: 'A legacy instruction.' });
+    assert.equal(badges.childElementCount, 0);
+    assert.equal(message.textContent, 'A legacy instruction.');
+    assert.equal(message.querySelector('dd'), null);
+    assert.equal(tool.hidden, true);
+    closeCardActionModal();
+  } finally {
+    dom.cleanup();
+  }
+});
 
 test('choice flow runs selection and advances turn', () => {
   const { state, actionScreens, counts, flow } = createHarness();

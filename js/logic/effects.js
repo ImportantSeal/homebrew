@@ -205,6 +205,7 @@ export function beginTargetedEffectSelection(state, def, sourceIndex, log, onDon
   }, {
     title: String(def?.title || 'Pick a Player').trim() || 'Pick a Player',
     message: selectionMessage || `Choose a player for ${effectName}.`,
+    cardMeta: def.cardMeta,
     effectName,
     isEligibleTarget
   });

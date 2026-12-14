@@ -2,13 +2,16 @@ import { getLastHistoryEntry } from '../cardHistory.js';
 import { lockModalScroll, unlockModalScroll } from './modalScrollLock.js';
 import { bindTap } from '../utils/tap.js';
 import { applyPlayerColor } from '../utils/playerColors.js';
+import { getCardOutcomeLabel } from '../utils/cardDisplay.js';
 
 const IDS = {
   modal: 'card-action-modal',
   panel: '.modal__panel',
+  badges: '#card-action-badges',
   title: '#card-action-title',
   message: '#card-action-message',
   actions: '#card-action-actions',
+  tool: '#card-action-tool',
   closeTop: '#card-action-close-top',
   closeBottom: '#card-action-close-bottom'
 };
@@ -23,6 +26,7 @@ let dismissible = true;
 const deferredDialogs = [];
 const VALID_VARIANTS = new Set(['normal', 'ditto', 'penalty', 'choice', 'savior']);
 const VALID_ACTION_VARIANTS = new Set(['primary', 'secondary', 'danger']);
+const VARIANT_CATEGORIES = { ditto: 'Ditto', penalty: 'Penalty', savior: 'Savior' };
 
 function escapeRegExp(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -77,12 +81,77 @@ function refs() {
   return {
     modal,
     panel: modal.querySelector(IDS.panel),
+    badgesEl: modal.querySelector(IDS.badges),
     titleEl: modal.querySelector(IDS.title),
     messageEl: modal.querySelector(IDS.message),
     actionsEl: modal.querySelector(IDS.actions),
+    toolEl: modal.querySelector(IDS.tool),
     closeTopEl: modal.querySelector(IDS.closeTop),
     closeBottomEl: modal.querySelector(IDS.closeBottom)
   };
+}
+
+function addTextElement(parent, tag, className, value) {
+  const element = document.createElement(tag);
+  element.className = className;
+  element.textContent = value;
+  parent.appendChild(element);
+  return element;
+}
+
+function renderBadges(badgesEl, category, duration) {
+  if (!badgesEl) return;
+  badgesEl.replaceChildren();
+  if (category) addTextElement(badgesEl, 'span', 'card-action__badge', category);
+  if (duration) {
+    const label = /^\d+$/.test(duration) ? `${duration} ${Number(duration) === 1 ? 'Turn' : 'Turns'}` : duration;
+    addTextElement(badgesEl, 'span', 'card-action__badge card-action__badge--duration', label);
+  }
+}
+
+function renderCardMessage(messageEl, card, fallbackMessage) {
+  const { setup, outcomes, note } = card || {};
+  const steps = (Array.isArray(setup) ? setup : [setup]).filter(Boolean);
+  const structured = Boolean(steps.length || outcomes?.length || note);
+  messageEl.classList.toggle('card-action__message--structured', structured);
+  messageEl.replaceChildren();
+
+  if (!structured) {
+    messageEl.textContent = fallbackMessage;
+    return false;
+  }
+
+  if (steps.length > 1) {
+    const list = addTextElement(messageEl, 'ol', 'card-action__steps', '');
+    steps.forEach(step => addTextElement(list, 'li', '', step));
+  } else if (steps.length || card.instruction) {
+    addTextElement(messageEl, 'p', 'card-action__setup', steps[0] || card.instruction);
+  }
+
+  if (outcomes?.length) {
+    const list = addTextElement(messageEl, 'dl', 'card-action__outcomes', '');
+    for (const outcome of outcomes) {
+      const row = addTextElement(list, 'div', 'card-action__outcome', '');
+      addTextElement(row, 'dt', '', outcome.condition);
+      const chip = addTextElement(row, 'dd', 'card-action__outcome-chip', getCardOutcomeLabel(outcome));
+      chip.dataset.kind = outcome.kind;
+    }
+  }
+
+  if (note) addTextElement(messageEl, 'p', 'card-action__note', note);
+  return true;
+}
+
+function renderToolButton(toolEl, tool) {
+  if (!toolEl) return;
+  const toggle = tool && document.getElementById(`${tool}-toggle`);
+  const label = toggle?.querySelector?.('.settings-tool-button__label')?.textContent?.trim();
+  toolEl.hidden = !label || toggle.disabled;
+  toolEl.dataset.toolToggle = toolEl.hidden ? '' : toggle.id;
+  toolEl.textContent = toolEl.hidden ? '' : `Open ${label}`;
+  const controls = !toolEl.hidden && toggle.getAttribute('aria-controls');
+  if (controls) toolEl.setAttribute('aria-controls', controls);
+  else toolEl.removeAttribute('aria-controls');
 }
 
 function isOpen(modal) {
@@ -169,8 +238,14 @@ function closeModal(restoreFocus = true) {
 export function initCardActionModal() {
   if (initialized) return;
 
-  const { modal } = refs();
+  const { modal, toolEl } = refs();
   if (!modal) return;
+  bindTap(toolEl, () => {
+    const toggle = document.getElementById(toolEl.dataset.toolToggle);
+    if (!isOpen(modal) || toolEl.hidden || !toggle || toggle.disabled) return;
+    closeModal(true);
+    toggle.click();
+  });
 
   modal.addEventListener('click', (e) => {
     const target = e.target;
@@ -195,9 +270,11 @@ export function showCardActionModal(options = {}) {
   const {
     modal,
     panel,
+    badgesEl,
     titleEl,
     messageEl,
     actionsEl,
+    toolEl,
     closeTopEl,
     closeBottomEl
   } = refs();
@@ -212,6 +289,9 @@ export function showCardActionModal(options = {}) {
     title = 'Card Action',
     message = '',
     fallbackMessage = 'Check Card History for details.',
+    category,
+    duration,
+    card,
     variant = 'normal',
     dismissible: canDismiss = true,
     actions = [],
@@ -234,8 +314,10 @@ export function showCardActionModal(options = {}) {
   countdownInterval = null;
 
   if (titleEl) titleEl.textContent = safeTitle;
-  messageEl.textContent = finalMessage || fallback;
   modal.dataset.variant = finalVariant;
+  renderBadges(badgesEl, category || VARIANT_CATEGORIES[finalVariant], duration ?? card?.duration);
+  const structured = renderCardMessage(messageEl, card, finalMessage || fallback);
+  renderToolButton(toolEl, canDismiss && card?.tool);
 
   dismissible = Boolean(canDismiss);
   closeHandler = typeof onClose === 'function' ? onClose : null;
@@ -307,11 +389,13 @@ export function showCardActionModal(options = {}) {
 
   if (countdownSeconds > 0) {
     const deadline = Date.now() + countdownSeconds * 1000;
+    const status = structured ? addTextElement(messageEl, 'p', 'card-action__countdown', '') : messageEl;
     const updateCountdown = () => {
       const secondsLeft = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
-      messageEl.textContent = secondsLeft > 0
-        ? `${finalMessage} ${secondsLeft}s remaining.`
-        : `Time's up! ${finalMessage}`;
+      const time = secondsLeft > 0 ? `${secondsLeft}s remaining.` : "Time's up!";
+      status.textContent = structured ? time : secondsLeft > 0
+        ? `${finalMessage} ${time}`
+        : `${time} ${finalMessage}`;
       if (secondsLeft === 0) {
         clearInterval(countdownInterval);
         countdownInterval = null;

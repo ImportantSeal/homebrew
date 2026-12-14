@@ -99,6 +99,11 @@ function looksLikeObjectSubcard(card) {
 
   return Boolean(
     card.instruction ||
+    card.setup ||
+    card.outcomes ||
+    card.note ||
+    card.duration ||
+    card.tool ||
     card.action ||
     card.effect ||
     card.leaderboardTopic ||

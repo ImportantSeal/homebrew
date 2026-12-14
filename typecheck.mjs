@@ -1,4 +1,5 @@
 import { gameData } from './js/gameData.js';
+import { validateGameDataActionEffectCodes } from './js/logic/actionEffectRegistry.js';
 
 const SHOT_TOKENS = new Set(['Shot', 'Shotgun', 'Shot+Shotgun']);
 const PENALTY_CALLS = new Set(['single', 'group']);
@@ -95,5 +96,6 @@ assertNormalDeck();
 assertPenaltyDeck();
 assertSpecialEffects();
 assertItems();
+validateGameDataActionEffectCodes(gameData);
 
 console.log('Type checks passed: game data contracts are valid.');

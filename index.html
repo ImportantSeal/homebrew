@@ -841,17 +841,22 @@
   </div>
 
   <!-- Card Action Modal -->
-  <div id="card-action-modal" class="modal modal--card-action" aria-hidden="true" role="dialog" aria-modal="true">
+  <div id="card-action-modal" class="modal modal--card-action" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="card-action-title">
     <div class="modal__backdrop" data-close-card-action></div>
 
     <div class="modal__panel" role="document" tabindex="-1">
       <div class="modal__header">
-        <h2 id="card-action-title">Card Action</h2>
+        <div class="card-action__heading">
+          <div id="card-action-badges" class="card-action__badges"></div>
+          <h2 id="card-action-title">Card Action</h2>
+        </div>
         <button id="card-action-close-top" class="modal__close" type="button" data-close-card-action aria-label="Close card action">&times;</button>
       </div>
 
       <div class="modal__body">
         <div id="card-action-message" class="card-action__message"></div>
+
+        <button id="card-action-tool" class="card-action__button card-action__button--tool" type="button" aria-haspopup="dialog" hidden></button>
 
         <div id="card-action-actions" class="card-action__actions" hidden></div>
 

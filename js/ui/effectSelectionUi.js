@@ -50,6 +50,7 @@ export function enablePlayerNameSelection(state, onPick, details = {}) {
     || 'Choose a player to continue.';
 
   showCardActionModal({
+    ...details.cardMeta,
     title,
     message,
     variant: 'choice',

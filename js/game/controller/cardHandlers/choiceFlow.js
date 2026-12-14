@@ -16,7 +16,7 @@ export function createChoiceFlow({
   renderEffectsPanel,
   syncBackgroundScene
 }) {
-  function startChoiceSelection(choice, fallbackTitle = "Choose One", fallbackMessage = "") {
+  function startChoiceSelection(choice, fallbackTitle = "Choose One", fallbackMessage = "", cardMeta = {}) {
     if (!choice || choice.type !== "choice" || !Array.isArray(choice.options) || choice.options.length === 0) {
       log("Card choice setup failed.");
       return false;
@@ -36,6 +36,7 @@ export function createChoiceFlow({
     const variant = String(choice.variant || "choice").trim() || "choice";
 
     openActionScreen(title, message, {
+      ...cardMeta,
       variant,
       dismissible: false,
       countdownSeconds: choice.countdownSeconds,
@@ -71,7 +72,8 @@ export function createChoiceFlow({
           const chained = startChoiceSelection(
             result.choice,
             title,
-            message
+            message,
+            cardMeta
           );
 
           if (chained) {
@@ -95,7 +97,7 @@ export function createChoiceFlow({
         unlockUI();
         renderEffectsPanel();
         if (result.message) {
-          openActionScreen(title, result.message);
+          openActionScreen(title, result.message, cardMeta);
           return false;
         }
         return true;

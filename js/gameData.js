@@ -102,13 +102,16 @@ export const gameData = {
         },
         {
           name: "Inside Knowledge",
-          instruction: [
-            "Pick a target and name something you think you know about them, such as their go-to karaoke song. Keep your answer secret. Each other player except the target gets one guess. Then reveal your answer. The target confirms whether it's true.",
-            "",
-            "Your answer is wrong: Shot.",
-            "Your answer is right and a guesser got it too: you drink 2.",
-            "Your answer is right and no guesser got it: you give 2."
-          ].join("\n")
+          setup: [
+            "Pick a target and name something you think you know about them, like their go-to karaoke song. Keep your answer secret.",
+            "Each other player except the target gets one guess.",
+            "Reveal your answer. The target confirms whether it's true."
+          ],
+          outcomes: [
+            { condition: "Your answer is wrong", who: "You", kind: "shot" },
+            { condition: "You're right and a guesser got it too", who: "You", kind: "drink", amount: 2 },
+            { condition: "You're right and no guesser got it", who: "You", kind: "give", amount: 2 }
+          ]
         },
         { name: "Fresh Eyes", previousName: "First Impression: Tonight", instruction: "Pick a target. If you met the target for the first time tonight, what impression would the target give you?" },
         { name: "Perfect Duo", instruction: "Pick a target and name an activity you and the target would be unusually good at together. If the target agrees, both players give 2. If the target disagrees, you drink 2." },
@@ -147,7 +150,15 @@ export const gameData = {
         { name: "Neighbor Showdown", instruction: "Your left and right neighbors play Rock, Paper, Scissors. Guess the winner. If you guess correctly, give 2. If you guess wrong, drink 2. The loser of the match drinks 1." },
         { name: "Blind Touch", instruction: "Close your eyes while the other players find an object and place it in your hands. Feel it and make one guess. Guess right and give 2; guess wrong and drink 2." },
         { name: "Mystery Taste", instruction: "Close your eyes while another player picks a drink or snack on the table for you to taste. Identify it and give 2; miss and drink 2." },
-        { name: "Number Clash", instruction: "Pick an opponent. You and the opponent each show 1–5 fingers at the same time. You win if the sum is odd. The opponent wins if the sum is even. The loser drinks the sum (max 6)." },
+        {
+          name: "Number Clash",
+          setup: "Pick an opponent. You and the opponent each show 1–5 fingers at the same time.",
+          outcomes: [
+            { condition: "Odd sum", who: "Opponent", kind: "drink", amount: "the sum" },
+            { condition: "Even sum", who: "You", kind: "drink", amount: "the sum" }
+          ],
+          note: "Maximum 6."
+        },
 
         { name: "Mind Meld", instruction: "Choose a partner. On 3, you and the partner each say a random word. Then count again and each say a word that links the previous 2 words. Repeat until both players say the same word. Both players get 3 tries after the first words. Match: both players give 2. No match: both players drink 2." },
         { name: "Bartender", instruction: "Make a drink for another player. They taste it and rate it from 0 to 5 stars. Give 1 per star." },
@@ -230,7 +241,15 @@ export const gameData = {
       { name: "Birthday Roulette", instruction: "Nearest upcoming birthday gives 2. Farthest drinks 2." },
       { name: "Latest Google Search", instruction: "Everyone shows their most recent Google search." },
       { name: "Five-Word Movie Pitch", instruction: "Describe a movie in exactly 5 words. First correct guess gives 4. If nobody guesses, you drink 2." },
-      { name: "Drinking Pot (d20)", instruction: "Everyone commits 1-6 drinks to the pot. Then everyone rolls a d20; the lowest roll drinks the entire pot. If there is a tie for lowest, tied players re-roll until one loser remains." },
+      {
+        name: "Drinking Pot (d20)",
+        setup: "Everyone commits 1–6 drinks to the pot, then rolls a d20.",
+        outcomes: [
+          { condition: "Lowest roll", who: "Loser", kind: "drink", amount: "the pot" }
+        ],
+        note: "If the lowest roll is tied, the tied players reroll until one loser remains.",
+        tool: "dice"
+      },
       { name: "Share a Secret", instruction: "Everyone shares one secret. Any player whose secret is voted lame drinks 1." },
       { name: "On Your Feet!", instruction: "Everyone stands up. Last one standing drinks 1." },
       { name: "Hear Me Out", instruction: "Everyone reveals their 'hear me out' crush." },

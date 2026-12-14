@@ -1,4 +1,4 @@
-import { getCardDisplayValue } from '../../../utils/cardDisplay.js';
+import { getCardDisplayValue, getCardInstruction } from '../../../utils/cardDisplay.js';
 import { resolveStatsLeaderboardTopic } from '../../../statsLeaderboard.js';
 import { runSpecialAction } from '../specialActions.js';
 import { drawObjectSubcard } from '../../../logic/objectCardCycle.js';
@@ -112,7 +112,7 @@ export function createObjectCardFlow({
 
     if (typeof event === "object") {
       subName = event.name || "";
-      subInstruction = event.instruction || "";
+      subInstruction = getCardInstruction(event);
       shownText = subInstruction || subName;
 
       if (event.effect && typeof event.effect === "object") {
@@ -129,6 +129,11 @@ export function createObjectCardFlow({
     flipCardAnimation(cardEl, shownText);
 
     const parentName = getCardDisplayValue(drawnParentCard);
+    const category = parentName === "Crowd Challenge" ? "Crowd" : parentName === "Special Card" ? "Special" : parentName;
+    const duration = event?.duration
+      ?? (effectDef?.untilNextTurn ? "Until your next turn" : effectDef?.turns)
+      ?? subName.match(/\((\d+) Turns\)$/)?.[1];
+    const cardMeta = { category, duration };
     const actionTitle = subName || parentName || "Card Action";
     const drawMessage = (subInstruction && subName)
       ? `${subName} - ${subInstruction}`
@@ -211,7 +216,8 @@ export function createObjectCardFlow({
             turns: effectDef.turns,
             allowSelf: effectDef.allowSelf,
             title: actionTitle,
-            message: actionMessage || drawMessage
+            message: actionMessage || drawMessage,
+            cardMeta
           },
           state.currentPlayerIndex,
           log,
@@ -247,7 +253,8 @@ export function createObjectCardFlow({
       const started = startChoiceSelection(
         actionResult.choice,
         actionTitle,
-        actionMessage || drawMessage
+        actionMessage || drawMessage,
+        cardMeta
       );
       if (started) {
         renderEffectsPanel();
@@ -262,6 +269,8 @@ export function createObjectCardFlow({
       openActionScreen(actionTitle, actionMessage || drawMessage, {
         variant: "normal",
         countdownSeconds,
+        ...cardMeta,
+        card: event,
         onClose: toolHint ? flashToolsButton : null
       });
     }
