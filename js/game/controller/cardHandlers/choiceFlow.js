@@ -30,13 +30,15 @@ export function createChoiceFlow({
       return false;
     }
 
+    const { card, ...presentation } = cardMeta;
     const title = String(choice.title || fallbackTitle || "Choose One").trim() || "Choose One";
     const message = String(choice.message || fallbackMessage || "Choose one option to continue.").trim()
       || "Choose one option to continue.";
     const variant = String(choice.variant || "choice").trim() || "choice";
 
     openActionScreen(title, message, {
-      ...cardMeta,
+      ...presentation,
+      card,
       variant,
       dismissible: false,
       countdownSeconds: choice.countdownSeconds,
@@ -73,7 +75,7 @@ export function createChoiceFlow({
             result.choice,
             title,
             message,
-            cardMeta
+            presentation
           );
 
           if (chained) {
@@ -97,7 +99,7 @@ export function createChoiceFlow({
         unlockUI();
         renderEffectsPanel();
         if (result.message) {
-          openActionScreen(title, result.message, cardMeta);
+          openActionScreen(title, result.message, presentation);
           return false;
         }
         return true;

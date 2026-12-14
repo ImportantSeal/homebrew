@@ -169,16 +169,20 @@ test('choice flow runs selection and advances turn', () => {
 
 test('choice flow keeps a result message open after advancing the turn', () => {
   const { actionScreens, counts, flow } = createHarness();
+  const card = { setup: 'Roll a d8.' };
   flow.startChoiceSelection({
     type: 'choice',
     title: 'Four or Fate',
     options: [{ id: 'roll', label: 'Roll d8', run: () => ({ message: 'You rolled 8.' }) }]
-  });
+  }, undefined, undefined, { category: 'Crowd', card });
 
+  assert.equal(actionScreens[0].options.card, card);
   assert.equal(actionScreens[0].options.onAction({ id: 'roll' }), false);
   assert.equal(counts.nextPlayer, 1);
   assert.equal(actionScreens[1].title, 'Four or Fate');
   assert.equal(actionScreens[1].message, 'You rolled 8.');
+  assert.equal(actionScreens[1].options.category, 'Crowd');
+  assert.equal(actionScreens[1].options.card, undefined);
 });
 
 test('card action countdown reveals the options after 30 seconds', async (t) => {

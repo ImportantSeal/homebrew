@@ -255,7 +255,7 @@ export function createObjectCardFlow({
         actionResult.choice,
         actionTitle,
         actionMessage || drawMessage,
-        cardMeta
+        { ...cardMeta, card: event }
       );
       if (started) {
         renderEffectsPanel();

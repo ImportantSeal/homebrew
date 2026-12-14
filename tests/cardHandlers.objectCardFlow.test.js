@@ -153,7 +153,7 @@ test('wheel cards direct players to the Spin Wheel tool', () => {
     state.players.push({ name: 'B', inventory: [] });
 
     assert.equal(flow.handleObjectCardDraw({}, parentCard), true);
-    assert.equal(actionScreens[0].message, event.instruction);
+    assert.equal(actionScreens[0].message, getCardInstruction(event));
     assert.ok(logs.some((line) => /Open Tools.*Spin Wheel/.test(line)));
   }
 });

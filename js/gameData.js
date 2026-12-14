@@ -712,31 +712,145 @@ export const gameData = {
     name: "Crowd Challenge",
     subcategories: [
       { name: "The Bill", instruction: "The table owes 8 drinks. Everyone secretly picks 0–4 and reveals with their fingers. If the total is at least 8, everyone drinks their own number. If not, the lowest players drink 4." },
-      { name: "Trickle Down", instruction: "Give 3 to a player. They give 2 to someone else, who then gives 1. Nobody can be picked twice.", minPlayers: 3 },
+      {
+        name: "Trickle Down",
+        setup: "Pick the first recipient, then pass the drinks along the chain.",
+        outcomes: [
+          { who: "You", kind: "give", text: "Give 3 to the first recipient" },
+          { who: "First recipient", kind: "give", text: "Give 2 to someone else" },
+          { who: "Second recipient", kind: "give", text: "Give 1" }
+        ],
+        note: "Nobody can be picked twice.",
+        minPlayers: 3
+      },
       { name: "Waterfall", instruction: "Starting with you, everyone begins drinking; each person can stop only when the person to their right stops." },
-      { name: "Trivia Master", instruction: "You ask a trivia question. Anyone who answers wrong drinks 1. The first player to answer correctly gives 3." },
-      { name: "Group RPS",   instruction: "Play Rock, Paper, Scissors as a group. Replay ties or three-way results. Eliminate losing signs until one winner remains. The winner gives 1 per player." },
-      { name: "Categories", instruction: "Pick a category and go clockwise naming items; first repeat, pause, or miss drinks 2." },
-      { name: "Pick a Side", previousName: "This or That?", instruction: "You choose two options. Everyone picks a side at the same time. Each player on the minority side drinks 1." },
-      { name: "Overrated / Underrated", instruction: "Pick a thing (not a person). Everyone votes: overrated or underrated. Minority drinks 2." },
-      { name: "Color Call", instruction: "Call out a color. Anyone not wearing that color drinks 1." },
-      { name: "Fast Color Call", instruction: "Call out a color or material. Last to touch it drinks 2." },
-      { name: "Reverse Waterfall", instruction: "Everyone starts drinking; you can stop anytime, but your right neighbor must stop after you." },
-      { name: "Last Letter Chain", instruction: "Pick a category; each item must start with the last letter of the previous; first repeat or miss drinks 2." },
+      {
+        name: "Trivia Master",
+        setup: "You ask a trivia question.",
+        outcomes: [
+          { condition: "Wrong answer", who: "Player", kind: "drink", amount: 1 },
+          { condition: "First correct answer", who: "Player", kind: "give", amount: 3 }
+        ]
+      },
+      {
+        name: "Group RPS",
+        setup: "Play Rock, Paper, Scissors as a group. Eliminate losing signs until one winner remains.",
+        outcomes: [
+          { who: "Winner", kind: "give", amount: "1 per player" }
+        ],
+        note: "Replay ties or three-way results."
+      },
+      {
+        name: "Categories",
+        setup: "Pick a category and go clockwise naming items.",
+        outcomes: [
+          { condition: "First to repeat, pause, or miss", who: "Player", kind: "drink", amount: 2 }
+        ]
+      },
+      {
+        name: "Pick a Side",
+        previousName: "This or That?",
+        setup: "You choose two options. Everyone picks a side at the same time.",
+        outcomes: [
+          { condition: "Picks the minority side", who: "Player", kind: "drink", amount: 1 }
+        ]
+      },
+      {
+        name: "Overrated / Underrated",
+        setup: "Pick a thing and have everyone vote overrated or underrated.",
+        outcomes: [
+          { condition: "Votes with the minority", who: "Player", kind: "drink", amount: 2 }
+        ],
+        note: "Pick a thing, not a person."
+      },
+      {
+        name: "Color Call",
+        setup: "Call out a color.",
+        outcomes: [
+          { condition: "Is not wearing that color", who: "Player", kind: "drink", amount: 1 }
+        ]
+      },
+      {
+        name: "Fast Color Call",
+        setup: "Call out a color or material.",
+        outcomes: [
+          { condition: "Last to touch it", who: "Player", kind: "drink", amount: 2 }
+        ]
+      },
+      {
+        name: "Reverse Waterfall",
+        setup: "Everyone starts drinking.",
+        outcomes: [
+          { condition: "Any time", who: "You", text: "May stop drinking" },
+          { condition: "After you stop", who: "Right neighbor", text: "Stops drinking" }
+        ]
+      },
+      {
+        name: "Last Letter Chain",
+        setup: "Pick a category. Each item must start with the last letter of the previous item.",
+        outcomes: [
+          { condition: "First to repeat or miss", who: "Player", kind: "drink", amount: 2 }
+        ]
+      },
       { name: "Lowest Fingers", instruction: "Everyone secretly chooses 0–5 fingers. Reveal together. Lowest number drinks 2. Anyone who matches another player drinks 1 extra." },
       { name: "Glance & Sip", instruction: "Everyone looks at the same person (count to 3). Most looked-at drinks 3." },
-      { name: "Show Most Recent Picture", instruction: "Everyone shows their most recent picture." },
-      { name: "Race to the Bottom", instruction: "Last to finish their drink: Shot." },
-      { name: "Hands Up", instruction: "The last player to raise a hand drinks 1 per hand in the room." },
-      { name: "Group Selfie", instruction: "Take a group selfie together." },
-      { name: "Fast Hands", instruction: "The first player to drink from their glass gives 4 to other players." },
-      { name: "Matching Drink Check", instruction: "Everyone drinking the same beverage as you drinks 1. If nobody matches, you drink 1." },
-      { name: "Name Length Ladder", instruction: "Compare first names only. Longest drinks 3. Shortest gives 1." },
-      { name: "Birthday Roulette", instruction: "Nearest upcoming birthday gives 2. Farthest drinks 2." },
-      { name: "Latest Google Search", instruction: "Everyone shows their most recent Google search." },
-      { name: "Five-Word Movie Pitch", instruction: "Describe a movie in exactly 5 words. First correct guess gives 4. If nobody guesses, you drink 2." },
+      { name: "Show Most Recent Picture", setup: "Everyone shows their most recent picture." },
       {
-        name: "Drinking Pot (d20)",
+        name: "Race to the Bottom",
+        outcomes: [
+          { condition: "Last to finish their drink", who: "Player", kind: "shot" }
+        ]
+      },
+      {
+        name: "Hands Up",
+        setup: "Raise a hand.",
+        outcomes: [
+          { condition: "Last to raise a hand", who: "Player", kind: "drink", amount: "1 per hand in the room" }
+        ]
+      },
+      { name: "Group Selfie", setup: "Take a group selfie together." },
+      {
+        name: "Fast Hands",
+        outcomes: [
+          { condition: "First to drink from their glass", who: "Player", kind: "give", text: "Give 4 to other players" }
+        ]
+      },
+      {
+        name: "Matching Drink Check",
+        setup: "Compare everyone’s beverage with yours.",
+        outcomes: [
+          { condition: "Drinks the same beverage as you", who: "Matching player", kind: "drink", amount: 1 },
+          { condition: "Nobody matches", who: "You", kind: "drink", amount: 1 }
+        ]
+      },
+      {
+        name: "Name Length Ladder",
+        setup: "Compare first names only.",
+        outcomes: [
+          { condition: "Longest first name", who: "Player", kind: "drink", amount: 3 },
+          { condition: "Shortest first name", who: "Player", kind: "give", amount: 1 }
+        ]
+      },
+      {
+        name: "Birthday Roulette",
+        setup: "Compare birthdays.",
+        outcomes: [
+          { condition: "Nearest upcoming birthday", who: "Player", kind: "give", amount: 2 },
+          { condition: "Farthest birthday", who: "Player", kind: "drink", amount: 2 }
+        ]
+      },
+      { name: "Latest Google Search", setup: "Everyone shows their most recent Google search." },
+      {
+        name: "Five-Word Movie Pitch",
+        setup: "Describe a movie in exactly 5 words.",
+        outcomes: [
+          { condition: "First correct guess", who: "Guesser", kind: "give", amount: 4 },
+          { condition: "Nobody guesses it", who: "You", kind: "drink", amount: 2 }
+        ]
+      },
+      {
+        name: "Drinking Pot",
+        previousName: "Drinking Pot (d20)",
         setup: "Everyone commits 1–6 drinks to the pot, then rolls a d20.",
         outcomes: [
           { condition: "Lowest roll", who: "Loser", kind: "drink", amount: "the pot" }
@@ -744,73 +858,414 @@ export const gameData = {
         note: "If the lowest roll is tied, the tied players reroll until one loser remains.",
         tool: "dice"
       },
-      { name: "Share a Secret", instruction: "Everyone shares one secret. Any player whose secret is voted lame drinks 1." },
+      {
+        name: "Share a Secret",
+        setup: "Everyone shares one secret.",
+        outcomes: [
+          { condition: "Secret is voted lame", who: "Player", kind: "drink", amount: 1 }
+        ]
+      },
       { name: "On Your Feet!", instruction: "Everyone stands up. Last one standing drinks 1." },
-      { name: "Hear Me Out", instruction: "Everyone reveals their 'hear me out' crush." },
-      { name: "Two Truths and a Lie", instruction: "Say two truths and one lie. Everyone that guesses the lie correctly gives 1." },
-      { name: "Unpopular Opinion", instruction: "Share one unpopular opinion. If nobody agrees, drink 1. If everyone agrees, drink 3." },
-      { name: "Silent Agreement", instruction: "State one opinion. Everyone who agrees drinks 1. No discussion." },
-      { name: "Never Have I Ever", instruction: "Say 'Never have I ever...' and finish it. Anyone who has done it drinks 1, including you." },
-      { name: "First Impression", instruction: "Everyone says one word about their first impression of you. Group picks the most accurate; that player gives 3." },
+      { name: "Hear Me Out", setup: "Everyone reveals their 'hear me out' crush." },
+      {
+        name: "Two Truths and a Lie",
+        setup: "Say two truths and one lie. Everyone guesses the lie.",
+        outcomes: [
+          { condition: "Correct guess", who: "Guesser", kind: "give", amount: 1 }
+        ]
+      },
+      {
+        name: "Unpopular Opinion",
+        setup: "Share one unpopular opinion.",
+        outcomes: [
+          { condition: "Nobody agrees", who: "You", kind: "drink", amount: 1 },
+          { condition: "Everyone agrees", who: "You", kind: "drink", amount: 3 }
+        ]
+      },
+      {
+        name: "Silent Agreement",
+        setup: "State one opinion. No discussion.",
+        outcomes: [
+          { condition: "Agrees with the opinion", who: "Player", kind: "drink", amount: 1 }
+        ]
+      },
+      {
+        name: "Never Have I Ever",
+        setup: "Say 'Never have I ever...' and finish it.",
+        outcomes: [
+          { condition: "Has done it, including you", who: "Player", kind: "drink", amount: 1 }
+        ]
+      },
+      {
+        name: "First Impression",
+        setup: "Everyone says one word about their first impression of you. The group picks the most accurate.",
+        outcomes: [
+          { condition: "Most accurate impression", who: "Player", kind: "give", amount: 3 }
+        ]
+      },
       {
         name: "Most Drinks Guess",
-        instruction: "Everyone guesses who has taken the most drinks. Check Stats. Correct guesses may each give 1.",
+        setup: "Everyone guesses who has taken the most drinks. Check Stats.",
+        tool: "stats",
+        outcomes: [
+          { condition: "Correct guess", who: "Guesser", kind: "give", text: "May give 1" }
+        ],
         leaderboardTopic: "drinks_taken_max"
       },
-      { name: "Cringe Archive", instruction: "Everyone shares one cringe moment." },
-      { name: "Roast Circle", instruction: "Everyone roasts themselves in one sentence. You pick the weakest; they drink 2." },
-      { name: "Room Alias", instruction: "Describe an object in the room without saying its name. First correct guess gives 2." },
-      { name: "Instant Opinion", instruction: "Name a topic. Everyone instantly gives a one-word opinion. Anyone silent drinks 3." },
-      { name: "One's Gotta Go", instruction: "Name 3 things in one category. Everyone points to one to remove. Minority choice drinks 1." },
+      { name: "Cringe Archive", setup: "Everyone shares one cringe moment." },
+      {
+        name: "Roast Circle",
+        setup: "Everyone roasts themselves in one sentence. You pick the weakest roast.",
+        outcomes: [
+          { condition: "Weakest roast", who: "Player", kind: "drink", amount: 2 }
+        ]
+      },
+      {
+        name: "Room Alias",
+        setup: "Describe an object in the room without saying its name.",
+        outcomes: [
+          { condition: "First correct guess", who: "Guesser", kind: "give", amount: 2 }
+        ]
+      },
+      {
+        name: "Instant Opinion",
+        setup: "Name a topic. Everyone instantly gives a one-word opinion.",
+        outcomes: [
+          { condition: "Stays silent", who: "Player", kind: "drink", amount: 3 }
+        ]
+      },
+      {
+        name: "One's Gotta Go",
+        setup: "Name 3 things in one category. Everyone points to one to remove.",
+        outcomes: [
+          { condition: "Makes the minority choice", who: "Player", kind: "drink", amount: 1 }
+        ]
+      },
       { name: "Bet the Number", instruction: "Ask a numeric question. Everyone guesses once. Closest without going over gives 3. Over drinks 1. If all go over, everyone drinks 1." },
       { name: "Guess My Score", instruction: "Name something and secretly rate it from 1 to 10. Everyone guesses the rating. An exact guesser gives 3. The farthest guesser drinks 2.", minPlayers: 2 },
-      { name: "Spot the Difference", instruction: "Pick a guesser. The guesser closes their eyes while you change one thing on the table. The guesser opens their eyes and gets one guess at what changed. If correct, the guesser gives 2. Otherwise, the guesser drinks 2.", minPlayers: 2 },
-      { name: "Rhyme Crime", instruction: "Pick a word. Going clockwise, everyone takes turns saying a word that rhymes with it. First to repeat, miss or hesitate drinks 3.", minPlayers: 2 },
+      {
+        name: "Spot the Difference",
+        setup: [
+          "Pick a guesser. They close their eyes while you change one thing on the table.",
+          "The guesser opens their eyes and gets one guess at what changed."
+        ],
+        outcomes: [
+          { condition: "Correct guess", who: "Guesser", kind: "give", amount: 2 },
+          { condition: "Wrong guess", who: "Guesser", kind: "drink", amount: 2 }
+        ],
+        minPlayers: 2
+      },
+      {
+        name: "Rhyme Crime",
+        setup: "Pick a word. Going clockwise, everyone takes turns saying a word that rhymes with it.",
+        outcomes: [
+          { condition: "First to repeat, miss, or hesitate", who: "Player", kind: "drink", amount: 3 }
+        ],
+        minPlayers: 2
+      },
       { name: "Chaos Referendum", instruction: "Group vote together: either everybody drinks 6 OR everybody takes a Penalty card.", action: ACTION_CODES.CHAOS_REFERENDUM_GROUP },
-      { name: "Song Association", instruction: "You say one word. First to sing a lyric containing that word gives 3." },
-      { name: "Flirting Style", instruction: "Everyone describes their flirting style in 3 words. Group picks the cringiest answer; that player drinks 2." },
-      { name: "Cancel Confession", instruction: "Everyone shares one reason they could get cancelled. Group votes for the most believable confession; that player gives 2." },
-      { name: "Majority Rules", instruction: "Ask a yes/no question. Minority side drinks 2." },
-      { name: "Silent Lineup", instruction: "Line up by birth month without speaking. If your group breaks silence, everyone drinks 1." },
-      { name: "Lightning Category", instruction: "Pick a category. Go around fast; first blank, repeat, or long pause drinks 2." },
-      { name: "Common Ground", instruction: "Everyone quickly says one thing they did this week. Anyone whose answer matches someone else's drinks 1." },
-      { name: "Tempo Tap", instruction: "Start a table tap rhythm. First player to break rhythm drinks 2." },
+      {
+        name: "Song Association",
+        setup: "You say one word.",
+        outcomes: [
+          { condition: "First to sing a lyric containing the word", who: "Player", kind: "give", amount: 3 }
+        ]
+      },
+      {
+        name: "Flirting Style",
+        setup: "Everyone describes their flirting style in 3 words. The group picks the cringiest answer.",
+        outcomes: [
+          { condition: "Cringiest answer", who: "Player", kind: "drink", amount: 2 }
+        ]
+      },
+      {
+        name: "Cancel Confession",
+        setup: "Everyone shares one reason they could get cancelled. The group votes for the most believable confession.",
+        outcomes: [
+          { condition: "Most believable confession", who: "Player", kind: "give", amount: 2 }
+        ]
+      },
+      {
+        name: "Majority Rules",
+        setup: "Ask a yes/no question. Everyone votes.",
+        outcomes: [
+          { condition: "Votes with the minority", who: "Player", kind: "drink", amount: 2 }
+        ]
+      },
+      {
+        name: "Silent Lineup",
+        setup: "Line up by birth month without speaking.",
+        outcomes: [
+          { condition: "The group breaks the silence", who: "Everyone", kind: "drink", amount: 1 }
+        ]
+      },
+      {
+        name: "Lightning Category",
+        setup: "Pick a category. Go around fast.",
+        outcomes: [
+          { condition: "First to blank, repeat, or pause too long", who: "Player", kind: "drink", amount: 2 }
+        ]
+      },
+      {
+        name: "Common Ground",
+        setup: "Everyone quickly says one thing they did this week.",
+        outcomes: [
+          { condition: "Answer matches someone else's", who: "Player", kind: "drink", amount: 1 }
+        ]
+      },
+      {
+        name: "Tempo Tap",
+        setup: "Start a table tap rhythm.",
+        outcomes: [
+          { condition: "First to break the rhythm", who: "Player", kind: "drink", amount: 2 }
+        ]
+      },
       {
         name: "Stats Bounty",
-        instruction: "Everyone points to who gave the most drinks. Check Stats. Wrong guess drinks 1.",
+        setup: "Everyone points to who gave the most drinks. Check Stats.",
+        tool: "stats",
+        outcomes: [
+          { condition: "Wrong guess", who: "Guesser", kind: "drink", amount: 1 }
+        ],
         leaderboardTopic: "drinks_given_max"
       },
-      { name: "Moral Dilemma", instruction: "Create a harmless moral dilemma with two choices. Everyone chooses at the same time; the minority drinks 1." },
-      { name: "Get Away With It", instruction: "Everyone names something you get away with that they never could. Choose the most accurate answer; that player gives 2." },
-      { name: "Underrated Trait", instruction: "Everyone names one thing they appreciate about you that others might overlook." },
-      { name: "Dream Headline", instruction: "Everyone invents a news alert that would make the player on their left extremely happy." },
-      { name: "Dating Warning", instruction: "Everyone gives one warning to someone considering dating you. Choose the most accurate answer; that player gives 2." },
-      { name: "Bad Influence", instruction: "Everyone names one habit, phrase, or interest they picked up from you. Choose the most accurate answer; that player gives 2." },
-      { name: "Mystery Trait", instruction: "Everyone names one thing about you they will never understand." },
-      { name: "Different Taste", instruction: "Everyone names something they love but expect you to hate. Anyone whose choice you actually like drinks 1." },
-      { name: "Fake Awards", instruction: "Everyone gives the player on their left an award based on tonight." },
-      { name: "Finger Gun", instruction: "First player to point at someone and shout 'Bang!' shoots them. The target drinks 3." },
-      { name: "Count to Twenty", instruction: "Count to 20 as a group. Everyone who spoke at once drinks 3. (max 3 attempts)." },
+      {
+        name: "Moral Dilemma",
+        setup: "Create a harmless moral dilemma with two choices. Everyone chooses at the same time.",
+        outcomes: [
+          { condition: "Makes the minority choice", who: "Player", kind: "drink", amount: 1 }
+        ]
+      },
+      {
+        name: "Get Away With It",
+        setup: "Everyone names something you get away with that they never could. Choose the most accurate answer.",
+        outcomes: [
+          { condition: "Most accurate answer", who: "Player", kind: "give", amount: 2 }
+        ]
+      },
+      { name: "Underrated Trait", setup: "Everyone names one thing they appreciate about you that others might overlook." },
+      { name: "Dream Headline", setup: "Everyone invents a news alert that would make the player on their left extremely happy." },
+      {
+        name: "Dating Warning",
+        setup: "Everyone gives one warning to someone considering dating you. Choose the most accurate answer.",
+        outcomes: [
+          { condition: "Most accurate answer", who: "Player", kind: "give", amount: 2 }
+        ]
+      },
+      {
+        name: "Bad Influence",
+        setup: "Everyone names one habit, phrase, or interest they picked up from you. Choose the most accurate answer.",
+        outcomes: [
+          { condition: "Most accurate answer", who: "Player", kind: "give", amount: 2 }
+        ]
+      },
+      { name: "Mystery Trait", setup: "Everyone names one thing about you they will never understand." },
+      {
+        name: "Different Taste",
+        setup: "Everyone names something they love but expect you to hate.",
+        outcomes: [
+          { condition: "Names something you actually like", who: "Player", kind: "drink", amount: 1 }
+        ]
+      },
+      { name: "Fake Awards", setup: "Everyone gives the player on their left an award based on tonight." },
+      {
+        name: "Finger Gun",
+        setup: "Point at someone and shout 'Bang!'.",
+        outcomes: [
+          { condition: "Target of the first player to point and shout", who: "Target", kind: "drink", amount: 3 }
+        ]
+      },
+      {
+        name: "Count to Twenty",
+        setup: "Count to 20 as a group.",
+        outcomes: [
+          { condition: "Speaks at the same time as someone else", who: "Player", kind: "drink", amount: 3 }
+        ],
+        note: "Maximum 3 attempts."
+      },
       { name: "Floor Is Lava", instruction: "Last player with feet off the floor drinks 4." },
-      { name: "Sacrifice", instruction: "The group has 10 seconds to agree on one player to drink 6. No agreement: everyone drinks 3." },
-      { name: "Highest Alone", instruction: "Everyone shows 1-5 fingers. Matching numbers drink 2. The highest unmatched number gives that many." },
-      { name: "Spin the Bottle", instruction: "Spin a bottle. The player it points at drinks as many as there are players in the circle.", minPlayers: 2 },
-      { name: "Trust Fall", instruction: "Everyone secretly chooses Trust or Betray, then reveals at the same time. If everyone chooses Trust, everyone drinks 1. If exactly one player chooses Betray, they give 6. If two or more choose Betray, each of them drinks 6.", minPlayers: 2 },
-      { name: "Coin Royale", instruction: "Everyone calls heads or tails, then flip a coin. Anyone who guessed wrong drinks 1 and is out. Keep flipping with the remaining players until only one is left. The last one standing gives 4. If everyone guesses wrong, flip again with the same players.", minPlayers: 2 },      { name: "Drawing Straws", instruction: "On 3, everyone points at who should get an extra turn. Select the player with the most votes. They take an extra turn now, then the regular turn order resumes.", minPlayers: 2, action: ACTION_CODES.DRAWING_STRAWS },
-      { name: "Wheel Party", instruction: "Everyone spins the wheel once and follows their own result." },
-      { name: "Mob Rule", instruction: "Everyone votes: you drink 4 or give 4. The majority decides. Tie: you drink 2.", minPlayers: 2, action: ACTION_CODES.MOB_RULE },
-      { name: "Birth Order", instruction: "Only children drink 2. Oldest siblings give 2. Youngest siblings drink 2. Middle children are safe." },
-      { name: "Weekly Lowlights", instruction: "Everyone shares the worst moment of their week. The group picks the winner, who gives 3.", minPlayers: 2 },
-      { name: "Who's Who", instruction: "Describe a player in 3 words without naming them. On 3, everyone else points at who they think it is. Each correct guesser gives 2. Each wrong guesser drinks 1. If nobody is right, you drink 3.", minPlayers: 2 },
-      { name: "Survival Clock", instruction: "Name something to live without, like your phone, coffee or heating. On 3, everyone says how long they'd last. The shortest time drinks 2. The longest has to justify it, and if the others don't buy it, they drink 3.", minPlayers: 2 },
-      { name: "New Law", instruction: "Propose one new law, serious or ridiculous. Everyone votes for or against at once. If it passes, give 3. If it fails, drink 3.", minPlayers: 2 },
-      { name: "Deal Breaker", instruction: 'Describe a perfect partner, job or apartment with one fatal flaw. On 3, everyone votes "deal" or "no deal". The minority drinks 2.', minPlayers: 2 },
-      { name: "Ladder (2 Turns)", instruction: "Going clockwise from you at 1, each player drinks 1 more than the previous player. Any player may choose Shot on their own turn to reset the count to 1. The ladder ends after each player has had 2 turns.", minPlayers: 2 },
-      { name: "Countdown", instruction: "Start at 15. Going clockwise, each player lowers the number by 1, 2 or 3 and drinks the amount they took off. Bringing the count to 0 also means Shot.", minPlayers: 2 },
-      { name: "Bomb", instruction: 'Secretly pick a number from 1 to 30. Going clockwise, players name a number, and you answer "higher" or "lower". Whoever hits the bomb drinks 5.', minPlayers: 2 },
+      {
+        name: "Sacrifice",
+        setup: "Agree as a group on one player.",
+        duration: "10 seconds",
+        tool: "timer",
+        outcomes: [
+          { condition: "Group agrees", who: "Chosen player", kind: "drink", amount: 6 },
+          { condition: "No agreement in time", who: "Everyone", kind: "drink", amount: 3 }
+        ]
+      },
+      {
+        name: "Highest Alone",
+        setup: "Everyone shows 1–5 fingers.",
+        outcomes: [
+          { condition: "Number matches another player’s", who: "Player", kind: "drink", amount: 2 },
+          { condition: "Shows the highest unmatched number", who: "Player", kind: "give", amount: "that number" }
+        ]
+      },
+      {
+        name: "Spin the Bottle",
+        setup: "Spin a bottle.",
+        outcomes: [
+          { condition: "Bottle points at them", who: "Player", kind: "drink", amount: "1 per player in the circle" }
+        ],
+        minPlayers: 2
+      },
+      {
+        name: "Trust Fall",
+        setup: "Everyone secretly chooses Trust or Betray, then reveals at the same time.",
+        outcomes: [
+          { condition: "Everyone chooses Trust", who: "Everyone", kind: "drink", amount: 1 },
+          { condition: "Exactly one player chooses Betray", who: "That player", kind: "give", amount: 6 },
+          { condition: "Two or more players choose Betray", who: "Each betrayer", kind: "drink", amount: 6 }
+        ],
+        minPlayers: 2
+      },
+      {
+        name: "Coin Royale",
+        setup: [
+          "Everyone calls heads or tails, then flip a coin.",
+          "Keep flipping with the remaining players until only one is left."
+        ],
+        tool: "coin-flip",
+        outcomes: [
+          { condition: "Wrong guess", who: "Guesser", kind: "drink", text: "Drink 1 and sit out" },
+          { condition: "Last player standing", who: "Player", kind: "give", amount: 4 }
+        ],
+        note: "If everyone guesses wrong, flip again with the same players.",
+        minPlayers: 2
+      },
+      {
+        name: "Drawing Straws",
+        setup: "On 3, everyone points at who should get an extra turn. Select the player with the most votes.",
+        outcomes: [
+          { condition: "Most votes", who: "Chosen player", text: "Take an extra turn now" }
+        ],
+        note: "The regular turn order resumes after the extra turn.",
+        minPlayers: 2,
+        action: ACTION_CODES.DRAWING_STRAWS
+      },
+      {
+        name: "Wheel Party",
+        setup: "Everyone spins the wheel once and follows their own result.",
+        tool: "spin-wheel"
+      },
+      {
+        name: "Mob Rule",
+        setup: "Everyone votes on whether you drink or give. Select the majority result.",
+        outcomes: [
+          { condition: "Drink wins", who: "You", kind: "drink", amount: 4 },
+          { condition: "Give wins", who: "You", kind: "give", amount: 4 }
+        ],
+        note: "Tied vote: choose Drink and drink 2.",
+        minPlayers: 2,
+        action: ACTION_CODES.MOB_RULE
+      },
+      {
+        name: "Birth Order",
+        outcomes: [
+          { condition: "Only child", who: "Player", kind: "drink", amount: 2 },
+          { condition: "Oldest sibling", who: "Player", kind: "give", amount: 2 },
+          { condition: "Youngest sibling", who: "Player", kind: "drink", amount: 2 },
+          { condition: "Middle child", who: "Player", text: "Safe" }
+        ]
+      },
+      {
+        name: "Weekly Lowlights",
+        setup: "Everyone shares the worst moment of their week. The group picks the winner.",
+        outcomes: [
+          { condition: "Chosen as winner", who: "Player", kind: "give", amount: 3 }
+        ],
+        minPlayers: 2
+      },
+      {
+        name: "Who's Who",
+        setup: "Describe a player in 3 words without naming them. On 3, everyone else points at who they think it is.",
+        outcomes: [
+          { condition: "Correct guess", who: "Guesser", kind: "give", amount: 2 },
+          { condition: "Wrong guess", who: "Guesser", kind: "drink", amount: 1 },
+          { condition: "Nobody guesses right", who: "You", kind: "drink", amount: 3 }
+        ],
+        minPlayers: 2
+      },
+      {
+        name: "Survival Clock",
+        setup: "Name something to live without, like your phone, coffee or heating. On 3, everyone says how long they’d last. The player with the longest time has to justify it.",
+        outcomes: [
+          { condition: "Shortest time", who: "Player", kind: "drink", amount: 2 },
+          { condition: "The others do not buy the explanation", who: "Player with the longest time", kind: "drink", amount: 3 }
+        ],
+        minPlayers: 2
+      },
+      {
+        name: "New Law",
+        setup: "Propose one new law, serious or ridiculous. Everyone votes for or against at once.",
+        outcomes: [
+          { condition: "Law passes", who: "You", kind: "give", amount: 3 },
+          { condition: "Law fails", who: "You", kind: "drink", amount: 3 }
+        ],
+        minPlayers: 2
+      },
+      {
+        name: "Deal Breaker",
+        setup: "Describe a perfect partner, job or apartment with one fatal flaw. On 3, everyone votes \"deal\" or \"no deal\".",
+        outcomes: [
+          { condition: "Votes with the minority", who: "Player", kind: "drink", amount: 2 }
+        ],
+        minPlayers: 2
+      },
+      {
+        name: "Ladder",
+        previousName: "Ladder (2 Turns)",
+        setup: "Take turns clockwise, starting with you. Any player may choose Shot instead on their own turn.",
+        duration: "2 turns per player",
+        outcomes: [
+          { condition: "Starting amount", who: "You", kind: "drink", amount: 1 },
+          { condition: "Continuing the ladder", who: "Player", kind: "drink", amount: "1 more than the previous player" },
+          { condition: "Chooses Shot instead", who: "Player", kind: "shot" }
+        ],
+        note: "Choosing Shot resets the count to 1.",
+        minPlayers: 2
+      },
+      {
+        name: "Countdown",
+        setup: "Start at 15. Going clockwise, each player lowers the number by 1, 2 or 3.",
+        outcomes: [
+          { condition: "Lowers the number", who: "Player", kind: "drink", amount: "the amount they took off" },
+          { condition: "Brings the count to 0", who: "Player", kind: "shot" }
+        ],
+        minPlayers: 2
+      },
+      {
+        name: "Bomb",
+        setup: "Secretly pick a number from 1 to 30. Going clockwise, players name a number, and you answer \"higher\" or \"lower\".",
+        outcomes: [
+          { condition: "Hits the bomb", who: "Player", kind: "drink", amount: 5 }
+        ],
+        minPlayers: 2
+      },
       { name: "Hit Me Baby One More Time", instruction: "Starting with you and going clockwise, each player rolls a d12 and adds up their rolls. Each roller may stop whenever they like. A roller who goes over 21 busts and drinks 4. When everyone has played, the player with the highest total gives 5. If the highest total is tied, each tied player gives 5.", minPlayers: 2 },
-      { name: "Mulligan", instruction: "Everyone rolls a d12. Starting with you and going clockwise, each player can reroll as many times as they want, but every reroll costs 1 sip. Only each roller's last roll counts. The player with the lowest final roll drinks 4.", minPlayers: 2 },
-      { name: "Weird Flex", instruction: "Name something weird you do. On 3, everyone shows thumbs up if they do it too. If nobody does, drink 3. If everyone does, give 3.", minPlayers: 2 },
+      {
+        name: "Mulligan",
+        setup: [
+          "Everyone rolls a d12.",
+          "Starting with you and going clockwise, each player can reroll as many times as they want. Only each roller’s last roll counts."
+        ],
+        tool: "dice",
+        outcomes: [
+          { condition: "Each reroll", who: "Roller", kind: "drink", text: "Take 1 sip" },
+          { condition: "Lowest final roll", who: "Roller", kind: "drink", amount: 4 }
+        ],
+        minPlayers: 2
+      },
+      {
+        name: "Weird Flex",
+        setup: "Name something weird you do. On 3, everyone shows thumbs up if they do it too.",
+        outcomes: [
+          { condition: "Nobody does it too", who: "You", kind: "drink", amount: 3 },
+          { condition: "Everyone does it too", who: "You", kind: "give", amount: 3 }
+        ],
+        minPlayers: 2
+      },
 
     ]
   },
