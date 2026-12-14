@@ -1994,14 +1994,13 @@ export const gameData = {
       },
       {
         name: "The Bank",
-        setup: "Until your next turn, add 1 to the Bank whenever another player drinks. Then pick heads or tails for Drink and flip.",
+        setup: "Until your next turn, the Bank gains 1 each time another player drinks (max 10). On your next turn, call heads or tails and flip.",
         duration: "Until your next turn",
         tool: "coin-flip",
         outcomes: [
-          { condition: "Coin lands on your side", who: "You", kind: "drink", amount: "the Bank total" },
-          { condition: "Coin lands on the other side", who: "You", kind: "give", amount: "the Bank total" }
+          { condition: "You call it right", who: "You", kind: "give", amount: "the Bank total" },
+          { condition: "You call it wrong", who: "You", kind: "drink", amount: "the Bank total" }
         ],
-        note: "The Bank holds at most 10.",
         effect: { type: EFFECT_TYPES.BANK, untilNextTurn: true },
         statusOnly: true
       },

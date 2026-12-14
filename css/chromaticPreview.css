@@ -562,6 +562,24 @@ html[data-theme="chromatic-preview"] {
   color: var(--text);
 }
 
+[data-theme="chromatic-preview"] .bank-counter__button {
+  background: var(--preview-raised);
+  border-color: var(--panel-border);
+  color: var(--text);
+}
+
+[data-theme="chromatic-preview"] .bank-counter__button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+[data-theme="chromatic-preview"] :is(.bank-counter__label, .bank-counter__value) {
+  color: var(--muted);
+}
+
+[data-theme="chromatic-preview"] .bank-counter__total {
+  color: var(--accent);
+}
+
 [data-theme="chromatic-preview"] .status-chip.is-removable {
   background: var(--preview-surface);
   border-color: var(--accent2);

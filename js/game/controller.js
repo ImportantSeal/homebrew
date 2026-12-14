@@ -11,7 +11,8 @@ import { ensurePlayerColors, getPlayerColorByIndex } from '../utils/playerColors
 import { dealTurnCards } from '../logic/deck.js';
 import { advanceTurnOrder } from '../logic/turnOrder.js';
 import { hidePenaltyCard } from '../logic/penalty.js';
-import { tickEffects, expireEffectsAtTurnStart, cancelTargetedEffectSelection } from '../logic/effects.js';
+import { tickEffects, expireEffectsAtTurnStart, cancelTargetedEffectSelection, getBankTotal } from '../logic/effects.js';
+import { EFFECT_TYPES } from '../logic/actionEffectRegistry.js';
 import {
   isChoiceSelectionActive,
   isCardPenaltyPending,
@@ -768,8 +769,31 @@ function resetUndoAfterRosterChange() {
   turnUndo.captureTurnStart();
 }
 
+function showBankPayout(effect) {
+  const owner = playerName(effect.sourceIndex);
+  const total = getBankTotal(effect);
+  const drinks = `${total} drink${total === 1 ? '' : 's'}`;
+  const card = total > 0
+    ? {
+      setup: `The Bank collected ${drinks} while ${owner} waited. ${owner}, pick heads or tails to mean Drink, then flip the coin.`,
+      outcomes: [
+        { condition: 'The coin lands on your side', who: owner, kind: 'drink', amount: total },
+        { condition: 'The coin lands on the other side', who: owner, kind: 'give', amount: total }
+      ],
+      tool: 'coin-flip'
+    }
+    : { setup: `The Bank is empty. Nobody drank while ${owner} waited, so there is nothing to flip for.` };
+
+  openActionScreen('The Bank Pays Out', card.setup, {
+    category: 'The Bank',
+    card,
+    deferIfOpen: true
+  });
+}
+
 function updateTurn() {
-  expireEffectsAtTurnStart(state, log);
+  const expiredBanks = expireEffectsAtTurnStart(state, log)
+    .filter(effect => effect.type === EFFECT_TYPES.BANK);
   setBaseBackgroundScene(state, 'normal');
   renderTurnHeader();
   updateItemsPanelVisibility();
@@ -784,6 +808,7 @@ function updateTurn() {
   resetCards({ hand: swapped?.hand });
   turnUndo.captureTurnStart();
   schedulePenaltyDeckSizeSync();
+  expiredBanks.forEach(showBankPayout);
 }
 
 function updateItemsPanelVisibility() {

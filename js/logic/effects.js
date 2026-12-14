@@ -64,19 +64,40 @@ export function isActiveEffect(effect) {
   return effect?.untilNextTurn === true || (effect?.remainingTurns ?? 0) > 0;
 }
 
+export const BANK_MAX = 10;
+
+export function getBankTotal(effect) {
+  const total = Number(effect?.bankTotal);
+  return Number.isInteger(total) ? Math.max(0, Math.min(BANK_MAX, total)) : 0;
+}
+
+/** Changes the Bank counter by delta, kept within 0..BANK_MAX. Returns whether it changed. */
+export function adjustBankTotal(effect, delta) {
+  if (effect?.type !== EFFECT_TYPES.BANK) return false;
+  const current = getBankTotal(effect);
+  const next = Math.max(0, Math.min(BANK_MAX, current + Math.trunc(Number(delta) || 0)));
+  effect.bankTotal = next;
+  return next !== current;
+}
+
+/** Removes effects that last until their owner's turn and returns the removed effects. */
 export function expireEffectsAtTurnStart(state, log) {
+  const expired = [];
   state.effects = state.effects.filter(effect => {
     if (!effect?.untilNextTurn || effect.sourceIndex !== state.currentPlayerIndex) return true;
 
     const title = getEffectTitle(effect.type);
     if (effect.type === EFFECT_TYPES.BANK) {
       const owner = state.players[state.currentPlayerIndex].name;
-      log?.(`${title}: ${owner}, pick heads or tails to mean drink, then flip a coin (Tools → Coin Flip). Your side: drink the Bank total. Other side: give that many.`);
+      const total = getBankTotal(effect);
+      log?.(`${title}: collected ${total}. ${owner}, pick heads or tails to mean drink, then flip a coin (Tools → Coin Flip). Your side: drink ${total}. Other side: give ${total}.`);
     } else {
       log?.(`Effect ended: ${title}`);
     }
+    expired.push(effect);
     return false;
   });
+  return expired;
 }
 
 /**

@@ -203,7 +203,7 @@ test('The Bank stays active until its owner actually starts their next turn', ()
   expireEffectsAtTurnStart(state, log);
   assert.equal(state.currentPlayerIndex, 0);
   assert.deepEqual(state.effects, []);
-  assert.match(logs.at(-1), /The Bank: A, pick heads or tails/);
+  assert.match(logs.at(-1), /The Bank: collected 0\. A, pick heads or tails/);
 });
 
 test('object card flow prefers explicit leaderboard topic metadata', () => {
