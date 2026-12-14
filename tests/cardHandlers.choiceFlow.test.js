@@ -116,7 +116,9 @@ test('structured card dialog renders rules, launches its tool, and clears fields
     const chip = message.querySelector('dd');
     assert.equal(chip.textContent, 'Loser · Drink the pot');
     assert.equal(chip.dataset.kind, 'drink');
-    assert.equal(message.querySelector('.card-action__note').textContent, 'Reroll ties.');
+    const note = message.querySelector('.card-action__note');
+    assert.equal(note.textContent, 'Reroll ties.');
+    assert.equal(message.querySelector('dl').contains(note), false);
     assert.equal(tool.hidden, false);
     assert.equal(tool.textContent, 'Open Dice');
     tool.click();

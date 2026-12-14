@@ -615,6 +615,13 @@
   line-height: 1.4;
 }
 
+.card-action__message--structured .card-action__note {
+  margin-block-start: 0.3rem;
+  padding: 0.55rem 0.65rem;
+  border-inline-start: 2px solid var(--panel-border);
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+
 .card-action__actions {
   display: grid;
   gap: 0.55rem;

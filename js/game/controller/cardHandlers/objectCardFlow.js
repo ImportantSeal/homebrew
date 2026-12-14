@@ -129,7 +129,8 @@ export function createObjectCardFlow({
     flipCardAnimation(cardEl, shownText);
 
     const parentName = getCardDisplayValue(drawnParentCard);
-    const category = parentName === "Crowd Challenge" ? "Crowd" : parentName === "Special Card" ? "Special" : parentName;
+    const categoryName = drawnParentCard.testCardMode ? drawnParentCard.testCardCategory : parentName;
+    const category = categoryName === "Crowd Challenge" ? "Crowd" : categoryName === "Special Card" ? "Special" : categoryName;
     const duration = event?.duration
       ?? (effectDef?.untilNextTurn ? "Until your next turn" : effectDef?.turns)
       ?? subName.match(/\((\d+) Turns\)$/)?.[1];

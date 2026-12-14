@@ -114,7 +114,7 @@ function looksLikeObjectSubcard(card) {
   );
 }
 
-function buildParentForSubcard(subcard, parent = null) {
+function buildParentForSubcard(subcard, parent = null, category = parent?.name) {
   const parentBase = parent && typeof parent === "object"
     ? { ...parent }
     : {};
@@ -124,16 +124,15 @@ function buildParentForSubcard(subcard, parent = null) {
     id: parentBase.id || TEST_PARENT_ID,
     name: parentBase.name || subcard?.name || "Test Card",
     subcategories: [subcard],
-    testCardMode: true
+    testCardMode: true,
+    testCardCategory: category
   };
 }
 
 function resolveSubcardReference(state, reference, preferredParent = null) {
   if (!isConfigured(reference)) return null;
-  if (reference && typeof reference === "object") return reference;
-
-  const found = findSubcard(state, reference, preferredParent);
-  return found?.subcard ?? null;
+  if (typeof reference === "object") return { parent: preferredParent, subcard: reference };
+  return findSubcard(state, reference, preferredParent);
 }
 
 export function resolveTestCard(state, config = DEFAULT_CONFIG) {
@@ -143,8 +142,8 @@ export function resolveTestCard(state, config = DEFAULT_CONFIG) {
   if (!isConfigured(cardConfig) && !isConfigured(subcardConfig)) return null;
 
   if (!isConfigured(cardConfig) && isConfigured(subcardConfig)) {
-    const subcard = resolveSubcardReference(state, subcardConfig);
-    return subcard ? buildParentForSubcard(subcard) : null;
+    const found = resolveSubcardReference(state, subcardConfig);
+    return found ? buildParentForSubcard(found.subcard, null, found.parent?.name) : null;
   }
 
   let resolvedCard = null;
@@ -166,9 +165,9 @@ export function resolveTestCard(state, config = DEFAULT_CONFIG) {
   if (!resolvedCard) return null;
 
   if (isConfigured(subcardConfig)) {
-    const forcedSubcard = resolveSubcardReference(state, subcardConfig, resolvedCard);
-    return forcedSubcard
-      ? buildParentForSubcard(forcedSubcard, resolvedCard)
+    const found = resolveSubcardReference(state, subcardConfig, resolvedCard);
+    return found
+      ? buildParentForSubcard(found.subcard, resolvedCard, found.parent?.name)
       : null;
   }
 

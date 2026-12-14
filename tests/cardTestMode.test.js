@@ -38,8 +38,18 @@ test('resolveTestCard can force one subcard inside a parent object deck', () => 
 
   assert.equal(card.name, 'Special Card');
   assert.equal(card.testCardMode, true);
+  assert.equal(card.testCardCategory, 'Special Card');
   assert.equal(card.subcategories.length, 1);
   assert.equal(card.subcategories[0].name, 'Drink and Draw Again');
+});
+
+test('a directly selected subcard keeps its board title and original category', () => {
+  const state = createInitialState();
+  const card = resolveTestCard(state, { testSubcard: 'Number Clash' });
+
+  assert.equal(card.name, 'Number Clash');
+  assert.equal(card.testCardCategory, 'Challenge');
+  assert.deepEqual(card.subcategories.map(subcard => subcard.name), ['Number Clash']);
 });
 
 test('resolveTestCard wraps a copied object subcard into a playable test card', () => {

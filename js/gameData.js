@@ -157,7 +157,7 @@ export const gameData = {
             { condition: "Odd sum", who: "Opponent", kind: "drink", amount: "the sum" },
             { condition: "Even sum", who: "You", kind: "drink", amount: "the sum" }
           ],
-          note: "Maximum 6."
+          note: "The loser drinks at most 6, even if the total is higher."
         },
 
         { name: "Mind Meld", instruction: "Choose a partner. On 3, you and the partner each say a random word. Then count again and each say a word that links the previous 2 words. Repeat until both players say the same word. Both players get 3 tries after the first words. Match: both players give 2. No match: both players drink 2." },
