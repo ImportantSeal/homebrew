@@ -67,13 +67,13 @@ function handleMutualDamage(context) {
     options: [
       {
         id: "you_and_target_drink_3",
-        label: "You and one player both drink 3",
+        label: "Pick a player for Drink 3",
         variant: "danger",
         run: ({ state, log }) => {
           const targetChoice = createTargetPlayerChoiceAction({
             key: "MUTUAL_DAMAGE_TARGET",
             title: "Mutual Damage",
-            message: "Pick one player. You both drink 3.",
+            message: "Pick yourself to drink 3 once, or pick another player and both drink 3.",
             state,
             optionVariant: "danger",
             onPick: ({ state, currentPlayerIndex, log, applyDrinkEvent }, targetIndex, targetName) => {

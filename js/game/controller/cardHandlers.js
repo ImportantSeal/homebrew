@@ -134,7 +134,6 @@ export function createCardHandlers({
   const { handlePlainCard } = createPlainCardFlow({
     state,
     rng,
-    onPenaltyDeckClick,
     log,
     currentPlayer,
     nextPlayer,
@@ -195,7 +194,7 @@ export function createCardHandlers({
 
       if (isRedrawHoldPenaltyOpen(state)) {
         if (!state.penaltyHintShown) {
-          log("Close the Redraw penalty window first.");
+          log("Penalty is waiting: click the Penalty Deck to confirm.");
           state.penaltyHintShown = true;
         }
         unlockUI();

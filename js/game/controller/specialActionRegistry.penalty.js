@@ -92,11 +92,11 @@ function handleDealWithDevil(context) {
     variant: "choice",
     options: [
       {
-        id: "penalty_then_give_6",
-        label: "Draw a Penalty card, then give 6",
+        id: "give_6_then_penalty",
+        label: "Give 6, then draw a Penalty card",
         variant: "danger",
         run: ({ state, currentPlayerIndex, log }) => {
-          log?.(`${state.players?.[currentPlayerIndex]?.name || actorName} gives 6 drinks total.`);
+          log?.(`${state.players?.[currentPlayerIndex]?.name || actorName} gives 6.`);
           applyGiveEvent(state, currentPlayerIndex, 6, log);
           queueManualPenaltyDraw(
             state,

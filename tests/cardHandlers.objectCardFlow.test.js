@@ -105,11 +105,11 @@ test('table cards show instructions without a choice menu or countdown', () => {
     assert.equal(actionScreens[0].options.actions, undefined, name);
     assert.equal(actionScreens[0].options.countdownSeconds, 0, name);
     const toolHints = logs.filter((line) => line.includes('Open Tools'));
-    assert.deepEqual(toolHints, name === 'Speed Portrait' ? ['Open Tools \u2192 Timer.'] : [], name);
+    assert.deepEqual(toolHints, [], name);
   }
 });
 
-test('Two-Horse Race offers a top-two leaderboard and a Stats hint', () => {
+test('Two-Horse Race keeps its Card History leaderboard without a Stats shortcut hint', () => {
   const parentCard = gameData.socialCards.find((card) => card.subcategories.some(({ name }) => name === 'Two-Horse Race'));
   const event = parentCard.subcategories.find(({ name }) => name === 'Two-Horse Race');
   const { state, logs, logEntries, actionScreens, flow } = createHarness(event);
@@ -118,7 +118,7 @@ test('Two-Horse Race offers a top-two leaderboard and a Stats hint', () => {
   assert.equal(flow.handleObjectCardDraw({}, parentCard), true);
   assert.equal(actionScreens[0].message, getCardInstruction(event));
   assert.equal(logEntries[0].options.leaderboardTopic, 'drinks_taken_top_two');
-  assert.ok(logs.some((line) => /Open Tools.*Stats/.test(line)));
+  assert.ok(!logs.some((line) => /Open Tools.*Stats/.test(line)));
 });
 
 for (const [cardName, toolName] of [['Safe or Spicy', 'Coin Flip'], ['Four or Fate', 'Dice']]) {

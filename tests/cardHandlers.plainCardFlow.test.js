@@ -102,10 +102,25 @@ test('Give logs the active Sidekick reminder and advances the turn without openi
     createEffect(EFFECT_TYPES.SIDEKICK, 6, { sourceIndex: 1, targetIndex: 2 })
   ];
 
-  flow.handlePlainCard({}, { type: 'plain', name: 'Give 2', give: { amount: 2 } }, 'give');
+  flow.handlePlainCard({}, gameData.normalDeck.find(card => card.id === 'give_2'), 'give');
 
   assert.deepEqual(logs, ['A gives 2.', 'Sidekick: B may give 1.']);
   assert.deepEqual(state.stats.players.map(({ drinksGiven }) => drinksGiven), [2, 0, 0]);
   assert.equal(counts.openActionScreen, 0);
   assert.equal(counts.nextPlayer, 1);
+});
+
+test('Normal penalty calls wait for the Penalty Deck without opening a popup', () => {
+  for (const [id, source] of [
+    ['penalty_draw_single', 'card_pending'],
+    ['penalty_draw_group', 'group_pending']
+  ]) {
+    const { state, counts, flow } = createHarness();
+    state.players.push({ name: 'B' });
+    flow.handlePlainCard({}, gameData.normalDeck.find(card => card.id === id), 'penaltycall');
+
+    assert.equal(state.penaltySource, source);
+    assert.equal(counts.openActionScreen, 0);
+    assert.equal(counts.nextPlayer, 0);
+  }
 });

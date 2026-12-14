@@ -324,9 +324,38 @@ test('resolved card Plinko completes its turn exactly once when closed', async (
   }
 });
 
+test('Ball Pit Party keeps partial progress and requires exactly the rolled drop count', async () => {
+  const harness = await createHarness();
+  const { dom, refs, matter } = harness;
+  let completionCount = 0;
+  try {
+    activateCardPlinko(dom, () => { completionCount += 1; }, { name: 'Ball Pit Party', mode: 'd4', dropLimit: 3 });
+    dom.click(refs.toggle);
+    assert.equal(refs.drop.textContent, 'Drop (3 left)');
+    dom.click(refs.drop);
+    dom.click(refs.close);
+    assert.ok(refs.modal.classList.contains('is-open'));
+    matter.resolveLatestBall();
+    dom.click(refs.close);
+    assert.equal(completionCount, 0);
+
+    dom.click(refs.toggle);
+    assert.equal(refs.drop.textContent, 'Drop (2 left)');
+    assert.equal(refs.summary.querySelector('[data-plinko-total]').textContent, '1');
+    dom.click(refs.drop);
+    matter.resolveLatestBall();
+    dom.click(refs.drop);
+    matter.resolveLatestBall(0, matter.droppedBalls().at(-1));
+    assert.equal(refs.drop.disabled, true);
+    assert.equal(refs.summary.querySelector('[data-plinko-total]').textContent, '3');
+    dom.click(refs.close);
+    assert.equal(completionCount, 1);
+  } finally {
+    harness.cleanup();
+  }
+});
+
 for (const [cardName, ballCount] of [
-  ['Ball Pit Party', 3],
-  ['Ball Pit Party', 5],
   ['Plan B', 1],
   ['Double or Nothing', 2]
 ]) {

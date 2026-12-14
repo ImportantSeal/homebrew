@@ -322,15 +322,32 @@ test('EVERYBODY_DRINK_CLINK applies Drink 1 to all players', () => {
   assert.ok(lines.some((line) => line.includes('Everybody drinks 1 and clinks glasses.')));
 });
 
-test('DOUBLE_OR_NOTHING_D6 applies initial Drink 4 to self', () => {
+test('Double Down records Drink 4 only after the fixed option is chosen', () => {
   const state = createState();
-  const { lines, log } = createLogCollector();
+  const { log } = createLogCollector();
+  state.rng = { nextFloat: () => assert.fail('The fixed option must not roll') };
+  const { choice } = runSpecialAction('DOUBLE_OR_NOTHING_D6', createContext(state, log));
 
-  runSpecialAction('DOUBLE_OR_NOTHING_D6', createContext(state, log));
-
+  assert.equal(getStatsSnapshot(state)[0].drinksTaken, 0);
+  assert.deepEqual(runChoice(choice, 'drink_4', state, log), { endTurn: true });
   assert.equal(state.stats.players[0].drinksTaken, 4);
-  assert.ok(lines.some((line) => line.includes('Roll a d6 manually')));
 });
+
+for (const [random, roll, amount] of [[0, 1, 8], [0.49, 3, 8], [0.5, 4, 0], [0.99, 6, 0]]) {
+  test(`Double Down records only Drink ${amount} on a roll of ${roll}`, () => {
+    const state = createState();
+    const { log } = createLogCollector();
+    state.rng = { nextFloat: () => random };
+    const { choice } = runSpecialAction('DOUBLE_OR_NOTHING_D6', createContext(state, log));
+
+    assert.deepEqual(runChoice(choice, 'roll_d6', state, log), {
+      endTurn: true,
+      message: `Rolled ${roll}. Drink ${amount}.`
+    });
+    assert.equal(getStatsSnapshot(state)[0].drinksTaken, amount);
+    assert.equal(getStatsSnapshot(state)[0].drinksGiven, 0);
+  });
+}
 
 test('DRINK_AND_DRAW_AGAIN keeps turn and refreshes cards', () => {
   const state = createState();
@@ -421,17 +438,19 @@ test('PENALTY_INSURANCE draw_penalty option queues penalty roll', () => {
   assert.ok(lines.some((line) => line.includes('Penalty Insurance: click the Penalty Deck to roll and continue.')));
 });
 
-test('DEAL_WITH_DEVIL penalty_then_give_6 queues penalty and records give', () => {
+test('Deal with Devil records Give 6 before queueing the penalty', () => {
   const state = createState();
   const { lines, log } = createLogCollector();
 
   const action = runSpecialAction('DEAL_WITH_DEVIL', createContext(state, log));
-  const choiceResult = runChoice(action.choice, 'penalty_then_give_6', state, log);
+  const choiceResult = runChoice(action.choice, 'give_6_then_penalty', state, log);
 
   assert.deepEqual(choiceResult, { endTurn: false });
   assert.equal(state.penaltySource, 'card_pending');
   assert.equal(state.stats.players[0].drinksGiven, 6);
-  assert.ok(lines.some((line) => line.includes('Deal with Devil: click the Penalty Deck to roll and continue.')));
+  const giveIndex = lines.indexOf('A gives 6.');
+  const promptIndex = lines.indexOf('Deal with Devil: click the Penalty Deck to roll and continue.');
+  assert.ok(giveIndex >= 0 && promptIndex > giveIndex);
 });
 
 test('IMMUNITY_OR_SUFFER gain_immunity_drink_5 grants item when items are enabled', () => {

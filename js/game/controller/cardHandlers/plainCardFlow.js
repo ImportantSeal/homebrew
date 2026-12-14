@@ -25,7 +25,6 @@ export function createPlainCardFlow({
   renderItems,
   renderTurnOrder,
   openActionScreen,
-  onPenaltyDeckClick,
   applyDrinkEvent,
   activateDitto,
   onDittoActivated,
@@ -46,18 +45,6 @@ export function createPlainCardFlow({
 
   function openSaviorScreen(message) {
     openActionScreen("Savior", message, { variant: "savior", closeLabel: "Amen" });
-  }
-
-  function showCardDetails(card, category, rollPenalty = false) {
-    if (!card?.setup && !card?.outcomes?.length) return;
-    openActionScreen(getCardDisplayValue(card), '', {
-      category,
-      card,
-      ...(rollPenalty && onPenaltyDeckClick ? {
-        actions: [{ id: 'roll_penalty', label: 'Roll Penalty' }],
-        onAction: onPenaltyDeckClick
-      } : {})
-    });
   }
 
   /**
@@ -117,7 +104,6 @@ export function createPlainCardFlow({
       unlockUI();
       renderEffectsPanel();
       syncBackgroundScene(state);
-      showCardDetails(cardData, "Normal", true);
       return;
     }
 
@@ -139,7 +125,6 @@ export function createPlainCardFlow({
       unlockUI();
       renderEffectsPanel();
       syncBackgroundScene(state);
-      showCardDetails(cardData, "Normal", true);
       return;
     }
 
@@ -154,7 +139,9 @@ export function createPlainCardFlow({
       renderItems();
       renderEffectsPanel();
 
-      showCardDetails(itemCard, "Item");
+      if (itemCard.setup || itemCard.outcomes?.length) {
+        openActionScreen(value, "", { category: "Item", card: itemCard });
+      }
       nextPlayer();
       unlockUI();
       return;
@@ -222,8 +209,6 @@ export function createPlainCardFlow({
       const actionMessage = `${p.name} action: ${txt}`;
       log(actionMessage);
       openActionScreen("Card Action", actionMessage, { variant: "normal" });
-    } else {
-      showCardDetails(cardData, "Normal");
     }
 
     flashElement(cardEl, undefined, undefined, triggerEvent);

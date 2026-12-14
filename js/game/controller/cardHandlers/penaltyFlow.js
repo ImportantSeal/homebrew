@@ -12,7 +12,6 @@ import {
   isPenaltyConfirmRequired,
   isPenaltySource
 } from '../../../logic/flowMachine.js';
-import { getPenaltyDisplayValue } from '../../../logic/penaltySchema.js';
 import { createSharePenaltyFlow } from './penaltyFlowShare.js';
 import { createPenaltyGroupQueueFlow } from './penaltyFlowGroupQueue.js';
 
@@ -92,52 +91,8 @@ export function createPenaltyFlow({
     }
   }
 
-  function showPenaltyCardDetails({ shared = false, onClose } = {}) {
-    const penalty = state.penaltyCard;
-    if (!penalty?.outcomes?.length) return false;
-
-    const recipient = shared
-      ? 'Each affected player'
-      : playerName(state.penaltyRollPlayerIndex ?? state.currentPlayerIndex);
-    openActionScreen(getPenaltyDisplayValue(penalty), '', {
-      variant: 'penalty',
-      deferIfOpen: true,
-      card: {
-        ...penalty,
-        outcomes: penalty.outcomes.map(outcome => ({ ...outcome, who: recipient }))
-      },
-      onClose,
-      ...(!onClose && state.penaltyConfirmArmed ? {
-        actions: [{ id: 'confirm_penalty', label: 'Confirm Penalty' }],
-        onAction: () => {
-          if (state.uiLocked) return false;
-          onPenaltyDeckClick();
-        }
-      } : {})
-    });
-    return true;
-  }
-
   function redrawGame() {
     rollPenaltyCard(state, log, PENALTY_SOURCES.REDRAW_HOLD);
-
-    if (isRedrawLockedPenaltyOpen(state)) {
-      const onClose = () => {
-        if (isRedrawLockedPenaltyOpen(state)) {
-          hidePenaltyCard(state);
-          renderEffectsPanel();
-        }
-      };
-      if (!showPenaltyCardDetails({ onClose })) {
-        const penaltyText = getPenaltyDisplayValue(state.penaltyCard);
-        const message = penaltyText ? `Penalty: ${penaltyText}.` : 'Penalty rolled from Redraw.';
-        openActionScreen('Redraw Penalty', message, {
-          variant: 'penalty',
-          fallbackMessage: '',
-          onClose
-        });
-      }
-    }
 
     const hand = state.currentCards;
     setTimeout(() => {
@@ -150,11 +105,7 @@ export function createPenaltyFlow({
     if (blockIfSelectionInProgress()) return;
 
     if (state.penaltyShown) {
-      if (isRedrawLockedPenaltyOpen(state)) {
-        log('Close the Redraw penalty window first.');
-      } else {
-        log('Resolve the current penalty first.');
-      }
+      log('Resolve the current penalty first.');
       return;
     }
 
@@ -180,14 +131,6 @@ export function createPenaltyFlow({
     if (blockIfSelectionInProgress()) return;
     if (state.uiLocked) return;
 
-    if (isRedrawLockedPenaltyOpen(state)) {
-      if (!state.penaltyHintShown) {
-        log('Close the Redraw penalty window first.');
-        state.penaltyHintShown = true;
-      }
-      return;
-    }
-
     if (!state.penaltyShown && isCardPenaltyPending(state)) {
       lockUI();
       const sharedTargetIndexes = getSharedPenaltyTargetIndexes();
@@ -210,7 +153,6 @@ export function createPenaltyFlow({
         return;
       }
 
-      showPenaltyCardDetails({ shared: Boolean(sharedTargetIndexes) });
       unlockAfter(timing.PENALTY_UNLOCK_MS);
       renderEffectsPanel();
       return;
@@ -227,7 +169,6 @@ export function createPenaltyFlow({
       }
 
       if (groupStep.shown) {
-        showPenaltyCardDetails();
         unlockAfter(timing.PENALTY_UNLOCK_MS);
       } else {
         unlockUI();
@@ -241,7 +182,7 @@ export function createPenaltyFlow({
 
       const sourceIsCard = isPenaltySource(state, PENALTY_SOURCES.CARD);
       const sourceIsGroup = isPenaltySource(state, PENALTY_SOURCES.GROUP);
-      const sourceIsRedraw = isPenaltySource(state, PENALTY_SOURCES.REDRAW);
+      const sourceIsRedraw = isRedrawLockedPenaltyOpen(state) || isPenaltySource(state, PENALTY_SOURCES.REDRAW);
       const sharePenaltyActive = sourceIsCard && state.sharePenalty?.active;
       const sharePenaltyCard = sharePenaltyActive
         ? (state.sharePenalty?.penalty ?? state.penaltyCard)
@@ -266,7 +207,6 @@ export function createPenaltyFlow({
         }
 
         if (groupStep.shown) {
-          showPenaltyCardDetails();
           unlockAfter(timing.PENALTY_UNLOCK_MS);
         } else {
           unlockUI();
@@ -297,7 +237,6 @@ export function createPenaltyFlow({
       onPenaltyDeckAction?.();
       lockUI();
       rollPenaltyCard(state, log, PENALTY_SOURCES.DECK, applyDrinkEvent);
-      if (state.penaltyShown) showPenaltyCardDetails();
 
       unlockAfter(timing.PENALTY_UNLOCK_MS);
       renderEffectsPanel();
@@ -312,15 +251,7 @@ export function createPenaltyFlow({
     if (blockIfSelectionInProgress()) return;
     if (state.uiLocked || !state.penaltyShown) return;
 
-    if (isRedrawLockedPenaltyOpen(state)) {
-      if (!state.penaltyHintShown) {
-        log('Close the Redraw penalty window first.');
-        state.penaltyHintShown = true;
-      }
-      return;
-    }
-
-    if (isPenaltyConfirmRequired(state)) {
+    if (isPenaltyConfirmRequired(state) || isRedrawLockedPenaltyOpen(state)) {
       if (!state.penaltyHintShown) {
         log('Penalty is waiting: click the Penalty Deck to confirm.');
         state.penaltyHintShown = true;

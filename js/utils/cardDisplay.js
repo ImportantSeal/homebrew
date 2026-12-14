@@ -5,6 +5,19 @@ export function getCardDisplayValue(card) {
   return card;
 }
 
+const CARD_POPUP_TOOLS = {
+  dice: 'Dice',
+  'coin-flip': 'Coin Flip',
+  'spin-wheel': 'Spin Wheel',
+  plinko: 'Plinko',
+  'duck-race': 'Duck Race',
+  roulette: 'Russian Roulette'
+};
+
+export function getCardPopupToolLabel(tool) {
+  return Object.hasOwn(CARD_POPUP_TOOLS, tool) ? CARD_POPUP_TOOLS[tool] : '';
+}
+
 const OUTCOME_LABELS = {
   drink: 'Drink',
   give: 'Give',

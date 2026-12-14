@@ -1,6 +1,7 @@
 import { ACTION_CODES } from '../../logic/actionEffectRegistry.js';
+import { resolveRng } from '../../utils/rng.js';
 import { applyEveryoneDrink } from './specialActionSupport.js';
-import { actorNameFromContext } from './specialActionRegistry.shared.js';
+import { actorNameFromContext, createChoiceResult } from './specialActionRegistry.shared.js';
 
 function handleWhoKnowsYou(context) {
   const { state, log } = context;
@@ -22,11 +23,35 @@ function handleEverybodyDrinkClink(context) {
 }
 
 function handleDoubleOrNothingD6(context) {
-  const { state, currentPlayerIndex, log, applyDrinkEvent } = context;
-  const actorName = actorNameFromContext(context);
-
-  applyDrinkEvent(state, currentPlayerIndex, 4, "Double Down", log);
-  log(`${actorName} drinks 4 first. Roll a d6 manually: on 4-6 give 8 drinks total, on 1-3 drink 8 more.`);
+  const title = "Double Down";
+  return createChoiceResult({
+    key: ACTION_CODES.DOUBLE_OR_NOTHING_D6,
+    title,
+    message: "Choose Drink 4 or roll a d6.",
+    variant: "choice",
+    options: [
+      {
+        id: "drink_4",
+        label: "Drink 4",
+        run: ({ state, currentPlayerIndex, log, applyDrinkEvent }) => {
+          applyDrinkEvent(state, currentPlayerIndex, 4, title, log);
+          return { endTurn: true };
+        }
+      },
+      {
+        id: "roll_d6",
+        label: "Roll d6",
+        run: ({ state, currentPlayerIndex, log, applyDrinkEvent }) => {
+          const roll = 1 + Math.floor(resolveRng(state.rng).nextFloat() * 6);
+          const amount = roll <= 3 ? 8 : 0;
+          const message = `Rolled ${roll}. Drink ${amount}.`;
+          log?.(`${title}: ${message}`);
+          if (amount > 0) applyDrinkEvent(state, currentPlayerIndex, amount, title, log);
+          return { endTurn: true, message };
+        }
+      }
+    ]
+  }, context.log, "Double Down choice setup failed.");
 }
 
 function handleDrinkAndDrawAgain(context) {

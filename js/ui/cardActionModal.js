@@ -2,7 +2,7 @@ import { getLastHistoryEntry } from '../cardHistory.js';
 import { lockModalScroll, unlockModalScroll } from './modalScrollLock.js';
 import { bindTap } from '../utils/tap.js';
 import { applyPlayerColor } from '../utils/playerColors.js';
-import { getCardDurationLabel, getCardOutcomeLabel } from '../utils/cardDisplay.js';
+import { getCardDurationLabel, getCardOutcomeLabel, getCardPopupToolLabel } from '../utils/cardDisplay.js';
 
 const IDS = {
   modal: 'card-action-modal',
@@ -143,9 +143,9 @@ function renderCardMessage(messageEl, card, fallbackMessage) {
 
 function renderToolButton(toolEl, tool) {
   if (!toolEl) return;
-  const toggle = tool && document.getElementById(`${tool}-toggle`);
-  const label = toggle?.querySelector?.('.settings-tool-button__label')?.textContent?.trim();
-  toolEl.hidden = !label || toggle.disabled;
+  const label = getCardPopupToolLabel(tool);
+  const toggle = label && document.getElementById(`${tool}-toggle`);
+  toolEl.hidden = !toggle || toggle.disabled;
   toolEl.dataset.toolToggle = toolEl.hidden ? '' : toggle.id;
   toolEl.textContent = toolEl.hidden ? '' : `Open ${label}`;
   const controls = !toolEl.hidden && toggle.getAttribute('aria-controls');

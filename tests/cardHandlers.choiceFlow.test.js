@@ -124,6 +124,13 @@ test('structured card dialog renders rules, launches its tool, and clears fields
     tool.click();
     assert.equal(opens, 1);
 
+    for (const toolId of ['timer', 'stats']) {
+      toggle.id = `${toolId}-toggle`;
+      showCardActionModal({ card: { setup: 'Check the card rules.', tool: toolId } });
+      assert.equal(tool.hidden, true, toolId);
+      closeCardActionModal();
+    }
+
     showCardActionModal({ message: 'A legacy instruction.' });
     assert.equal(badges.childElementCount, 0);
     assert.equal(message.textContent, 'A legacy instruction.');

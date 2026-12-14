@@ -57,7 +57,7 @@ function createHarness(stateOverrides = {}, dependencyOverrides = {}) {
       counts.renderEffectsPanel += 1;
     },
     renderItems: () => {},
-    resetCards: () => {},
+    resetCards: dependencyOverrides.resetCards ?? (() => {}),
     openActionScreen: dependencyOverrides.openActionScreen ?? (() => {}),
     applyDrinkEvent: () => {},
     rollPenaltyCard: dependencyOverrides.rollPenaltyCard ?? ((...args) => {
@@ -89,7 +89,7 @@ test('penalty flow confirms redraw penalties without ending turn', () => {
   assert.equal(counts.unlockAfter, 0);
 });
 
-test('structured penalty confirmation continues through the existing deck flow', () => {
+test('structured penalties are revealed and confirmed on the deck without a popup', () => {
   const screens = [];
   const penalty = gameData.penaltyDeck[0];
   const { state, counts, flow } = createHarness({}, {
@@ -105,14 +105,35 @@ test('structured penalty confirmation continues through the existing deck flow',
 
   flow.onPenaltyDeckClick();
   assert.equal(counts.nextPlayer, 0);
-  assert.equal(screens[0].title, 'Drink 3');
-  assert.deepEqual(screens[0].options.card.outcomes, [{ who: 'A', kind: 'drink', amount: 3 }]);
-  assert.equal(screens[0].options.actions[0].id, 'confirm_penalty');
+  assert.equal(state.penaltyCard, penalty);
+  assert.deepEqual(screens, []);
 
-  screens[0].options.onAction();
+  flow.onPenaltyDeckClick();
   assert.equal(counts.hidePenaltyCard, 1);
   assert.equal(counts.nextPlayer, 1);
   assert.equal(state.penaltyCard, penalty);
+});
+
+test('Redraw keeps its penalty on the deck after dealing a new hand', async () => {
+  const resets = [];
+  const { state, counts, flow } = createHarness({}, {
+    rollPenaltyCard: (innerState, log, source) => {
+      innerState.penaltyShown = true;
+      innerState.penaltyConfirmArmed = true;
+      innerState.penaltySource = source;
+    },
+    resetCards: options => resets.push(options),
+    openActionScreen: () => assert.fail('Redraw should not open a popup')
+  });
+
+  flow.onRedrawClick();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(state.penaltySource, 'redraw_hold');
+  assert.deepEqual(resets, [{ keepPenaltyOpen: true }]);
+
+  flow.onPenaltyDeckClick();
+  assert.equal(counts.hidePenaltyCard, 1);
+  assert.equal(counts.nextPlayer, 0);
 });
 
 test('group penalty rolls the next queued player and waits for confirmation', () => {

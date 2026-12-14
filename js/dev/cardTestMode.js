@@ -178,10 +178,19 @@ export function resolveTestCard(state, config = DEFAULT_CONFIG) {
 export function dealTestCards(state, config = DEFAULT_CONFIG) {
   if (!state || typeof state !== "object") return false;
 
-  const card = resolveTestCard(state, config);
-  if (!card) return false;
+  const isList = Array.isArray(config.testCard);
+  const references = isList ? config.testCard : [config.testCard];
+  const pool = references
+    .map(reference => {
+      const card = resolveTestCard(state, { ...config, testCard: reference });
+      return isList && card?.testCardMode ? { ...card, name: card.subcategories[0].name } : card;
+    })
+    .filter(Boolean);
+  if (pool.length === 0) return false;
 
-  state.currentCards = Array.from({ length: TEST_CARD_COUNT }, () => card);
+  const offset = state.testCardOffset ?? 0;
+  state.currentCards = Array.from({ length: TEST_CARD_COUNT }, (_, index) => pool[(offset + index) % pool.length]);
+  if (pool.length > 1) state.testCardOffset = (offset + TEST_CARD_COUNT) % pool.length;
   state.dittoPending = [null, null, null];
   state.hiddenIndex = null;
   state.revealed = [true, true, true];

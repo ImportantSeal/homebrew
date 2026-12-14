@@ -216,9 +216,8 @@ export const gameData = {
         {
           name: "First Thought",
           setup: "Your right neighbor gives one random word. Say your first thought instantly.",
-          tool: "timer",
           outcomes: [
-            { condition: "Freeze for more than 3 seconds", who: "You", kind: "drink", amount: 1 }
+            { condition: "You freeze", who: "You", kind: "drink", amount: 1 }
           ]
         },
         {
@@ -1743,7 +1742,13 @@ export const gameData = {
       },
       {
         name: "Duck Race: Switcheroo",
-        instruction: "Open Duck Race in Tools. Everyone picks a duck, then start the race. During the first 5 seconds, you may drink 1 to switch ducks once. If your final duck wins, give 2. If not, drink 2."
+        setup: "Everyone picks a duck, then start the race. Each player may switch ducks once during the first 5 seconds.",
+        tool: "duck-race",
+        outcomes: [
+          { condition: "Switches ducks", who: "Player", kind: "drink", amount: 1 },
+          { condition: "Final duck wins", who: "Player", kind: "give", amount: 2 },
+          { condition: "Final duck does not win", who: "Player", kind: "drink", amount: 2 }
+        ]
       },
       {
         name: "Duck Race: Underbird",
@@ -1776,7 +1781,11 @@ export const gameData = {
       },
       {
         name: "Ball Pit Party",
-        instruction: "Roll a d4, then open Plinko and drop as many balls as you like. Perform every result.",
+        setup: "The card rolls a d4. Drop exactly that many balls in Plinko.",
+        tool: "plinko",
+        outcomes: [
+          { who: "You", text: "Perform every result" }
+        ],
         plinko: { mode: "d4" }
       },
       {
@@ -2333,8 +2342,12 @@ export const gameData = {
       {
         name: "Double Down",
         previousName: "Double or Nothing (d6)",
-        instruction:
-          "Drink 4, or go double or nothing: roll a d6. On 4-6, you drink nothing. On 1-3, you drink 8.",
+        setup: "Choose Drink 4 or let the card roll a d6.",
+        outcomes: [
+          { condition: "Choose Drink 4", who: "You", kind: "drink", amount: 4 },
+          { condition: "Roll 4–6", who: "You", kind: "drink", amount: 0 },
+          { condition: "Roll 1–3", who: "You", kind: "drink", amount: 8 }
+        ],
         action: ACTION_CODES.DOUBLE_OR_NOTHING_D6
       },
 
@@ -2419,7 +2432,11 @@ export const gameData = {
       },
       {
         name: "Deal with Devil",
-        instruction: "Choose one: draw a Penalty card, then give 6 drinks total, OR drink 4.",
+        setup: "Choose whether to take the deal.",
+        outcomes: [
+          { condition: "Take the deal", who: "You", kind: "give", text: "Give 6, then draw a Penalty card" },
+          { condition: "Decline the deal", who: "You", kind: "drink", amount: 4 }
+        ],
         action: ACTION_CODES.DEAL_WITH_DEVIL
       },
       {
@@ -2460,7 +2477,11 @@ export const gameData = {
       },
       {
         name: "All-In Tax",
-        instruction: "Choose one: drink 6, OR give 6 and draw a Penalty card.",
+        setup: "Choose Drink or Give.",
+        outcomes: [
+          { condition: "Choose Drink", who: "You", kind: "drink", amount: 3 },
+          { condition: "Choose Give", who: "You", kind: "give", text: "Give 3 and draw a Penalty card" }
+        ],
         action: ACTION_CODES.ALL_IN_TAX
       },
       {
@@ -2479,7 +2500,12 @@ export const gameData = {
       },
       {
         name: "Mutual Damage",
-        instruction: "Choose one: you and one player (including yourself) drink 3, OR everyone else drinks 1.",
+        setup: "Pick yourself, pick another player, or choose Everyone else.",
+        outcomes: [
+          { condition: "Pick yourself", who: "Only you", kind: "drink", amount: 3 },
+          { condition: "Pick another player", who: "You and the chosen player", kind: "drink", amount: 3 },
+          { condition: "Choose Everyone else", who: "Everyone except you", kind: "drink", amount: 1 }
+        ],
         action: ACTION_CODES.MUTUAL_DAMAGE
       },
       {
@@ -2569,8 +2595,13 @@ export const gameData = {
         effect: { type: EFFECT_TYPES.GUARDIAN_ANGEL, turns: 4, needsTarget: true, allowSelf: false }
       },
       {
-        name: "Nameless (4 Turns)",
-        instruction: "Choose a player. For the next 4 turns, nobody may say their name. If you slip, drink 2.",
+        name: "Nameless",
+        previousName: "Nameless (4 Turns)",
+        setup: "Choose a player. Nobody may say the chosen player's name.",
+        duration: 4,
+        outcomes: [
+          { condition: "Says the chosen player's name", who: "Player who said it", kind: "drink", amount: 2 }
+        ],
         effect: { type: EFFECT_TYPES.NAMELESS, turns: 4, needsTarget: true }
       },
       {
@@ -2640,9 +2671,14 @@ export const gameData = {
         effect: { type: EFFECT_TYPES.DRINK_BUDDY, turns: 6, needsTarget: true }
       },
       {
-        name: "Ditto Magnet (5 Turns)",
+        name: "Ditto Magnet",
         previousName: "Ditto Magnet (Pick a Target)",
-        instruction: "Pick a player (you may choose yourself). For the next 5 turns, if Ditto triggers for anyone, they take a Shot.",
+        setup: "Pick a player. You may choose yourself.",
+        duration: 5,
+        outcomes: [
+          { condition: "Ditto triggers for the chosen player", who: "Chosen player", kind: "shot" }
+        ],
+        note: "The effect ends as soon as it triggers.",
         effect: { type: EFFECT_TYPES.DITTO_MAGNET, turns: 5, needsTarget: true }
       }
     ]

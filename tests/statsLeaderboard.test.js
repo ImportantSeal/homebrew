@@ -6,6 +6,8 @@ import {
   getStatsLeaderboardButtonLabel,
   resolveStatsLeaderboardTopic
 } from '../js/statsLeaderboard.js';
+import { getCardInstruction } from '../js/utils/cardDisplay.js';
+import { gameData } from '../js/gameData.js';
 
 function createMockState() {
   return {
@@ -100,6 +102,14 @@ test('resolveStatsLeaderboardTopic maps known stats cards and mystery pick wordi
     'player_drinks_given'
   );
   assert.equal(resolveStatsLeaderboardTopic('Random Card', 'Everyone drinks 1.'), null);
+});
+
+test('Challenge cards with unrelated uses of mystery and pick have no mystery leaderboard', () => {
+  const cards = gameData.socialCards.flatMap(deck => deck.subcategories);
+  for (const name of ['Mystery Taste', 'Mystery Price']) {
+    const card = cards.find(entry => entry.name === name);
+    assert.equal(resolveStatsLeaderboardTopic(name, getCardInstruction(card)), null);
+  }
 });
 
 test('buildStatsLeaderboardMessage prints related leaders', () => {

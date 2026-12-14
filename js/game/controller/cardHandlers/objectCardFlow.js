@@ -1,4 +1,5 @@
-import { getCardDisplayValue, getCardInstruction } from '../../../utils/cardDisplay.js';
+import { getCardDisplayValue, getCardInstruction, getCardPopupToolLabel } from '../../../utils/cardDisplay.js';
+import { resolveRng } from '../../../utils/rng.js';
 import { resolveStatsLeaderboardTopic } from '../../../statsLeaderboard.js';
 import { runSpecialAction } from '../specialActions.js';
 import { drawObjectSubcard } from '../../../logic/objectCardCycle.js';
@@ -9,19 +10,11 @@ import {
   effectLabelForLog
 } from '../helpers.js';
 
-const TOOL_LABELS = {
-  dice: 'Dice',
-  'coin-flip': 'Coin Flip',
-  'spin-wheel': 'Spin Wheel',
-  timer: 'Timer',
-  plinko: 'Plinko',
-  'duck-race': 'Duck Race',
-  roulette: 'Russian Roulette',
-  stats: 'Stats'
-};
-
 function toolHintForCard(tool, ...parts) {
-  if (Object.hasOwn(TOOL_LABELS, tool)) return `Open Tools \u2192 ${TOOL_LABELS[tool]}.`;
+  if (tool) {
+    const label = getCardPopupToolLabel(tool);
+    return label ? `Open Tools \u2192 ${label}.` : '';
+  }
   const text = parts.filter(Boolean).join(' ').toLowerCase();
 
   if (/\brussian roulette\b/.test(text)) return 'Open Tools \u2192 Russian Roulette.';
@@ -33,8 +26,6 @@ function toolHintForCard(tool, ...parts) {
   if (/\bplinko\b/.test(text) && /\bd\d+\b/.test(text)) return 'Open Tools \u2192 Dice, then Tools \u2192 Plinko.';
   if (/\bplinko\b/.test(text)) return 'Open Tools \u2192 Plinko.';
   if (/\b(roll|re-roll|d6|d12|d20)\b|\b1\s*[-\u2013]\s*10\b/.test(text)) return 'Open Tools \u2192 Dice.';
-  if (/\bstats?\b|drinks (taken|given)/.test(text)) return 'Open Tools \u2192 Stats.';
-  if (/\b\d+\s*[- ]?seconds?\b|\b(stopwatch|timer|times you)\b/.test(text)) return 'Open Tools \u2192 Timer.';
 
   return '';
 }
@@ -108,12 +99,21 @@ export function createObjectCardFlow({
       const bag = createBag(candidates);
       return bag?.next?.();
     });
-    const event = draw?.event;
+    let event = draw?.event;
     const drawnParentCard = draw?.parentCard || parentCard;
 
     if (event === undefined) {
       log("No valid cards available in this deck.");
       return true;
+    }
+
+    if (event?.plinko?.mode === 'd4') {
+      const dropLimit = 1 + Math.floor(resolveRng(state.rng).nextFloat() * 4);
+      event = {
+        ...event,
+        note: `Rolled ${dropLimit}. Drop exactly ${dropLimit} ${dropLimit === 1 ? 'ball' : 'balls'}.`,
+        plinko: { ...event.plinko, dropLimit }
+      };
     }
 
     let subName = "";
