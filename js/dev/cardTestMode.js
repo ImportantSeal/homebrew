@@ -30,7 +30,7 @@ function matchesReference(entry, reference) {
 
   if (!entry || typeof entry !== "object") return false;
 
-  return ["id", "name", "label", "title", "text"].some((key) =>
+  return ["id", "name", "previousName", "label", "title", "text"].some((key) =>
     normalizeRef(entry[key]) === ref
   );
 }

@@ -25,7 +25,7 @@ function handleDoubleOrNothingD6(context) {
   const { state, currentPlayerIndex, log, applyDrinkEvent } = context;
   const actorName = actorNameFromContext(context);
 
-  applyDrinkEvent(state, currentPlayerIndex, 4, "Double or Nothing", log);
+  applyDrinkEvent(state, currentPlayerIndex, 4, "Double Down", log);
   log(`${actorName} drinks 4 first. Roll a d6 manually: on 4-6 give 8 drinks total, on 1-3 drink 8 more.`);
 }
 

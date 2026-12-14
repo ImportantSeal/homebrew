@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createInitialState } from '../js/state.js';
 
 import {
   drawObjectSubcard,
@@ -102,4 +103,31 @@ test('object card cycle ignores item-only special cards when items are disabled'
 
   const availableNames = getAvailableObjectParentCards(state).map(card => card.name);
   assert.deepEqual(availableNames, ['Challenge', 'Crowd Challenge', 'Special Card']);
+});
+
+test('a restored cycle recognizes renamed cards, duration suffixes, and revised instructions', () => {
+  const state = createInitialState();
+  state.players = [{ name: 'A' }, { name: 'B' }];
+  state.objectCardCycle.seenKeys = [
+    'social:0:challenge::name:explain yourselves|instruction:old prompt',
+    'social:0:challenge::name:first impression: tonight|instruction:old prompt',
+    'social:0:challenge::name:which hand|instruction:old prompt',
+    'crowd::name:this or that?|instruction:old prompt',
+    'special::name:double or nothing (d6)|instruction:old prompt|action:double_or_nothing_d6',
+    'special::name:notification curse|instruction:old prompt|effect:notification_curse|turns:10'
+  ];
+
+  const restored = structuredClone(state);
+  for (const [parent, alreadySeen] of [
+    [restored.socialCards[0], ['Make It Make Sense', 'Fresh Eyes', 'Which Hand']],
+    [restored.crowdChallenge, ['Pick a Side']],
+    [restored.special, ['Double Down', 'Notification Curse (10 Turns)']]
+  ]) {
+    drawObjectSubcard(restored, parent, candidates => {
+      const eligibleNames = candidates.map(card => card.name);
+      for (const name of alreadySeen) assert.ok(!eligibleNames.includes(name), name);
+      if (parent === restored.special) assert.ok(eligibleNames.includes('Double or Nothing'));
+      return candidates[0];
+    });
+  }
 });
