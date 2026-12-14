@@ -50,10 +50,10 @@ const makePenaltyCard = (id, name, amount) => Object.freeze({
 
 export const truthOrPenalty = {
   name: "Truth or Penalty",
-  setup: "Ask a player: 'Truth or Penalty?'",
+  setup: "Pick a target and ask: 'Truth or Penalty?'",
   outcomes: [
-    { condition: "Chooses Penalty", who: "Target", text: "Draw a Penalty card" },
-    { condition: "Refuses to answer a truth question", who: "Target", text: "Draw a Penalty card" }
+    { condition: "Target chooses Penalty", who: "Target", text: "Draw a Penalty card" },
+    { condition: "Target refuses to answer", who: "Target", text: "Draw a Penalty card" }
   ]
 };
 
@@ -72,7 +72,7 @@ export const gameData = {
           name: "Dare",
           setup: "Pick a target and give them a dare.",
           outcomes: [
-            { condition: "Does not do the dare", who: "Target", kind: "drink", amount: 3 }
+            { condition: "Target skips the dare", who: "Target", kind: "drink", amount: 3 }
           ]
         },
         truthOrPenalty,
@@ -80,42 +80,42 @@ export const gameData = {
           name: "Compliment",
           setup: "Everyone compliments you. Choose the worst compliment.",
           outcomes: [
-            { condition: "Gave the worst compliment", who: "Player", kind: "drink", amount: 3 }
+            { condition: "You pick the worst one", who: "Player who gave it", kind: "drink", amount: 3 }
           ]
         },
         {
           name: "Would You Rather",
           setup: "Ask a target a 'Would You Rather' question. The other players guess the target's answer first.",
           outcomes: [
-            { condition: "Wrong guess", who: "Guesser", kind: "drink", amount: 1 }
+            { condition: "Target answers", who: "Each wrong guesser", kind: "drink", amount: 1 }
           ]
         },
         {
           name: "Rock, Paper, Scissors",
           setup: "Play Rock, Paper, Scissors against another player.",
           outcomes: [
-            { condition: "Loses the game", who: "Loser", kind: "drink", amount: 3 }
+            { condition: "One of you loses", who: "Loser", kind: "drink", amount: 3 }
           ]
         },
         {
           name: "This or That",
           setup: "Pick two options and ask a target to choose immediately.",
           outcomes: [
-            { condition: "Hesitates", who: "Target", kind: "drink", amount: 2 }
+            { condition: "Target hesitates", who: "Target", kind: "drink", amount: 2 }
           ]
         },
         {
           name: "Most Likely To",
-          setup: "Say 'Most likely to...'. Count to 3 and point.",
+          setup: "Say 'Most likely to...'. Count to 3 and everyone points at a player.",
           outcomes: [
-            { condition: "Receives the most votes", who: "Player", kind: "drink", amount: 1 }
+            { condition: "Most fingers point at one player", who: "That player", kind: "drink", amount: 1 }
           ]
         },
         {
           name: "Staring Contest",
           setup: "Pick an opponent.",
           outcomes: [
-            { condition: "First to blink", who: "Player", kind: "shot" }
+            { condition: "One of you blinks", who: "That player", kind: "shot" }
           ]
         },
         {
@@ -130,7 +130,7 @@ export const gameData = {
           name: "Riddle Me",
           setup: "Ask a riddle.",
           outcomes: [
-            { condition: "First correct answer", who: "Solver", kind: "give", amount: 2 },
+            { condition: "Someone solves it", who: "First to solve it", kind: "give", amount: 2 },
             { condition: "Nobody solves it", who: "You", kind: "drink", amount: 2 }
           ]
         },
@@ -138,10 +138,9 @@ export const gameData = {
           name: "Guess the Number",
           setup: "Hold 1–5 fingers behind your back. The other players guess how many fingers you are holding up.",
           outcomes: [
-            { condition: "Exact guess", who: "Each exact guesser", kind: "give", amount: 2 },
-            { condition: "Closest guess when nobody is exact", who: "Guesser", kind: "give", amount: 1 }
-          ],
-          note: "On a tie for closest, each tied guesser gives 1."
+            { condition: "Someone is exact", who: "Each exact guesser", kind: "give", amount: 2 },
+            { condition: "Nobody is exact", who: "Each closest guesser", kind: "give", amount: 1 }
+          ]
         },
         { name: "No Hands", setup: "Shot without using your hands." },
         { name: "Biggest Red Flag", setup: "Share one big red flag in relationships." },
@@ -150,7 +149,7 @@ export const gameData = {
           name: "Red Flag Redemption",
           setup: "Name one red flag you used to have but fixed.",
           outcomes: [
-            { condition: "Cannot name one", who: "You", kind: "drink", amount: 2 }
+            { condition: "You can't name one", who: "You", kind: "drink", amount: 2 }
           ]
         },
         { name: "Instant Ick", setup: "Name one tiny instant ick." },
@@ -169,7 +168,7 @@ export const gameData = {
           duration: "5 seconds",
           tool: "timer",
           outcomes: [
-            { condition: "Fewer than 3 in time", who: "You", kind: "drink", amount: 2 }
+            { condition: "You name fewer than 3 in time", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
@@ -180,7 +179,7 @@ export const gameData = {
           name: "One Breath Story",
           setup: "Tell a short story in one breath.",
           outcomes: [
-            { condition: "Pause for air", who: "You", kind: "drink", amount: 2 }
+            { condition: "You pause for air", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
@@ -202,20 +201,19 @@ export const gameData = {
           setup: "Guess your own Drinks taken from Stats.",
           tool: "stats",
           outcomes: [
-            { condition: "Exact guess", who: "You", kind: "give", amount: 3 },
-            { condition: "Wrong guess", who: "You", kind: "drink", amount: 2 }
+            { condition: "Your guess is exact", who: "You", kind: "give", amount: 3 },
+            { condition: "Your guess is wrong", who: "You", kind: "drink", amount: 2 }
           ],
           leaderboardTopic: "player_drinks_taken"
         },
         {
           name: "Give Count Guess",
-          setup: "Guess how many drinks you have given so far.",
+          setup: "Guess how many drinks you have given so far. Give or drink at most 10.",
           tool: "stats",
           outcomes: [
-            { condition: "Exact guess", who: "You", kind: "give", amount: "your guess" },
-            { condition: "Wrong guess", who: "You", kind: "drink", amount: "your guess" }
+            { condition: "Your guess is exact", who: "You", kind: "give", amount: "your guess" },
+            { condition: "Your guess is wrong", who: "You", kind: "drink", amount: "your guess" }
           ],
-          note: "Give or drink at most 10, even if your guess is higher.",
           leaderboardTopic: "player_drinks_given"
         },
         {
@@ -229,7 +227,7 @@ export const gameData = {
           name: "No Filter",
           setup: "Say out loud the first thing that comes to mind.",
           outcomes: [
-            { condition: "Hesitate", who: "You", kind: "drink", amount: 2 }
+            { condition: "You hesitate", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
@@ -242,7 +240,7 @@ export const gameData = {
           name: "Real or Fake Opinion",
           setup: "State one opinion. Everyone guesses whether you truly mean it.",
           outcomes: [
-            { condition: "Wrong guess", who: "Guesser", kind: "drink", amount: 1 },
+            { condition: "You reveal the truth", who: "Each wrong guesser", kind: "drink", amount: 1 },
             { condition: "For each correct guess", who: "You", kind: "drink", amount: 1 }
           ]
         },
@@ -318,8 +316,8 @@ export const gameData = {
           duration: "10 seconds",
           tool: "timer",
           outcomes: [
-            { condition: "Convincing answer", who: "Target", kind: "give", amount: 2 },
-            { condition: "Unconvincing answer", who: "Target", kind: "drink", amount: 2 }
+            { condition: "Group is convinced", who: "Target", kind: "give", amount: 2 },
+            { condition: "Group is unconvinced", who: "Target", kind: "drink", amount: 2 }
           ]
         },
         { name: "Chain Reaction", setup: "Share a time you started something and left others to deal with the fallout." },
@@ -337,7 +335,7 @@ export const gameData = {
           name: "Still for Kids",
           setup: "Name something intended for children that you will never outgrow.",
           outcomes: [
-            { condition: "Also loves it", who: "Player", kind: "drink", amount: 1 }
+            { condition: "Others love it too", who: "Each of them", kind: "drink", amount: 1 }
           ]
         },
         { name: "Petty Protest", setup: "Share a harmless act of petty protest from work, school, or everyday life." },
@@ -345,7 +343,7 @@ export const gameData = {
           name: "Style Regret",
           setup: "Share an old style choice you are glad you stopped making.",
           outcomes: [
-            { condition: "Thinks you should bring it back", who: "Player", kind: "drink", amount: 1 }
+            { condition: "Others want it back", who: "Each of them", kind: "drink", amount: 1 }
           ]
         },
         { name: "Instant Skill", setup: "Name one skill you would instantly learn if you could." },
@@ -354,7 +352,7 @@ export const gameData = {
           name: "Discontinued Favorite",
           setup: "Name one discontinued product you would bring back.",
           outcomes: [
-            { condition: "Remembers the product", who: "Player", kind: "drink", amount: 1 },
+            { condition: "Others remember it", who: "Each of them", kind: "drink", amount: 1 },
             { condition: "Nobody remembers it", who: "You", kind: "drink", amount: 2 }
           ]
         },
@@ -362,7 +360,7 @@ export const gameData = {
           name: "Loophole",
           setup: "Share a loophole you exploited or would exploit.",
           outcomes: [
-            { condition: "Would also use it", who: "Player", kind: "drink", amount: 1 },
+            { condition: "Others would use it too", who: "Each of them", kind: "drink", amount: 1 },
             { condition: "Nobody would use it", who: "You", kind: "drink", amount: 2 }
           ]
         },
@@ -371,7 +369,7 @@ export const gameData = {
           name: "One-Day Trip",
           setup: "Name a place you have never visited and plan your first 24 hours there.",
           outcomes: [
-            { condition: "Would join you", who: "Player", kind: "drink", amount: 1 },
+            { condition: "Others would join you", who: "Each of them", kind: "drink", amount: 1 },
             { condition: "Nobody would join", who: "You", kind: "drink", amount: 2 }
           ]
         },
@@ -411,43 +409,43 @@ export const gameData = {
           duration: "10 seconds",
           tool: "timer",
           outcomes: [
-            { condition: "Within 1 second of 10 seconds", who: "You", kind: "give", amount: 2 },
-            { condition: "More than 1 second off", who: "You", kind: "drink", amount: 2 }
+            { condition: "You're within 1 second", who: "You", kind: "give", amount: 2 },
+            { condition: "You're more than 1 second off", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
           name: "Sound Detective",
           setup: "Close your eyes. A chosen player makes a sound using an object nearby. Identify the object.",
           outcomes: [
-            { condition: "Fail to identify the object", who: "You", kind: "drink", amount: 2 }
+            { condition: "You can't identify it", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
           name: "Bluff Story",
           setup: "Tell a short story, true or invented. Everyone votes on whether it is true.",
           outcomes: [
-            { condition: "Wrong vote", who: "Each wrong voter", kind: "drink", amount: 2 },
-            { condition: "Each correct vote", who: "You", kind: "drink", amount: 2 }
+            { condition: "You reveal the truth", who: "Each wrong voter", kind: "drink", amount: 2 },
+            { condition: "For each correct vote", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
           name: "Which Hand",
           setup: "Hide a small object in one hand. Pick a guesser to say which hand holds it.",
           outcomes: [
-            { condition: "Correct guess", who: "You", kind: "drink", amount: 3 },
-            { condition: "Wrong guess", who: "Guesser", kind: "drink", amount: 3 }
+            { condition: "Guesser is right", who: "You", kind: "drink", amount: 3 },
+            { condition: "Guesser is wrong", who: "Guesser", kind: "drink", amount: 3 }
           ]
         },
         {
           name: "I Bet I Can",
           setup: "Claim you can do something. Everyone bets yes or no, then you try.",
           outcomes: [
-            { condition: "Loses the bet", who: "Bettor", kind: "drink", amount: 5 }
+            { condition: "After your try", who: "Each losing bettor", kind: "drink", amount: 5 }
           ]
         },
         {
           name: "Prophecy",
-          setup: "Predict something that will happen in-game.",
+          setup: "Predict something that will happen in-game before your next turn.",
           duration: "Until your next turn",
           outcomes: [
             { condition: "Prediction comes true in time", who: "You", kind: "give", amount: 5 },
@@ -473,30 +471,30 @@ export const gameData = {
           name: "Category Duel",
           setup: "Pick a player and a category. Take turns naming items.",
           outcomes: [
-            { condition: "First to repeat, miss, or pause too long", who: "Player", kind: "drink", amount: 3 }
+            { condition: "One of you repeats, misses, or pauses too long", who: "That player", kind: "drink", amount: 3 }
           ]
         },
         {
           name: "Top Three",
           setup: "Name 3 things. Your right neighbor ranks them in their head. Guess the exact order.",
           outcomes: [
-            { condition: "Correct order", who: "You", kind: "give", amount: 3 },
-            { condition: "Wrong order", who: "You", kind: "drink", amount: 3 }
+            { condition: "You get the order right", who: "You", kind: "give", amount: 3 },
+            { condition: "You get it wrong", who: "You", kind: "drink", amount: 3 }
           ]
         },
         {
           name: "Freeze",
-          setup: "Freeze once.",
+          setup: "Freeze in place once before your next turn.",
           duration: "Until your next turn",
           outcomes: [
-            { condition: "First to notice", who: "Player", kind: "give", amount: 3 }
+            { condition: "Someone notices", who: "First to notice", kind: "give", amount: 3 }
           ]
         },
         {
           name: "Blind Artist",
           setup: "Draw something with your eyes closed.",
           outcomes: [
-            { condition: "First to recognize the drawing", who: "Guesser", kind: "give", amount: 2 },
+            { condition: "Someone recognizes it", who: "First to recognize it", kind: "give", amount: 2 },
             { condition: "Nobody recognizes it", who: "You", kind: "drink", amount: 2 }
           ]
         },
@@ -504,48 +502,46 @@ export const gameData = {
           name: "Neighbor Showdown",
           setup: "Your left and right neighbors play Rock, Paper, Scissors. Guess the winner.",
           outcomes: [
-            { condition: "Correct guess", who: "You", kind: "give", amount: 2 },
-            { condition: "Wrong guess", who: "You", kind: "drink", amount: 2 },
-            { condition: "Loses the match", who: "Neighbor", kind: "drink", amount: 1 }
+            { condition: "Your guess is right", who: "You", kind: "give", amount: 2 },
+            { condition: "Your guess is wrong", who: "You", kind: "drink", amount: 2 },
+            { condition: "The match ends", who: "Losing neighbor", kind: "drink", amount: 1 }
           ]
         },
         {
           name: "Blind Touch",
           setup: "Close your eyes while the other players find an object and place it in your hands. Feel it and make one guess.",
           outcomes: [
-            { condition: "Correct guess", who: "You", kind: "give", amount: 2 },
-            { condition: "Wrong guess", who: "You", kind: "drink", amount: 2 }
+            { condition: "Your guess is right", who: "You", kind: "give", amount: 2 },
+            { condition: "Your guess is wrong", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
           name: "Mystery Taste",
           setup: "Close your eyes while another player picks a drink or snack on the table for you to taste. Identify it.",
           outcomes: [
-            { condition: "Correct identification", who: "You", kind: "give", amount: 2 },
-            { condition: "Incorrect identification", who: "You", kind: "drink", amount: 2 }
+            { condition: "You identify it", who: "You", kind: "give", amount: 2 },
+            { condition: "You get it wrong", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
           name: "Number Clash",
-          setup: "Pick an opponent. You and the opponent each show 1–5 fingers at the same time.",
+          setup: "Pick an opponent. You and the opponent each show 1–5 fingers at the same time. Drinks are capped at 6.",
           outcomes: [
-            { condition: "Odd sum", who: "Opponent", kind: "drink", amount: "the sum" },
-            { condition: "Even sum", who: "You", kind: "drink", amount: "the sum" }
-          ],
-          note: "The loser drinks at most 6, even if the total is higher."
+            { condition: "The sum is odd", who: "Opponent", kind: "drink", amount: "the sum" },
+            { condition: "The sum is even", who: "You", kind: "drink", amount: "the sum" }
+          ]
         },
 
         {
           name: "Mind Meld",
           setup: [
             "Choose a partner. On 3, each of you says a random word.",
-            "Count again and each say a word linking the previous 2 words. Repeat until both of you say the same word."
+            "Count again and each say a word linking the previous 2 words. Repeat until both of you say the same word, up to 3 tries."
           ],
           outcomes: [
             { condition: "Words match", who: "Both players", kind: "give", amount: 2 },
-            { condition: "No match after the allowed tries", who: "Both players", kind: "drink", amount: 2 }
-          ],
-          note: "You get 3 tries each after the first words."
+            { condition: "Words still differ after 3 tries", who: "Both players", kind: "drink", amount: 2 }
+          ]
         },
         {
           name: "Bartender",
@@ -568,15 +564,15 @@ export const gameData = {
           name: "Mystery Price",
           setup: "Pick a target and secretly write down a number from 1 to 6. The target chooses a fixed or hidden amount before seeing the number.",
           outcomes: [
-            { condition: "Chooses the fixed amount", who: "Target", kind: "drink", amount: 3 },
-            { condition: "Chooses the hidden amount", who: "Target", kind: "drink", amount: "the number you wrote down" }
+            { condition: "Target chooses the fixed amount", who: "Target", kind: "drink", amount: 3 },
+            { condition: "Target chooses the hidden amount", who: "Target", kind: "drink", amount: "the number you wrote down" }
           ]
         },
         {
           name: "Left or Right",
           setup: "Secretly split 7 drinks between your two hands. Pick a target. The target chooses a hand.",
           outcomes: [
-            { condition: "Chosen hand", who: "Target", kind: "drink", amount: "the amount in that hand" },
+            { who: "Target", kind: "drink", amount: "the amount in the chosen hand" },
             { who: "You", kind: "drink", amount: "the rest" }
           ]
         },
@@ -593,8 +589,8 @@ export const gameData = {
           name: "Elephant Memory",
           setup: "Name the first card drawn this game without checking Card History.",
           outcomes: [
-            { condition: "Correct card", who: "You", kind: "give", amount: 8 },
-            { condition: "Wrong card", who: "You", kind: "drink", amount: 2 }
+            { condition: "You're right", who: "You", kind: "give", amount: 8 },
+            { condition: "You're wrong", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
@@ -639,7 +635,7 @@ export const gameData = {
           name: "Mild Toxic Trait",
           setup: "Share a mild \"toxic trait\" you have, like replying three days late.",
           outcomes: [
-            { condition: "Shares the trait", who: "Player", kind: "drink", amount: 1 },
+            { condition: "Others share it", who: "Each of them", kind: "drink", amount: 1 },
             { condition: "Nobody shares it", who: "You", kind: "drink", amount: 2 }
           ]
         },
@@ -647,14 +643,14 @@ export const gameData = {
           name: "Hard No",
           setup: "Name something you would never try, no matter what.",
           outcomes: [
-            { condition: "Would try it", who: "Player", kind: "drink", amount: 1 }
+            { condition: "Others would try it", who: "Each of them", kind: "drink", amount: 1 }
           ]
         },
         {
           name: "Overrated Ritual",
           setup: "Name a tradition or trend you think is overrated.",
           outcomes: [
-            { condition: "Disagrees", who: "Player", kind: "drink", amount: 1 }
+            { condition: "Others disagree", who: "Each of them", kind: "drink", amount: 1 }
           ]
         },
         {
@@ -670,14 +666,14 @@ export const gameData = {
           previousName: "Explain Yourselves",
           setup: "Name something lots of people do that you don't understand.",
           outcomes: [
-            { condition: "Does the thing", who: "Player", text: "Defend it or drink 2" }
+            { condition: "Others do it", who: "Each of them", text: "Defend it or drink 2" }
           ]
         },
         {
           name: "Conspiracy Corner",
           setup: "Share a harmless conspiracy theory you half-believe.",
           outcomes: [
-            { condition: "Also kind of believes it", who: "Player", kind: "drink", amount: 1 },
+            { condition: "Others kind of believe it", who: "Each of them", kind: "drink", amount: 1 },
             { condition: "Nobody else even kind of believes it", who: "You", kind: "drink", amount: 2 }
           ]
         },
@@ -685,15 +681,15 @@ export const gameData = {
           name: "Small Joys",
           setup: "Name a tiny thing that makes you irrationally happy.",
           outcomes: [
-            { condition: "Feels the same", who: "Player", kind: "drink", amount: 1 },
-            { condition: "Nobody feels the same", who: "You", kind: "drink", amount: 2 }
+            { condition: "Others share it", who: "Each of them", kind: "drink", amount: 1 },
+            { condition: "Nobody shares it", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
           name: "Tiny Crisis",
           setup: "Name a tiny thing that ruins your whole day.",
           outcomes: [
-            { condition: "Relates", who: "Player", kind: "drink", amount: 1 },
+            { condition: "Others relate", who: "Each of them", kind: "drink", amount: 1 },
             { condition: "Nobody relates", who: "You", kind: "drink", amount: 2 }
           ]
         },
