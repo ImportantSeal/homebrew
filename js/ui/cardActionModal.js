@@ -108,8 +108,10 @@ function renderBadges(badgesEl, category, duration) {
   if (durationLabel) addTextElement(badgesEl, 'span', 'card-action__badge card-action__badge--duration', durationLabel);
 }
 
-function renderCardMessage(messageEl, card, fallbackMessage) {
-  const { setup, outcomes, note } = card || {};
+function renderCardMessage(messageEl, card, fallbackMessage, hasActions = false) {
+  const { setup, note } = card || {};
+  // Rows marked `choice` repeat a choice button, so hide them while the buttons are shown.
+  const outcomes = hasActions ? card?.outcomes?.filter(outcome => !outcome.choice) : card?.outcomes;
   const steps = (Array.isArray(setup) ? setup : [setup]).filter(Boolean);
   const structured = Boolean(steps.length || outcomes?.length || note);
   messageEl.classList.toggle('card-action__message--structured', structured);
@@ -316,7 +318,7 @@ export function showCardActionModal(options = {}) {
   if (titleEl) titleEl.textContent = safeTitle;
   modal.dataset.variant = finalVariant;
   renderBadges(badgesEl, category || VARIANT_CATEGORIES[finalVariant], duration ?? card?.duration);
-  const structured = renderCardMessage(messageEl, card, finalMessage || fallback);
+  const structured = renderCardMessage(messageEl, card, finalMessage || fallback, normalizedActions.length > 0);
   renderToolButton(toolEl, canDismiss && card?.tool);
 
   dismissible = Boolean(canDismiss);

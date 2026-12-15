@@ -144,6 +144,38 @@ test('structured card dialog renders rules, launches its tool, and clears fields
   }
 });
 
+test('card dialog hides outcome rows that repeat a choice button', async () => {
+  const dom = installDom();
+  try {
+    const { showCardActionModal, closeCardActionModal } = await importFresh('../js/ui/cardActionModal.js', import.meta.url);
+    const { message, actions } = addCardActionModal(dom.document);
+    const card = {
+      setup: 'Choose Drink 4 or roll a d6.',
+      outcomes: [
+        { condition: 'Choose Drink 4', who: 'You', kind: 'drink', amount: 4, choice: true },
+        { condition: 'The card rolls 1–3', who: 'You', kind: 'drink', amount: 8 }
+      ]
+    };
+    const rows = () => [...message.querySelectorAll('dt')].map(row => row.textContent);
+
+    showCardActionModal({
+      card,
+      dismissible: false,
+      actions: [{ id: 'drink', label: 'Drink 4' }, { id: 'roll', label: 'Roll d6' }],
+      onAction: () => true
+    });
+    assert.equal(actions.querySelectorAll('button').length, 2);
+    assert.deepEqual(rows(), ['The card rolls 1–3']);
+    closeCardActionModal();
+
+    showCardActionModal({ card });
+    assert.deepEqual(rows(), ['Choose Drink 4', 'The card rolls 1–3']);
+    closeCardActionModal();
+  } finally {
+    dom.cleanup();
+  }
+});
+
 test('choice flow runs selection and advances turn', () => {
   const { state, actionScreens, counts, flow } = createHarness();
 

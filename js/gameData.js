@@ -1024,8 +1024,8 @@ export const gameData = {
         name: "Chaos Referendum",
         setup: "Vote as a group for Drink or Penalty, then select the result.",
         outcomes: [
-          { condition: "Drink wins", who: "Everyone", kind: "drink", amount: 5 },
-          { condition: "Penalty wins", who: "Everyone", text: "Draw a Penalty card" }
+          { condition: "Drink wins", who: "Everyone", kind: "drink", amount: 5, choice: true },
+          { condition: "Penalty wins", who: "Everyone", text: "Draw a Penalty card", choice: true }
         ],
         action: ACTION_CODES.CHAOS_REFERENDUM_GROUP
       },
@@ -2410,7 +2410,7 @@ export const gameData = {
         previousName: "Double or Nothing (d6)",
         setup: "Choose Drink 4 or let the card roll a d6.",
         outcomes: [
-          { condition: "Choose Drink 4", who: "You", kind: "drink", amount: 4 },
+          { condition: "Choose Drink 4", who: "You", kind: "drink", amount: 4, choice: true },
           { condition: "The card rolls 4–6", who: "You", kind: "drink", amount: 0 },
           { condition: "The card rolls 1–3", who: "You", kind: "drink", amount: 8 }
         ],
@@ -2455,8 +2455,8 @@ export const gameData = {
         name: "Chaos Button",
         setup: "Choose a group drink or an extra draw.",
         outcomes: [
-          { condition: "Choose the group drink", who: "Everyone", kind: "drink", amount: 3 },
-          { condition: "Choose an extra draw", who: "You", kind: "drink", text: "Drink 1 and draw one extra card" }
+          { condition: "Choose the group drink", who: "Everyone", kind: "drink", amount: 3, choice: true },
+          { condition: "Choose an extra draw", who: "You", kind: "drink", text: "Drink 1 and draw one extra card", choice: true }
         ],
         action: ACTION_CODES.CHAOS_BUTTON
       },
@@ -2464,8 +2464,8 @@ export const gameData = {
         name: "Selfish Switch",
         setup: "Choose Drink or Give.",
         outcomes: [
-          { condition: "Choose Drink", who: "You", kind: "drink", amount: 4 },
-          { condition: "Choose Give", who: "You", kind: "give", amount: 6 }
+          { condition: "Choose Drink", who: "You", kind: "drink", amount: 4, choice: true },
+          { condition: "Choose Give", who: "You", kind: "give", amount: 6, choice: true }
         ],
         action: ACTION_CODES.SELFISH_SWITCH
       },
@@ -2473,8 +2473,8 @@ export const gameData = {
         name: "Mercy or Mayhem",
         setup: "Choose a group drink or pick one player.",
         outcomes: [
-          { condition: "Choose the group drink", who: "Everyone", kind: "drink", amount: 1 },
-          { condition: "Pick a player", who: "Chosen player", kind: "drink", amount: 4 }
+          { condition: "Choose the group drink", who: "Everyone", kind: "drink", amount: 1, choice: true },
+          { condition: "Pick a player", who: "Chosen player", kind: "drink", amount: 4, choice: true }
         ],
         action: ACTION_CODES.MERCY_OR_MAYHEM
       },
@@ -2482,8 +2482,8 @@ export const gameData = {
         name: "Last Call Insurance",
         setup: "Choose Shot or a group drink.",
         outcomes: [
-          { condition: "Choose Shot", who: "You", kind: "shot" },
-          { condition: "Choose the group drink", who: "Everyone", kind: "drink", amount: 2 }
+          { condition: "Choose Shot", who: "You", kind: "shot", choice: true },
+          { condition: "Choose the group drink", who: "Everyone", kind: "drink", amount: 2, choice: true }
         ],
         action: ACTION_CODES.LAST_CALL_INSURANCE
       },
@@ -2491,8 +2491,8 @@ export const gameData = {
         name: "Penalty Insurance",
         setup: "Choose a Penalty card or drink to avoid it.",
         outcomes: [
-          { condition: "Choose a Penalty card", who: "You", text: "Draw a Penalty card now" },
-          { condition: "Choose to avoid the penalty", who: "You", kind: "drink", amount: 5 }
+          { condition: "Choose a Penalty card", who: "You", text: "Draw a Penalty card now", choice: true },
+          { condition: "Choose to avoid the penalty", who: "You", kind: "drink", amount: 5, choice: true }
         ],
         action: ACTION_CODES.PENALTY_INSURANCE
       },
@@ -2500,8 +2500,8 @@ export const gameData = {
         name: "Deal with Devil",
         setup: "Choose whether to take the deal.",
         outcomes: [
-          { condition: "Take the deal", who: "You", kind: "give", text: "Give 6, then draw a Penalty card" },
-          { condition: "Decline the deal", who: "You", kind: "drink", amount: 4 }
+          { condition: "Take the deal", who: "You", kind: "give", text: "Give 6, then draw a Penalty card", choice: true },
+          { condition: "Decline the deal", who: "You", kind: "drink", amount: 4, choice: true }
         ],
         action: ACTION_CODES.DEAL_WITH_DEVIL
       },
@@ -2509,8 +2509,8 @@ export const gameData = {
         name: "Immunity or Suffer",
         setup: "Choose to gain or skip an Immunity item.",
         outcomes: [
-          { condition: "Gain Immunity", who: "You", kind: "drink", text: "Gain the item and drink 5" },
-          { condition: "Skip the item", who: "You", kind: "drink", amount: 2 }
+          { condition: "Gain Immunity", who: "You", kind: "drink", text: "Gain the item and drink 5", choice: true },
+          { condition: "Skip the item", who: "You", kind: "drink", amount: 2, choice: true }
         ],
         action: ACTION_CODES.IMMUNITY_OR_SUFFER
       },
@@ -2518,8 +2518,8 @@ export const gameData = {
         name: "Item Buyout",
         setup: "Choose to discard 1 item or keep your items.",
         outcomes: [
-          { condition: "Discard 1 item", who: "You", kind: "give", amount: 8 },
-          { condition: "Keep your items", who: "You", kind: "drink", amount: 3 }
+          { condition: "Discard 1 item", who: "You", kind: "give", amount: 8, choice: true },
+          { condition: "Keep your items", who: "You", kind: "drink", amount: 3, choice: true }
         ],
         action: ACTION_CODES.ITEM_BUYOUT
       },
@@ -2527,8 +2527,8 @@ export const gameData = {
         name: "Final Offer",
         setup: "Choose Shot or an extra draw.",
         outcomes: [
-          { condition: "Choose Shot", who: "You", kind: "shot", text: "Shot and end your turn" },
-          { condition: "Choose the extra draw", who: "You", kind: "drink", text: "Drink 5 and draw one extra card" }
+          { condition: "Choose Shot", who: "You", kind: "shot", text: "Shot and end your turn", choice: true },
+          { condition: "Choose the extra draw", who: "You", kind: "drink", text: "Drink 5 and draw one extra card", choice: true }
         ],
         action: ACTION_CODES.FINAL_OFFER
       },
@@ -2536,8 +2536,8 @@ export const gameData = {
         name: "Cold Exit",
         setup: "Choose to end your turn or redraw cards.",
         outcomes: [
-          { condition: "Choose to end your turn", who: "You", kind: "drink", text: "Drink 4 and end your turn" },
-          { condition: "Choose to redraw", who: "You", kind: "give", text: "Give 2 and redraw cards" }
+          { condition: "Choose to end your turn", who: "You", kind: "drink", text: "Drink 4 and end your turn", choice: true },
+          { condition: "Choose to redraw", who: "You", kind: "give", text: "Give 2 and redraw cards", choice: true }
         ],
         action: ACTION_CODES.COLD_EXIT
       },
@@ -2545,8 +2545,8 @@ export const gameData = {
         name: "All-In Tax",
         setup: "Choose Drink or Give.",
         outcomes: [
-          { condition: "Choose Drink", who: "You", kind: "drink", amount: 3 },
-          { condition: "Choose Give", who: "You", kind: "give", text: "Give 3 and draw a Penalty card" }
+          { condition: "Choose Drink", who: "You", kind: "drink", amount: 3, choice: true },
+          { condition: "Choose Give", who: "You", kind: "give", text: "Give 3 and draw a Penalty card", choice: true }
         ],
         action: ACTION_CODES.ALL_IN_TAX
       },
@@ -2570,7 +2570,7 @@ export const gameData = {
         outcomes: [
           { condition: "Pick yourself", who: "Only you", kind: "drink", amount: 3 },
           { condition: "Pick another player", who: "You and the chosen player", kind: "drink", amount: 3 },
-          { condition: "Choose Everyone else", who: "Everyone except you", kind: "drink", amount: 1 }
+          { condition: "Choose Everyone else", who: "Everyone except you", kind: "drink", amount: 1, choice: true }
         ],
         action: ACTION_CODES.MUTUAL_DAMAGE
       },
