@@ -592,6 +592,17 @@
   padding-bottom: 0;
 }
 
+/* A row without a condition in a conditional list reads as one sentence across the row. */
+.card-action__outcome dt:empty {
+  display: none;
+}
+
+.card-action__outcome dt:empty + .card-action__outcome-chip {
+  grid-column: 1 / -1;
+  justify-self: start;
+  text-align: left;
+}
+
 ul.card-action__outcomes .card-action__outcome {
   display: flex;
   justify-content: flex-start;
