@@ -1,6 +1,5 @@
 import {
   isChoiceSelectionActive,
-  clearSharePenaltyState,
   isGroupPenaltyPending,
   guardPendingPlinko
 } from './guards.js';
@@ -12,7 +11,6 @@ import {
   isPenaltyConfirmRequired,
   isPenaltySource
 } from '../../../logic/flowMachine.js';
-import { createSharePenaltyFlow } from './penaltyFlowShare.js';
 import { createPenaltyGroupQueueFlow } from './penaltyFlowGroupQueue.js';
 
 export function createPenaltyFlow({
@@ -26,7 +24,6 @@ export function createPenaltyFlow({
   unlockUI,
   unlockAfter,
   renderEffectsPanel,
-  renderItems,
   resetCards,
   openActionScreen,
   applyDrinkEvent,
@@ -36,19 +33,6 @@ export function createPenaltyFlow({
   onPenaltyDeckAction = null,
   onSaviorTriggered = null
 }) {
-  const sharePenaltyFlow = createSharePenaltyFlow({
-    state,
-    log,
-    playerName,
-    nextPlayer,
-    unlockUI,
-    renderEffectsPanel,
-    renderItems,
-    openActionScreen,
-    applyDrinkEvent,
-    syncBackgroundScene
-  });
-
   const penaltyGroupQueueFlow = createPenaltyGroupQueueFlow({
     state,
     log,
@@ -135,7 +119,7 @@ export function createPenaltyFlow({
       lockUI();
       const sharedTargetIndexes = getSharedPenaltyTargetIndexes();
       const penaltyOptions = sharedTargetIndexes
-        ? { targetPlayerIndexes: sharedTargetIndexes, targetLabel: 'everyone' }
+        ? { targetPlayerIndexes: sharedTargetIndexes, targetLabel: state.penaltyGroup?.targetLabel || 'everyone' }
         : {};
       rollPenaltyCard(state, log, PENALTY_SOURCES.CARD, applyDrinkEvent, penaltyOptions);
       if (sharedTargetIndexes) {
@@ -143,10 +127,6 @@ export function createPenaltyFlow({
       }
 
       if (!state.penaltyShown) {
-        if (state.sharePenalty?.active) {
-          clearSharePenaltyState(state);
-          log('Share Penalty ended because no penalty card was revealed.');
-        }
         nextPlayer();
         unlockUI();
         renderEffectsPanel();
@@ -180,13 +160,8 @@ export function createPenaltyFlow({
     if (state.penaltyShown && state.penaltyConfirmArmed) {
       lockUI();
 
-      const sourceIsCard = isPenaltySource(state, PENALTY_SOURCES.CARD);
       const sourceIsGroup = isPenaltySource(state, PENALTY_SOURCES.GROUP);
       const sourceIsRedraw = isRedrawLockedPenaltyOpen(state) || isPenaltySource(state, PENALTY_SOURCES.REDRAW);
-      const sharePenaltyActive = sourceIsCard && state.sharePenalty?.active;
-      const sharePenaltyCard = sharePenaltyActive
-        ? (state.sharePenalty?.penalty ?? state.penaltyCard)
-        : null;
       hidePenaltyCard(state);
 
       if (sourceIsGroup) {
@@ -213,15 +188,6 @@ export function createPenaltyFlow({
         }
         renderEffectsPanel();
         return;
-      }
-
-      if (sharePenaltyActive) {
-        const selectionStarted = sharePenaltyFlow.startSharePenaltyTargetSelection(sharePenaltyCard);
-        if (selectionStarted) {
-          renderEffectsPanel();
-          return;
-        }
-        clearSharePenaltyState(state);
       }
 
       if (!sourceIsRedraw) {

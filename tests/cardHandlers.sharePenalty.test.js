@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 
 import { createCardHandlers } from '../js/game/controller/cardHandlers.js';
 import { createInitialState } from '../js/state.js';
+import { runSpecialAction, runSpecialChoiceAction } from '../js/game/controller/specialActions.js';
+import { applyDrinkEvent } from '../js/logic/effects.js';
 
 function createClassList() {
   const classes = new Set();
@@ -62,10 +64,7 @@ function createHarness(stateOverrides = {}) {
   ];
   state.currentPlayerIndex = 0;
   state.penaltyDeck = [
-    { type: 'penalty', name: 'Drink 3', drink: { amount: 3 } },
-    { type: 'penalty', name: 'Drink 5', drink: { amount: 5 } },
-    { type: 'penalty', name: 'Shot', drink: { amount: 'Shot' } },
-    { type: 'penalty', name: 'Shotgun', drink: { amount: 'Shotgun' } }
+    { type: 'penalty', name: 'Drink 3', drink: { amount: 3 } }
   ];
   state.stats = { players: [], updatedAt: 0 };
 
@@ -134,132 +133,51 @@ function createHarness(stateOverrides = {}) {
   return { state, handlers, logs, actionScreens, counts };
 }
 
-test('Share Penalty confirm flow opens target choice and applies shared drink penalty', () => {
+function pickSharePartner(state, logs, targetId) {
+  const context = {
+    state,
+    currentPlayer: state.players[state.currentPlayerIndex],
+    currentPlayerIndex: state.currentPlayerIndex,
+    playerName: (index) => state.players[index]?.name || `Player ${index + 1}`,
+    log: (line) => logs.push(String(line)),
+    applyDrinkEvent
+  };
+  const action = runSpecialAction('SHARE_PENALTY_LOCKED', context);
+  return runSpecialChoiceAction(action.choice, targetId, context);
+}
+
+test('Share Penalty reveals one Penalty card after the partner is picked and applies it to both', () => {
   withMockDom(() => {
-    const penaltyCard = { type: 'penalty', name: 'Drink 5', drink: { amount: 5 } };
-    const { state, handlers, logs, actionScreens, counts } = createHarness({
-      penaltyShown: true,
-      penaltyCard,
-      penaltyConfirmArmed: true,
-      penaltySource: 'card',
-      sharePenalty: {
-        active: true,
-        sourcePlayerIndex: 0,
-        penalty: penaltyCard
-      }
-    });
+    const { state, handlers, logs, counts } = createHarness();
+
+    assert.deepEqual(pickSharePartner(state, logs, 'target_2'), { endTurn: false });
+    assert.equal(state.penaltyShown, false);
 
     handlers.onPenaltyDeckClick();
 
-    assert.equal(counts.lockUI, 1);
-    assert.equal(counts.nextPlayer, 0);
-    assert.equal(counts.unlockUI, 0);
-    assert.equal(actionScreens.length, 1);
-
-    const modal = actionScreens[0];
-    assert.equal(modal.title, 'Share Penalty');
-    assert.equal(modal.options.variant, 'penalty');
-    assert.equal(modal.options.dismissible, false);
-    assert.deepEqual(modal.options.actions.map((entry) => entry.id), ['share_penalty_1', 'share_penalty_2']);
-    assert.equal(state.choiceSelection.active, true);
-
-    const invalidSelfTarget = modal.options.onAction({ id: 'share_penalty_0' });
-    assert.equal(invalidSelfTarget, false);
-    assert.ok(logs.some((line) => line.includes('Pick one other player (not yourself).')));
-
-    const success = modal.options.onAction({ id: 'share_penalty_2' });
-    assert.equal(success, true);
-    assert.equal(state.sharePenalty, null);
-    assert.equal(state.choiceSelection.active, false);
-    assert.equal(state.stats.players[2].drinksTaken, 5);
-    assert.equal(counts.nextPlayer, 1);
-    assert.equal(counts.unlockUI, 1);
-    assert.equal(counts.renderItems, 1);
-    assert.ok(logs.some((line) => line.includes('C shares penalty: Drink 5.')));
-  });
-});
-
-test('Share Penalty target flow falls back to manual resolution for unsupported penalty text', () => {
-  withMockDom(() => {
-    const { state, handlers, logs, actionScreens, counts } = createHarness({
-      penaltyShown: true,
-      penaltyCard: 'Do 20 push-ups',
-      penaltyConfirmArmed: true,
-      penaltySource: 'card',
-      sharePenalty: {
-        active: true,
-        sourcePlayerIndex: 0,
-        penalty: 'Do 20 push-ups'
-      }
-    });
-
-    handlers.onPenaltyDeckClick();
-    const modal = actionScreens[0];
-    const success = modal.options.onAction({ id: 'share_penalty_1' });
-
-    assert.equal(success, true);
+    assert.equal(state.penaltyShown, true);
+    assert.equal(state.penaltyGroup, null);
+    assert.equal(state.stats.players[0].drinksTaken, 3);
     assert.equal(state.stats.players[1]?.drinksTaken || 0, 0);
-    assert.equal(counts.nextPlayer, 1);
-    assert.equal(counts.unlockUI, 1);
-    assert.ok(logs.some((line) => line.includes('B shares penalty: Do 20 push-ups.')));
-    assert.ok(logs.some((line) => line.includes('Shared penalty could not be auto-applied (Do 20 push-ups). Resolve it manually.')));
+    assert.equal(state.stats.players[2].drinksTaken, 3);
+    assert.equal(counts.nextPlayer, 0);
+    assert.ok(logs.some((line) => line.includes('rolled penalty card for A and C: Drink 3')));
+    assert.ok(logs.some((line) => line.includes('Shared penalty applied to 2 players.')));
   });
 });
 
-test('Share Penalty target can be shielded and shared penalty does not apply drinks', () => {
+test('Share Penalty lets a Shield protect only the player who holds it', () => {
   withMockDom(() => {
-    const penaltyCard = { type: 'penalty', name: 'Shot', drink: { amount: 'Shot' } };
-    const { state, handlers, logs, actionScreens, counts } = createHarness({
-      penaltyShown: true,
-      penaltyCard,
-      penaltyConfirmArmed: true,
-      penaltySource: 'card',
-      sharePenalty: {
-        active: true,
-        sourcePlayerIndex: 0,
-        penalty: penaltyCard
-      }
-    });
+    const { state, handlers, logs } = createHarness();
     state.players[1].shield = true;
 
+    pickSharePartner(state, logs, 'target_1');
     handlers.onPenaltyDeckClick();
-    const modal = actionScreens[0];
-    const success = modal.options.onAction({ id: 'share_penalty_1' });
 
-    assert.equal(success, true);
     assert.equal(state.players[1].shield, undefined);
+    assert.equal(state.stats.players[0].drinksTaken, 3);
     assert.equal(state.stats.players[1]?.drinksTaken || 0, 0);
-    assert.equal(counts.nextPlayer, 1);
-    assert.equal(counts.unlockUI, 1);
-    assert.ok(logs.some((line) => line.includes("B's Shield protected against the shared penalty!")));
-    assert.ok(!logs.some((line) => line.includes('Shared penalty could not be auto-applied')));
-  });
-});
-
-test('Share Penalty pending roll is cleared when shield blocks penalty reveal', () => {
-  withMockDom(() => {
-    const { state, handlers, logs, actionScreens, counts } = createHarness({
-      penaltyShown: false,
-      penaltyConfirmArmed: false,
-      penaltySource: 'card_pending',
-      sharePenalty: {
-        active: true,
-        sourcePlayerIndex: 0,
-        penalty: null
-      }
-    });
-    state.players[0].shield = true;
-
-    handlers.onPenaltyDeckClick();
-
-    assert.equal(actionScreens.length, 0);
-    assert.equal(state.penaltyShown, false);
-    assert.equal(state.sharePenalty, null);
-    assert.equal(state.players[0].shield, undefined);
-    assert.equal(counts.lockUI, 1);
-    assert.equal(counts.nextPlayer, 1);
-    assert.equal(counts.unlockUI, 1);
-    assert.ok(logs.some((line) => line.includes("A's Shield protected against the penalty!")));
-    assert.ok(logs.some((line) => line.includes('Share Penalty ended because no penalty card was revealed.')));
+    assert.ok(logs.some((line) => line.includes("B's Shield protected against the penalty!")));
+    assert.ok(logs.some((line) => line.includes('Shared penalty applied to 1 player.')));
   });
 });

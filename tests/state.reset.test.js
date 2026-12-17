@@ -43,7 +43,6 @@ test('resetStateForNewGame recreates fresh runtime state for a new game', () => 
   state.penaltyHintShown = true;
   state.penaltyRollPlayerIndex = 1;
   state.penaltyGroup = { active: true, queue: [0, 1], cursor: 1, originPlayerIndex: 0 };
-  state.sharePenalty = { active: true, sourcePlayerIndex: 0, penalty: 'Drink 3' };
   state.dittoPending = ['a', 'b', 'c'];
   state.dittoActive = [true, true, true];
   state.effects = [{ id: 'eff_1', type: 'TEST', remainingTurns: 3 }];
@@ -88,7 +87,6 @@ test('resetStateForNewGame recreates fresh runtime state for a new game', () => 
   assert.equal(state.penaltyHintShown, false);
   assert.equal(state.penaltyRollPlayerIndex, null);
   assert.equal(state.penaltyGroup, null);
-  assert.equal(state.sharePenalty, null);
   assert.deepEqual(state.dittoPending, [null, null, null]);
   assert.deepEqual(state.dittoActive, [false, false, false]);
   assert.deepEqual(state.effects, []);

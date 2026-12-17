@@ -5,7 +5,7 @@ import {
   queueManualPenaltyDrawForPlayers,
   queueSharedPenaltyDrawForPlayers
 } from './helpers.js';
-import { applyEveryoneDrink } from './specialActionSupport.js';
+import { applyEveryoneDrink, createTargetPlayerChoiceAction } from './specialActionSupport.js';
 import {
   actorNameFromContext,
   allPlayerIndexes,
@@ -171,24 +171,35 @@ function handlePenaltyAllManual(context) {
 
 function handleSharePenaltyLocked(context) {
   const { state, currentPlayerIndex, log } = context;
+  const cardTitle = "Share Penalty";
 
-  const queued = queueManualPenaltyDraw(
+  // Pick the partner first; the Penalty card is revealed only after that, for both players.
+  const targetChoice = createTargetPlayerChoiceAction({
+    key: `${ACTION_CODES.SHARE_PENALTY_LOCKED}_TARGET`,
+    title: cardTitle,
+    message: "Pick another player. Then reveal one Penalty card: you both take it.",
     state,
-    log,
-    "Share Penalty active: roll the Penalty Deck, then apply the same penalty to one other player."
-  );
-  if (!queued) {
-    state.sharePenalty = null;
-    return;
+    isEligible: (index) => index !== currentPlayerIndex,
+    onPick: ({ state, currentPlayerIndex: actorIndex, log }, targetIndex, targetName) => {
+      const actorName = state.players?.[actorIndex]?.name || "Current player";
+      const queued = queueSharedPenaltyDrawForPlayers(
+        state,
+        log,
+        [actorIndex, targetIndex],
+        actorIndex,
+        `${cardTitle}: roll the Penalty Deck once. ${actorName} and ${targetName} both take it.`,
+        `${actorName} and ${targetName}`
+      );
+      return { endTurn: !queued };
+    }
+  });
+
+  if (!targetChoice) {
+    log?.(`${cardTitle} needs at least two players.`);
+    return { endTurn: true };
   }
 
-  state.sharePenalty = {
-    active: true,
-    sourcePlayerIndex: currentPlayerIndex,
-    penalty: null
-  };
-
-  return { endTurn: false };
+  return { endTurn: false, choice: targetChoice };
 }
 
 export const penaltySpecialActionHandlers = Object.freeze({

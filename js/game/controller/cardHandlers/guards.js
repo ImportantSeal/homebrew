@@ -14,10 +14,6 @@ export function clearChoiceSelection(state) {
   transitionFlow(state, FLOW_TRANSITIONS.CLEAR_CHOICE);
 }
 
-export function clearSharePenaltyState(state) {
-  state.sharePenalty = null;
-}
-
 export function isGroupPenaltyPending(state) {
   return isGroupPenaltyPendingFlow(state);
 }

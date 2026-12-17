@@ -107,9 +107,6 @@ export function rollPenaltyCard(state, log, source = PENALTY_SOURCES.DECK, apply
   }
 
   state.penaltyCard = penalty;
-  if (source === PENALTY_SOURCES.CARD && state.sharePenalty?.active) {
-    state.sharePenalty.penalty = penalty;
-  }
   syncBackgroundScene(state);
   triggerPenaltyDangerFlash();
 

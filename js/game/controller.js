@@ -334,7 +334,7 @@ function getNextActionNotification(penaltyDraw = null) {
   if (isSharedPenaltyPending()) {
     return {
       meta: 'Next action',
-      message: 'Click the Penalty Deck to roll one penalty for everyone.',
+      message: `Click the Penalty Deck to roll one penalty for ${state.penaltyGroup.targetLabel || 'everyone'}.`,
       variant: 'penalty'
     };
   }

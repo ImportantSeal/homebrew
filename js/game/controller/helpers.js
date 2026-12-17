@@ -117,7 +117,8 @@ export function queueSharedPenaltyDrawForPlayers(
   log,
   playerIndexes,
   originPlayerIndex,
-  prompt = "Roll the Penalty Deck once. The same penalty applies to everyone."
+  prompt = "Roll the Penalty Deck once. The same penalty applies to everyone.",
+  targetLabel = "everyone"
 ) {
   if (state.penaltyShown) {
     log?.("Resolve the current penalty first.");
@@ -146,7 +147,8 @@ export function queueSharedPenaltyDrawForPlayers(
     mode: "shared",
     queue,
     cursor: 0,
-    originPlayerIndex: sourcePlayerIndex
+    originPlayerIndex: sourcePlayerIndex,
+    targetLabel
   };
   log?.(prompt);
   return true;

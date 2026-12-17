@@ -4,16 +4,14 @@ import assert from 'node:assert/strict';
 import {
   isChoiceSelectionActive,
   clearChoiceSelection,
-  clearSharePenaltyState,
   isGroupPenaltyPending,
   guardPendingPlinko,
   guardPendingPenaltyRoll
 } from '../js/game/controller/cardHandlers/guards.js';
 
-test('guards manage choice and share penalty state', () => {
+test('guards manage choice and group penalty state', () => {
   const state = {
     choiceSelection: { active: true, pending: { type: 'choice' } },
-    sharePenalty: { active: true },
     penaltySource: 'group_pending',
     penaltyGroup: { active: true }
   };
@@ -22,8 +20,6 @@ test('guards manage choice and share penalty state', () => {
   clearChoiceSelection(state);
   assert.deepEqual(state.choiceSelection, { active: false, pending: null });
 
-  clearSharePenaltyState(state);
-  assert.equal(state.sharePenalty, null);
   assert.equal(isGroupPenaltyPending(state), true);
 });
 

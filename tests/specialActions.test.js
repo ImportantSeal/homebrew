@@ -156,20 +156,43 @@ test('PENALTY_ALL_MANUAL queues one shared penalty roll for all players', () => 
   assert.ok(lines.some((line) => line.includes('Fun for Whole Family: roll the Penalty Deck once')));
 });
 
-test('SHARE_PENALTY_LOCKED arms share flow and keeps turn pending', () => {
+test('SHARE_PENALTY_LOCKED asks for the partner before any Penalty card is queued', () => {
+  const state = createState();
+  const { log } = createLogCollector();
+
+  const result = runSpecialAction('SHARE_PENALTY_LOCKED', createContext(state, log));
+
+  assert.equal(result.endTurn, false);
+  assert.equal(result.choice?.type, 'choice');
+  assert.deepEqual(result.choice.options.map((option) => option.id), ['target_1', 'target_2']);
+  assert.equal(state.penaltySource, undefined);
+  assert.equal(state.penaltyGroup, undefined);
+});
+
+test('SHARE_PENALTY_LOCKED queues one shared Penalty roll for you and the picked player', () => {
   const state = createState();
   const { lines, log } = createLogCollector();
 
   const result = runSpecialAction('SHARE_PENALTY_LOCKED', createContext(state, log));
+  const picked = runChoice(result.choice, 'target_2', state, log);
 
-  assert.deepEqual(result, { endTurn: false });
+  assert.deepEqual(picked, { endTurn: false });
   assert.equal(state.penaltySource, 'card_pending');
-  assert.deepEqual(state.sharePenalty, {
-    active: true,
-    sourcePlayerIndex: 0,
-    penalty: null
-  });
-  assert.ok(lines.some((line) => line.includes('Share Penalty active: roll the Penalty Deck')));
+  assert.equal(state.penaltyGroup?.mode, 'shared');
+  assert.deepEqual(state.penaltyGroup?.queue, [0, 2]);
+  assert.equal(state.penaltyGroup?.targetLabel, 'A and C');
+  assert.ok(lines.some((line) => line.includes('Share Penalty: roll the Penalty Deck once. A and C both take it.')));
+});
+
+test('SHARE_PENALTY_LOCKED ends the turn when nobody else can share', () => {
+  const state = createState();
+  state.players = [{ name: 'A' }];
+  const { lines, log } = createLogCollector();
+
+  const result = runSpecialAction('SHARE_PENALTY_LOCKED', createContext(state, log));
+
+  assert.deepEqual(result, { endTurn: true });
+  assert.ok(lines.some((line) => line.includes('Share Penalty needs at least two players.')));
 });
 
 test('MUTUAL_DAMAGE allows self target and applies Drink 3 once', () => {
