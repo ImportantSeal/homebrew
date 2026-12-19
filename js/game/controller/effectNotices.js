@@ -24,7 +24,7 @@ export function buildEffectEndNotice(state, effect, lastPlayerIndex) {
       title,
       card: {
         setup: 'Time is up.',
-        outcomes: [{ condition: 'The pot is still closed', who: lastPlayer, kind: 'drink', amount: 'the pot' }]
+        outcomes: [{ condition: 'If the pot is still closed', who: lastPlayer, kind: 'drink', amount: 'the pot' }]
       }
     };
   }

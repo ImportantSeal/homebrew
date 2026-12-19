@@ -792,8 +792,8 @@ function showBankPayout(effect) {
     ? {
       setup: `The Bank collected ${drinks} while ${owner} waited. ${owner}, pick heads or tails to mean Drink, then flip the coin.`,
       outcomes: [
-        { condition: 'The coin lands on your side', who: owner, kind: 'drink', amount: total },
-        { condition: 'The coin lands on the other side', who: owner, kind: 'give', amount: total }
+        { condition: 'If the coin lands on your side', who: owner, kind: 'drink', amount: total },
+        { condition: 'If the coin lands on the other side', who: owner, kind: 'give', amount: total }
       ],
       tool: 'coin-flip'
     }

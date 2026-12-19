@@ -38,7 +38,7 @@ test('Pressure Cooker end notice names the player on the last turn', () => {
 
   const { title, card } = buildEffectEndNotice(state, effect, 2);
   assert.equal(title, 'Pressure Cooker');
-  assert.equal(card.outcomes[0].condition, 'The pot is still closed');
+  assert.equal(card.outcomes[0].condition, 'If the pot is still closed');
   assert.deepEqual(card.outcomes.map(getCardOutcomeLabel), ['Cid · Drink the pot']);
 });
 

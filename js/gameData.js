@@ -52,8 +52,8 @@ export const truthOrPenalty = {
   name: "Truth or Penalty",
   setup: "Pick a target and ask: 'Truth or Penalty?'",
   outcomes: [
-    { condition: "Target chooses Penalty", who: "Target", text: "Draw a Penalty card" },
-    { condition: "Target refuses to answer", who: "Target", text: "Draw a Penalty card" }
+    { condition: "If the target chooses Penalty", who: "Target", text: "Draw a Penalty card" },
+    { condition: "If the target refuses to answer", who: "Target", text: "Draw a Penalty card" }
   ]
 };
 
@@ -72,7 +72,7 @@ export const gameData = {
           name: "Dare",
           setup: "Pick a target and give them a dare.",
           outcomes: [
-            { condition: "Target skips the dare", who: "Target", kind: "drink", amount: 3 }
+            { condition: "If the target skips the dare", who: "Target", kind: "drink", amount: 3 }
           ]
         },
         truthOrPenalty,
@@ -101,7 +101,7 @@ export const gameData = {
           name: "This or That",
           setup: "Pick two options and ask a target to choose immediately.",
           outcomes: [
-            { condition: "Target hesitates", who: "Target", kind: "drink", amount: 2 }
+            { condition: "If the target hesitates", who: "Target", kind: "drink", amount: 2 }
           ]
         },
         {
@@ -122,7 +122,7 @@ export const gameData = {
           name: "Hot Take",
           setup: "Share one hot take. The group votes.",
           outcomes: [
-            { condition: "Majority disagrees", who: "You", kind: "drink", amount: 2 },
+            { condition: "If the majority disagrees", who: "You", kind: "drink", amount: 2 },
             { condition: "Otherwise", who: "You", kind: "give", amount: 2 }
           ]
         },
@@ -130,16 +130,16 @@ export const gameData = {
           name: "Riddle Me",
           setup: "Ask a riddle.",
           outcomes: [
-            { condition: "Someone solves it", who: "First to solve it", kind: "give", amount: 2 },
-            { condition: "Nobody solves it", who: "You", kind: "drink", amount: 2 }
+            { condition: "If someone solves it", who: "First to solve it", kind: "give", amount: 2 },
+            { condition: "If nobody solves it", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
           name: "Guess the Number",
           setup: "Hold up 1–5 fingers behind your back. Everyone else guesses how many.",
           outcomes: [
-            { condition: "Someone is exact", who: "Each exact guesser", kind: "give", amount: 2 },
-            { condition: "Nobody is exact", who: "Each closest guesser", kind: "give", amount: 1 }
+            { condition: "If someone guesses the exact number", who: "Each exact guesser", kind: "give", amount: 2 },
+            { condition: "If nobody guesses the exact number", who: "Each closest guesser", kind: "give", amount: 1 }
           ]
         },
         { name: "No Hands", setup: "Shot without using your hands." },
@@ -149,7 +149,7 @@ export const gameData = {
           name: "Red Flag Redemption",
           setup: "Name one red flag you used to have but fixed.",
           outcomes: [
-            { condition: "You can't name one", who: "You", kind: "drink", amount: 2 }
+            { condition: "If you can't name one", who: "You", kind: "drink", amount: 2 }
           ]
         },
         { name: "Instant Ick", setup: "Name one tiny instant ick." },
@@ -168,7 +168,7 @@ export const gameData = {
           duration: "5 seconds",
           tool: "timer",
           outcomes: [
-            { condition: "You name fewer than 3 in time", who: "You", kind: "drink", amount: 2 }
+            { condition: "If you name fewer than 3 in time", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
@@ -179,21 +179,21 @@ export const gameData = {
           name: "One Breath Story",
           setup: "Tell a short story in one breath.",
           outcomes: [
-            { condition: "You pause for air", who: "You", kind: "drink", amount: 2 }
+            { condition: "If you pause for air", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
           name: "Instant Nickname",
           setup: "Give one player a nickname. The group votes on it.",
           outcomes: [
-            { condition: "Group votes it weak", who: "You", kind: "drink", amount: 2 }
+            { condition: "If the group votes the nickname weak", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
           name: "Two-Line Pitch",
           setup: "Pitch yourself in exactly 2 sentences. The group votes on the pitch.",
           outcomes: [
-            { condition: "Majority says 'meh'", who: "You", kind: "drink", amount: 2 }
+            { condition: "If the majority says 'meh'", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
@@ -201,8 +201,8 @@ export const gameData = {
           setup: "Guess how many drinks you have taken so far, then check Stats.",
           tool: "stats",
           outcomes: [
-            { condition: "Your guess is exact", who: "You", kind: "give", amount: 3 },
-            { condition: "Your guess is wrong", who: "You", kind: "drink", amount: 2 }
+            { condition: "If your guess is exact", who: "You", kind: "give", amount: 3 },
+            { condition: "If your guess is wrong", who: "You", kind: "drink", amount: 2 }
           ],
           leaderboardTopic: "player_drinks_taken"
         },
@@ -211,8 +211,8 @@ export const gameData = {
           setup: "Guess how many drinks you have given so far, then check Stats. Amounts are capped at 10.",
           tool: "stats",
           outcomes: [
-            { condition: "Your guess is exact", who: "You", kind: "give", amount: "your guess" },
-            { condition: "Your guess is wrong", who: "You", kind: "drink", amount: "your guess" }
+            { condition: "If your guess is exact", who: "You", kind: "give", amount: "your guess" },
+            { condition: "If your guess is wrong", who: "You", kind: "drink", amount: "your guess" }
           ],
           leaderboardTopic: "player_drinks_given"
         },
@@ -220,14 +220,14 @@ export const gameData = {
           name: "First Thought",
           setup: "Your right neighbor says a random word. Instantly say the first thing it makes you think of.",
           outcomes: [
-            { condition: "You freeze", who: "You", kind: "drink", amount: 1 }
+            { condition: "If you freeze", who: "You", kind: "drink", amount: 1 }
           ]
         },
         {
           name: "No Filter",
           setup: "Say out loud the first thing that comes to mind.",
           outcomes: [
-            { condition: "You hesitate", who: "You", kind: "drink", amount: 2 }
+            { condition: "If you hesitate", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
@@ -248,16 +248,16 @@ export const gameData = {
           name: "Unnecessary Skill",
           setup: "Share one useless skill.",
           outcomes: [
-            { condition: "Majority thinks it's actually useful", who: "You", kind: "drink", amount: 2 }
+            { condition: "If the majority thinks it's actually useful", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
           name: "Deal or Steal",
           setup: "Pick a target. You both secretly choose 'Deal' or 'Steal', then reveal at the same time.",
           outcomes: [
-            { condition: "Both choose Deal", who: "Both players", kind: "give", amount: 1 },
-            { condition: "Only one chooses Steal", who: "Player who chose Steal", kind: "give", amount: 3 },
-            { condition: "Both choose Steal", who: "Both players", kind: "drink", amount: 2 }
+            { condition: "If you both choose Deal", who: "Both players", kind: "give", amount: 1 },
+            { condition: "If only one of you chooses Steal", who: "Player who chose Steal", kind: "give", amount: 3 },
+            { condition: "If you both choose Steal", who: "Both players", kind: "drink", amount: 2 }
           ]
         },
         { name: "Borrowed Talent", setup: "Pick a player and name one of their skills you would borrow." },
@@ -273,7 +273,7 @@ export const gameData = {
           name: "Price Tag",
           setup: "Pick a target and name a weird task. Guess the lowest price they would do it for.",
           outcomes: [
-            { condition: "Target says your guess is close", who: "You", kind: "give", amount: 3 },
+            { condition: "If the target says your guess is close", who: "You", kind: "give", amount: 3 },
             { condition: "Otherwise", who: "You", kind: "drink", amount: 2 }
           ]
         },
@@ -295,8 +295,8 @@ export const gameData = {
           name: "Perfect Duo",
           setup: "Pick a target and name an activity you and the target would be unusually good at together.",
           outcomes: [
-            { condition: "Target agrees", who: "Both players", kind: "give", amount: 2 },
-            { condition: "Target disagrees", who: "You", kind: "drink", amount: 2 }
+            { condition: "If the target agrees", who: "Both players", kind: "give", amount: 2 },
+            { condition: "If the target disagrees", who: "You", kind: "drink", amount: 2 }
           ]
         },
         { name: "Explain Yourself", setup: "Share a strange personal rule or habit. Pick a player to guess why you have it." },
@@ -306,7 +306,7 @@ export const gameData = {
           duration: "15 seconds",
           tool: "timer",
           outcomes: [
-            { condition: "Majority would invest", who: "Both players", kind: "give", amount: 2 },
+            { condition: "If the majority would invest", who: "Both players", kind: "give", amount: 2 },
             { condition: "Otherwise", who: "Both players", kind: "drink", amount: 1 }
           ]
         },
@@ -316,8 +316,8 @@ export const gameData = {
           duration: "10 seconds",
           tool: "timer",
           outcomes: [
-            { condition: "Group is convinced", who: "Target", kind: "give", amount: 2 },
-            { condition: "Group is unconvinced", who: "Target", kind: "drink", amount: 2 }
+            { condition: "If the group is convinced", who: "Target", kind: "give", amount: 2 },
+            { condition: "If the group is unconvinced", who: "Target", kind: "drink", amount: 2 }
           ]
         },
         { name: "Chain Reaction", setup: "Share a time you started something and left others to deal with the fallout." },
@@ -325,8 +325,8 @@ export const gameData = {
           name: "Dating Bio",
           setup: "Write a 3-sentence dating bio for a target.",
           outcomes: [
-            { condition: "Target would use it", who: "You", kind: "give", amount: 2 },
-            { condition: "Target would not use it", who: "You", kind: "drink", amount: 2 }
+            { condition: "If the target would use it", who: "You", kind: "give", amount: 2 },
+            { condition: "If the target would not use it", who: "You", kind: "drink", amount: 2 }
           ]
         },
         { name: "Odd Habit", setup: "Share something you do that you suspect nobody else does." },
@@ -353,7 +353,7 @@ export const gameData = {
           setup: "Name one discontinued product you would bring back.",
           outcomes: [
             { who: "Each player who remembers it", kind: "drink", amount: 1 },
-            { condition: "Nobody remembers it", who: "You", kind: "drink", amount: 2 }
+            { condition: "If nobody remembers it", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
@@ -361,7 +361,7 @@ export const gameData = {
           setup: "Share a loophole you have used or would use.",
           outcomes: [
             { who: "Each player who would use it too", kind: "drink", amount: 1 },
-            { condition: "Nobody would use it", who: "You", kind: "drink", amount: 2 }
+            { condition: "If nobody would use it", who: "You", kind: "drink", amount: 2 }
           ]
         },
         { name: "Body Snatcher", setup: "Pick a player and ask one question that proves they haven't been replaced by an impostor." },
@@ -370,37 +370,37 @@ export const gameData = {
           setup: "Name a place you have never visited and plan your first 24 hours there.",
           outcomes: [
             { who: "Each player who would join you", kind: "drink", amount: 1 },
-            { condition: "Nobody would join", who: "You", kind: "drink", amount: 2 }
+            { condition: "If nobody would join you", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
           name: "One-Star Review",
           setup: "Pick a target. They choose a role: roommate, coworker or travel companion. Give them a one-star review in that role.",
           outcomes: [
-            { condition: "Target disagrees with your review", who: "You", kind: "drink", amount: 1 }
+            { condition: "If the target disagrees with your review", who: "You", kind: "drink", amount: 1 }
           ]
         },
         {
           name: "Character Build",
           setup: "Give a target an RPG class, a special ability and a weakness. The target rates the build.",
           outcomes: [
-            { condition: "Target rates it good", who: "You", kind: "give", amount: 2 },
-            { condition: "Target rates it bad", who: "You", kind: "drink", amount: 2 }
+            { condition: "If the target rates it good", who: "You", kind: "give", amount: 2 },
+            { condition: "If the target rates it bad", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
           name: "Fake Sponsor",
           setup: "Pick a player and name the brand that should sponsor them. Explain why.",
           outcomes: [
-            { condition: "Player approves", who: "You", kind: "give", amount: 2 }
+            { condition: "If the player approves", who: "You", kind: "give", amount: 2 }
           ]
         },
         {
           name: "Useless Superpower",
           setup: "Give a player a superpower with a side effect.",
           outcomes: [
-            { condition: "Player accepts", who: "You", kind: "give", amount: 2 },
-            { condition: "Player declines", who: "You", kind: "drink", amount: 2 }
+            { condition: "If the player accepts", who: "You", kind: "give", amount: 2 },
+            { condition: "If the player declines", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
@@ -409,15 +409,15 @@ export const gameData = {
           duration: "10 seconds",
           tool: "timer",
           outcomes: [
-            { condition: "You're within 1 second", who: "You", kind: "give", amount: 2 },
-            { condition: "You're more than 1 second off", who: "You", kind: "drink", amount: 2 }
+            { condition: "If you're within 1 second", who: "You", kind: "give", amount: 2 },
+            { condition: "If you're more than 1 second off", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
           name: "Sound Detective",
           setup: "Close your eyes. Another player makes a sound with a nearby object. Guess the object.",
           outcomes: [
-            { condition: "You can't identify it", who: "You", kind: "drink", amount: 2 }
+            { condition: "If you can't identify it", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
@@ -432,8 +432,8 @@ export const gameData = {
           name: "Which Hand",
           setup: "Hide a small object in one hand. Pick a guesser to guess which hand it's in.",
           outcomes: [
-            { condition: "Guesser is right", who: "You", kind: "drink", amount: 3 },
-            { condition: "Guesser is wrong", who: "Guesser", kind: "drink", amount: 3 }
+            { condition: "If the guesser is right", who: "You", kind: "drink", amount: 3 },
+            { condition: "If the guesser is wrong", who: "Guesser", kind: "drink", amount: 3 }
           ]
         },
         {
@@ -448,8 +448,8 @@ export const gameData = {
           setup: "Predict something that will happen in the game before your next turn.",
           duration: "Until your next turn",
           outcomes: [
-            { condition: "Prediction comes true in time", who: "You", kind: "give", amount: 5 },
-            { condition: "Prediction does not come true in time", who: "You", kind: "drink", amount: 2 }
+            { condition: "If your prediction comes true in time", who: "You", kind: "give", amount: 5 },
+            { condition: "If your prediction does not come true in time", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
@@ -478,8 +478,8 @@ export const gameData = {
           name: "Top Three",
           setup: "Name 3 things. Your right neighbor secretly ranks them. Guess their exact order.",
           outcomes: [
-            { condition: "You get the order right", who: "You", kind: "give", amount: 3 },
-            { condition: "You get it wrong", who: "You", kind: "drink", amount: 3 }
+            { condition: "If you get the order right", who: "You", kind: "give", amount: 3 },
+            { condition: "If you get it wrong", who: "You", kind: "drink", amount: 3 }
           ]
         },
         {
@@ -495,16 +495,16 @@ export const gameData = {
           name: "Blind Artist",
           setup: "Draw something with your eyes closed.",
           outcomes: [
-            { condition: "Someone recognizes it", who: "First to recognize it", kind: "give", amount: 2 },
-            { condition: "Nobody recognizes it", who: "You", kind: "drink", amount: 2 }
+            { condition: "If someone recognizes it", who: "First to recognize it", kind: "give", amount: 2 },
+            { condition: "If nobody recognizes it", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
           name: "Neighbor Showdown",
           setup: "Your left and right neighbors play Rock, Paper, Scissors. Guess the winner.",
           outcomes: [
-            { condition: "Your guess is right", who: "You", kind: "give", amount: 2 },
-            { condition: "Your guess is wrong", who: "You", kind: "drink", amount: 2 },
+            { condition: "If your guess is right", who: "You", kind: "give", amount: 2 },
+            { condition: "If your guess is wrong", who: "You", kind: "drink", amount: 2 },
             { who: "Losing neighbor", kind: "drink", amount: 1 }
           ]
         },
@@ -512,24 +512,24 @@ export const gameData = {
           name: "Blind Touch",
           setup: "Close your eyes. The others put an object in your hands. Feel it and make one guess.",
           outcomes: [
-            { condition: "Your guess is right", who: "You", kind: "give", amount: 2 },
-            { condition: "Your guess is wrong", who: "You", kind: "drink", amount: 2 }
+            { condition: "If your guess is right", who: "You", kind: "give", amount: 2 },
+            { condition: "If your guess is wrong", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
           name: "Mystery Taste",
           setup: "Close your eyes. Another player gives you a drink or snack from the table to taste. Identify it.",
           outcomes: [
-            { condition: "You identify it", who: "You", kind: "give", amount: 2 },
-            { condition: "You get it wrong", who: "You", kind: "drink", amount: 2 }
+            { condition: "If you identify it", who: "You", kind: "give", amount: 2 },
+            { condition: "If you get it wrong", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
           name: "Number Clash",
           setup: "Pick an opponent. On 3, you both show 1–5 fingers. Drinks are capped at 6.",
           outcomes: [
-            { condition: "The sum is odd", who: "Opponent", kind: "drink", amount: "the sum" },
-            { condition: "The sum is even", who: "You", kind: "drink", amount: "the sum" }
+            { condition: "If the sum is odd", who: "Opponent", kind: "drink", amount: "the sum" },
+            { condition: "If the sum is even", who: "You", kind: "drink", amount: "the sum" }
           ]
         },
 
@@ -540,8 +540,8 @@ export const gameData = {
             "Count to 3 again and each say a word that links the last two words. Repeat until you say the same word, up to 3 tries."
           ],
           outcomes: [
-            { condition: "Words match", who: "Both players", kind: "give", amount: 2 },
-            { condition: "Words still differ after 3 tries", who: "Both players", kind: "drink", amount: 2 }
+            { condition: "If your words match", who: "Both players", kind: "give", amount: 2 },
+            { condition: "If your words still differ after 3 tries", who: "Both players", kind: "drink", amount: 2 }
           ]
         },
         {
@@ -557,16 +557,16 @@ export const gameData = {
           duration: "30 seconds, optional",
           tool: "timer",
           outcomes: [
-            { condition: "Player keeps the portrait", who: "You", kind: "give", amount: 4 },
-            { condition: "Player rejects the portrait", who: "You", kind: "drink", amount: 4 }
+            { condition: "If the player keeps the portrait", who: "You", kind: "give", amount: 4 },
+            { condition: "If the player rejects the portrait", who: "You", kind: "drink", amount: 4 }
           ]
         },
         {
           name: "Mystery Price",
           setup: "Secretly write down a number from 1 to 6 and pick a target. Without seeing it, the target chooses the fixed amount or the hidden number.",
           outcomes: [
-            { condition: "Target chooses the fixed amount", who: "Target", kind: "drink", amount: 3 },
-            { condition: "Target chooses the hidden number", who: "Target", kind: "drink", amount: "the number you wrote down" }
+            { condition: "If the target chooses the fixed amount", who: "Target", kind: "drink", amount: 3 },
+            { condition: "If the target chooses the hidden number", who: "Target", kind: "drink", amount: "the number you wrote down" }
           ]
         },
         {
@@ -590,16 +590,16 @@ export const gameData = {
           name: "Elephant Memory",
           setup: "Name the first card drawn this game without checking Card History.",
           outcomes: [
-            { condition: "You're right", who: "You", kind: "give", amount: 8 },
-            { condition: "You're wrong", who: "You", kind: "drink", amount: 2 }
+            { condition: "If you're right", who: "You", kind: "give", amount: 8 },
+            { condition: "If you're wrong", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
           name: "Mutual Friend",
           setup: "Pick a partner and name someone you both know. Each of you secretly picks one word to describe them, then reveal.",
           outcomes: [
-            { condition: "Words match", who: "Both players", kind: "give", amount: 3 },
-            { condition: "Words differ", who: "Both players", kind: "drink", amount: 2 }
+            { condition: "If your words match", who: "Both players", kind: "give", amount: 3 },
+            { condition: "If your words differ", who: "Both players", kind: "drink", amount: 2 }
           ],
           minPlayers: 2
         },
@@ -608,7 +608,7 @@ export const gameData = {
           setup: "Guess which two players have taken the most drinks, then check Stats.",
           tool: "stats",
           outcomes: [
-            { condition: "Both guesses are right", who: "You", kind: "give", amount: 2 },
+            { condition: "If both guesses are right", who: "You", kind: "give", amount: 2 },
             { condition: "Otherwise", who: "You", kind: "drink", amount: 4 }
           ],
           leaderboardTopic: "drinks_taken_top_two",
@@ -618,8 +618,8 @@ export const gameData = {
           name: "Final Girl",
           setup: "Pick a target and describe a horror movie scene. They say what they would do, and the group votes on whether they survive.",
           outcomes: [
-            { condition: "Target survives", who: "You", kind: "drink", amount: 2 },
-            { condition: "Target dies", who: "Target", kind: "drink", amount: 2 }
+            { condition: "If the target survives", who: "You", kind: "drink", amount: 2 },
+            { condition: "If the target dies", who: "Target", kind: "drink", amount: 2 }
           ],
           minPlayers: 2
         },
@@ -627,8 +627,8 @@ export const gameData = {
           name: "Dare Back",
           setup: "Give a target a dare. The target can do it or dare you back.",
           outcomes: [
-            { condition: "Target dares you back", who: "You", text: "Do the dare or drink 4" },
-            { condition: "Target does neither", who: "Target", kind: "drink", amount: 3 }
+            { condition: "If the target dares you back", who: "You", text: "Do the dare or drink 4" },
+            { condition: "If the target does neither", who: "Target", kind: "drink", amount: 3 }
           ],
           minPlayers: 2
         },
@@ -637,7 +637,7 @@ export const gameData = {
           setup: "Share a mild \"toxic trait\" you have, like replying three days late.",
           outcomes: [
             { who: "Each player who shares it", kind: "drink", amount: 1 },
-            { condition: "Nobody shares it", who: "You", kind: "drink", amount: 2 }
+            { condition: "If nobody shares it", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
@@ -658,8 +658,8 @@ export const gameData = {
           name: "Bad Habit Defender",
           setup: "Share a bad habit you refuse to break and defend it in one sentence.",
           outcomes: [
-            { condition: "Group is convinced", who: "You", kind: "give", amount: 2 },
-            { condition: "Group is unconvinced", who: "You", kind: "drink", amount: 2 }
+            { condition: "If the group is convinced", who: "You", kind: "give", amount: 2 },
+            { condition: "If the group is unconvinced", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
@@ -675,7 +675,7 @@ export const gameData = {
           setup: "Share a harmless conspiracy theory you half-believe.",
           outcomes: [
             { who: "Each player who kind of believes it", kind: "drink", amount: 1 },
-            { condition: "Nobody else believes it", who: "You", kind: "drink", amount: 2 }
+            { condition: "If nobody else believes it", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
@@ -683,7 +683,7 @@ export const gameData = {
           setup: "Name a tiny thing that makes you irrationally happy.",
           outcomes: [
             { who: "Each player who shares it", kind: "drink", amount: 1 },
-            { condition: "Nobody shares it", who: "You", kind: "drink", amount: 2 }
+            { condition: "If nobody shares it", who: "You", kind: "drink", amount: 2 }
           ]
         },
         {
@@ -691,7 +691,7 @@ export const gameData = {
           setup: "Name a tiny thing that ruins your whole day.",
           outcomes: [
             { who: "Each player who relates", kind: "drink", amount: 1 },
-            { condition: "Nobody relates", who: "You", kind: "drink", amount: 2 }
+            { condition: "If nobody relates", who: "You", kind: "drink", amount: 2 }
           ]
         },
       ]
@@ -731,8 +731,8 @@ export const gameData = {
         name: "The Bill",
         setup: "The table owes 8 drinks. Everyone secretly picks 0–4, then shows it with their fingers at the same time.",
         outcomes: [
-          { condition: "Total is at least 8", who: "Everyone", kind: "drink", amount: "their own number" },
-          { condition: "Total is below 8", who: "Each player with the lowest number", kind: "drink", amount: 4 }
+          { condition: "If the total is at least 8", who: "Everyone", kind: "drink", amount: "their own number" },
+          { condition: "If the total is below 8", who: "Each player with the lowest number", kind: "drink", amount: 4 }
         ]
       },
       {
@@ -858,7 +858,7 @@ export const gameData = {
         setup: "Everyone compares their drink with yours.",
         outcomes: [
           { who: "Each player with the same drink", kind: "drink", amount: 1 },
-          { condition: "Nobody matches", who: "You", kind: "drink", amount: 1 }
+          { condition: "If nobody has the same drink", who: "You", kind: "drink", amount: 1 }
         ]
       },
       {
@@ -882,8 +882,8 @@ export const gameData = {
         name: "Five-Word Movie Pitch",
         setup: "Describe a movie in exactly 5 words.",
         outcomes: [
-          { condition: "Someone guesses it", who: "First to guess it", kind: "give", amount: 4 },
-          { condition: "Nobody guesses it", who: "You", kind: "drink", amount: 2 }
+          { condition: "If someone guesses it", who: "First to guess it", kind: "give", amount: 4 },
+          { condition: "If nobody guesses it", who: "You", kind: "drink", amount: 2 }
         ]
       },
       {
@@ -899,7 +899,7 @@ export const gameData = {
         name: "Share a Secret",
         setup: "Everyone shares one secret.",
         outcomes: [
-          { condition: "The group votes a secret lame", who: "Player who shared it", kind: "drink", amount: 1 }
+          { condition: "If the group votes a secret lame", who: "Player who shared it", kind: "drink", amount: 1 }
         ]
       },
       {
@@ -921,8 +921,8 @@ export const gameData = {
         name: "Unpopular Opinion",
         setup: "Share one unpopular opinion.",
         outcomes: [
-          { condition: "Nobody agrees", who: "You", kind: "drink", amount: 1 },
-          { condition: "Everyone agrees", who: "You", kind: "drink", amount: 3 }
+          { condition: "If nobody agrees", who: "You", kind: "drink", amount: 1 },
+          { condition: "If everyone agrees", who: "You", kind: "drink", amount: 3 }
         ]
       },
       {
@@ -1008,8 +1008,8 @@ export const gameData = {
           "The guesser opens their eyes and gets one guess at what changed."
         ],
         outcomes: [
-          { condition: "Guesser is right", who: "Guesser", kind: "give", amount: 2 },
-          { condition: "Guesser is wrong", who: "Guesser", kind: "drink", amount: 2 }
+          { condition: "If the guesser is right", who: "Guesser", kind: "give", amount: 2 },
+          { condition: "If the guesser is wrong", who: "Guesser", kind: "drink", amount: 2 }
         ],
         minPlayers: 2
       },
@@ -1025,8 +1025,8 @@ export const gameData = {
         name: "Chaos Referendum",
         setup: "Vote as a group for Drink or Penalty, then select the result.",
         outcomes: [
-          { condition: "Drink wins", who: "Everyone", kind: "drink", amount: 5, choice: true },
-          { condition: "Penalty wins", who: "Everyone", text: "Draw a Penalty card", choice: true }
+          { condition: "If Drink wins", who: "Everyone", kind: "drink", amount: 5, choice: true },
+          { condition: "If Penalty wins", who: "Everyone", text: "Draw a Penalty card", choice: true }
         ],
         action: ACTION_CODES.CHAOS_REFERENDUM_GROUP
       },
@@ -1062,7 +1062,7 @@ export const gameData = {
         name: "Silent Lineup",
         setup: "Line up by birth month without speaking.",
         outcomes: [
-          { condition: "The group breaks the silence", who: "Everyone", kind: "drink", amount: 1 }
+          { condition: "If the group breaks the silence", who: "Everyone", kind: "drink", amount: 1 }
         ]
       },
       {
@@ -1130,7 +1130,7 @@ export const gameData = {
         name: "Different Taste",
         setup: "Everyone names something they love but expect you to hate.",
         outcomes: [
-          { condition: "You like someone's pick", who: "That player", kind: "drink", amount: 1 }
+          { condition: "If you like someone's pick", who: "That player", kind: "drink", amount: 1 }
         ]
       },
       { name: "Fake Awards", setup: "Everyone gives the player on their left an award for something they did tonight." },
@@ -1145,7 +1145,7 @@ export const gameData = {
         name: "Count to Twenty",
         setup: "Count to 20 together, one voice at a time, in no set order. Up to 3 attempts.",
         outcomes: [
-          { condition: "Two or more speak at once", who: "Each of them", kind: "drink", amount: 3 }
+          { condition: "If two or more speak at once", who: "Each of them", kind: "drink", amount: 3 }
         ]
       },
       {
@@ -1161,8 +1161,8 @@ export const gameData = {
         duration: "10 seconds",
         tool: "timer",
         outcomes: [
-          { condition: "Group agrees", who: "Chosen player", kind: "drink", amount: 6 },
-          { condition: "No agreement within 10 seconds", who: "Everyone", kind: "drink", amount: 3 }
+          { condition: "If the group agrees", who: "Chosen player", kind: "drink", amount: 6 },
+          { condition: "If the group can't agree within 10 seconds", who: "Everyone", kind: "drink", amount: 3 }
         ]
       },
       {
@@ -1185,9 +1185,9 @@ export const gameData = {
         name: "Trust Fall",
         setup: "Everyone secretly chooses Trust or Betray, then reveals at the same time.",
         outcomes: [
-          { condition: "Everyone chooses Trust", who: "Everyone", kind: "drink", amount: 1 },
-          { condition: "Exactly one player chooses Betray", who: "That player", kind: "give", amount: 6 },
-          { condition: "Two or more players choose Betray", who: "Each betrayer", kind: "drink", amount: 6 }
+          { condition: "If everyone chooses Trust", who: "Everyone", kind: "drink", amount: 1 },
+          { condition: "If exactly one player chooses Betray", who: "That player", kind: "give", amount: 6 },
+          { condition: "If two or more players choose Betray", who: "Each betrayer", kind: "drink", amount: 6 }
         ],
         minPlayers: 2
       },
@@ -1252,7 +1252,7 @@ export const gameData = {
         outcomes: [
           { who: "Each player who guesses right", kind: "give", amount: 2 },
           { who: "Each player who guesses wrong", kind: "drink", amount: 1 },
-          { condition: "Nobody guesses right", who: "You", kind: "drink", amount: 3 }
+          { condition: "If nobody guesses right", who: "You", kind: "drink", amount: 3 }
         ],
         minPlayers: 2
       },
@@ -1261,7 +1261,7 @@ export const gameData = {
         setup: "Name something to go without, like your phone or coffee. Everyone says how long they’d last. The longest time must explain how.",
         outcomes: [
           { who: "Player with the shortest time", kind: "drink", amount: 2 },
-          { condition: "The others don’t buy it", who: "Player with the longest time", kind: "drink", amount: 3 }
+          { condition: "If the others don’t buy it", who: "Player with the longest time", kind: "drink", amount: 3 }
         ],
         minPlayers: 2
       },
@@ -1269,8 +1269,8 @@ export const gameData = {
         name: "New Law",
         setup: "Propose a new law, serious or ridiculous. Everyone votes for or against at the same time.",
         outcomes: [
-          { condition: "Law passes", who: "You", kind: "give", amount: 3 },
-          { condition: "Law fails", who: "You", kind: "drink", amount: 3 }
+          { condition: "If the law passes", who: "You", kind: "give", amount: 3 },
+          { condition: "If the law fails", who: "You", kind: "drink", amount: 3 }
         ],
         minPlayers: 2
       },
@@ -1288,9 +1288,9 @@ export const gameData = {
         setup: "Take turns clockwise, starting with you. Any player may choose Shot instead on their own turn. A Shot resets the count to 1.",
         duration: "2 turns per player",
         outcomes: [
-          { condition: "You start", who: "You", kind: "drink", amount: 1 },
-          { condition: "The ladder continues", who: "Next player", kind: "drink", amount: "1 more than the previous player" },
-          { condition: "Someone chooses Shot", who: "That player", kind: "shot" }
+          { condition: "When you start the ladder", who: "You", kind: "drink", amount: 1 },
+          { condition: "When the ladder continues", who: "Next player", kind: "drink", amount: "1 more than the previous player" },
+          { condition: "If someone chooses Shot", who: "That player", kind: "shot" }
         ],
         minPlayers: 2
       },
@@ -1298,8 +1298,8 @@ export const gameData = {
         name: "Countdown",
         setup: "Start at 15. Going clockwise, each player lowers the number by 1, 2 or 3.",
         outcomes: [
-          { condition: "Someone lowers the number", who: "That player", kind: "drink", amount: "the amount they took off" },
-          { condition: "Someone hits 0", who: "That player", kind: "shot" }
+          { condition: "When someone lowers the number", who: "That player", kind: "drink", amount: "the amount they took off" },
+          { condition: "If someone hits 0", who: "That player", kind: "shot" }
         ],
         minPlayers: 2
       },
@@ -1307,7 +1307,7 @@ export const gameData = {
         name: "Bomb",
         setup: "Secretly pick a number from 1 to 30. Going clockwise, players guess a number and you answer \"higher\" or \"lower\".",
         outcomes: [
-          { condition: "Someone names your number", who: "That player", kind: "drink", amount: 5 }
+          { condition: "If someone names your number", who: "That player", kind: "drink", amount: 5 }
         ],
         minPlayers: 2
       },
@@ -1338,8 +1338,8 @@ export const gameData = {
         name: "Weird Flex",
         setup: "Name something weird you do. On 3, everyone shows thumbs up if they do it too.",
         outcomes: [
-          { condition: "Nobody does it too", who: "You", kind: "drink", amount: 3 },
-          { condition: "Everyone does it too", who: "You", kind: "give", amount: 3 }
+          { condition: "If nobody does it too", who: "You", kind: "drink", amount: 3 },
+          { condition: "If everyone does it too", who: "You", kind: "give", amount: 3 }
         ],
         minPlayers: 2
       },
@@ -1355,7 +1355,7 @@ export const gameData = {
         previousName: "Inflation (4 Turns)",
         duration: 4,
         outcomes: [
-          { condition: "Anyone drinks or gives", who: "That player", text: "Add 1 to the amount" }
+          { condition: "Whenever anyone drinks or gives", who: "That player", text: "Add 1 to the amount" }
         ],
         effect: { type: EFFECT_TYPES.INFLATION, turns: 4, global: true }
       },
@@ -1364,7 +1364,7 @@ export const gameData = {
         setup: "Secretly write down a target. Before your next turn, get another player to make them drink.",
         duration: "Until your next turn",
         outcomes: [
-          { condition: "Someone else makes the target drink in time", who: "You", kind: "give", amount: 4 },
+          { condition: "If someone else makes the target drink in time", who: "You", kind: "give", amount: 4 },
           { condition: "Otherwise", who: "You", kind: "drink", amount: 4 }
         ]
       },
@@ -1373,8 +1373,8 @@ export const gameData = {
         setup: "Choose Drink 4 or roll a d8.",
         tool: "dice",
         outcomes: [
-          { condition: "Choose the fixed amount", who: "You", kind: "drink", amount: 4 },
-          { condition: "Choose the roll", who: "You", kind: "drink", amount: "the result" }
+          { condition: "If you choose the fixed amount", who: "You", kind: "drink", amount: 4 },
+          { condition: "If you choose the roll", who: "You", kind: "drink", amount: "the result" }
         ]
       },
       {
@@ -1382,8 +1382,8 @@ export const gameData = {
         setup: "Roll a d12 as many times as you want and add up the rolls.",
         tool: "dice",
         outcomes: [
-          { condition: "You stop at 18–21", who: "You", kind: "give", amount: 4 },
-          { condition: "You end below 18 or above 21", who: "You", kind: "drink", amount: 4 }
+          { condition: "If you stop at 18–21", who: "You", kind: "give", amount: 4 },
+          { condition: "If you end below 18 or above 21", who: "You", kind: "drink", amount: 4 }
         ]
       },
       {
@@ -1391,9 +1391,9 @@ export const gameData = {
         setup: "Choose Give 3 or flip a coin.",
         tool: "coin-flip",
         outcomes: [
-          { condition: "Choose the fixed amount", who: "You", kind: "give", amount: 3 },
-          { condition: "The coin lands heads", who: "You", kind: "give", amount: 6 },
-          { condition: "The coin lands tails", who: "You", kind: "drink", amount: 6 }
+          { condition: "If you choose the fixed amount", who: "You", kind: "give", amount: 3 },
+          { condition: "If the coin lands heads", who: "You", kind: "give", amount: 6 },
+          { condition: "If the coin lands tails", who: "You", kind: "drink", amount: 6 }
         ]
       },
       {
@@ -1403,8 +1403,8 @@ export const gameData = {
         duration: 7,
         tool: "coin-flip",
         outcomes: [
-          { condition: "Opener flips heads", who: "Opener", kind: "give", amount: "the pot" },
-          { condition: "Opener flips tails", who: "Opener", kind: "drink", amount: "the pot" },
+          { condition: "If the opener flips heads", who: "Opener", kind: "give", amount: "the pot" },
+          { condition: "If the opener flips tails", who: "Opener", kind: "drink", amount: "the pot" },
           { condition: "If nobody opens the pot in 7 turns", who: "Player on the last turn", kind: "drink", amount: "the pot" }
         ],
         effect: { type: EFFECT_TYPES.PRESSURE_COOKER, turns: 7, global: true }
@@ -1414,8 +1414,8 @@ export const gameData = {
         setup: "Spin the wheel.",
         tool: "spin-wheel",
         outcomes: [
-          { condition: "Keep the first spin", who: "You", text: "Take the first result" },
-          { condition: "Choose a second spin", who: "You", kind: "drink", text: "Drink 3, spin again, and keep the new result" }
+          { condition: "If you keep the first spin", who: "You", text: "Take the first result" },
+          { condition: "If you choose a second spin", who: "You", kind: "drink", text: "Drink 3, spin again, and keep the new result" }
         ]
       },
       {
@@ -1423,15 +1423,15 @@ export const gameData = {
         setup: "Spin the wheel. One player may veto the result.",
         tool: "spin-wheel",
         outcomes: [
-          { condition: "Someone vetoes the result", who: "Player who vetoed", text: "Spin again and perform the new result" },
-          { condition: "Nobody vetoes the result", who: "You", text: "Perform the original result" }
+          { condition: "If someone vetoes the result", who: "Player who vetoed", text: "Spin again and perform the new result" },
+          { condition: "If nobody vetoes the result", who: "You", text: "Perform the original result" }
         ],
         minPlayers: 2
       },
       {
         name: "Witching Hour",
         outcomes: [
-          { condition: "It's after midnight", who: "Everyone", kind: "drink", amount: 3 },
+          { condition: "If it's after midnight", who: "Everyone", kind: "drink", amount: 3 },
           { condition: "Otherwise", who: "You", kind: "give", amount: 3 }
         ]
       },
@@ -1457,9 +1457,9 @@ export const gameData = {
         setup: "Roll 2 d6.",
         tool: "dice",
         outcomes: [
-          { condition: "You roll two 1s", who: "Everyone else", kind: "drink", amount: 6 },
-          { condition: "You roll any other double", who: "You", kind: "give", amount: 6 },
-          { condition: "You roll no double", who: "You", kind: "drink", amount: 2 }
+          { condition: "If you roll two 1s", who: "Everyone else", kind: "drink", amount: 6 },
+          { condition: "If you roll any other double", who: "You", kind: "give", amount: 6 },
+          { condition: "If you roll no double", who: "You", kind: "drink", amount: 2 }
         ]
       },
       {
@@ -1475,8 +1475,8 @@ export const gameData = {
         setup: "Roll a d10.",
         tool: "dice",
         outcomes: [
-          { condition: "The result is odd", who: "You", kind: "drink", amount: "the result" },
-          { condition: "The result is even", who: "You", kind: "give", amount: "the result" }
+          { condition: "If the result is odd", who: "You", kind: "drink", amount: "the result" },
+          { condition: "If the result is even", who: "You", kind: "give", amount: "the result" }
         ]
       },
       {
@@ -1484,8 +1484,8 @@ export const gameData = {
         setup: "Roll a d10.",
         tool: "dice",
         outcomes: [
-          { condition: "The result is even", who: "You", kind: "drink", amount: "the result" },
-          { condition: "The result is odd", who: "You", kind: "give", amount: "the result" }
+          { condition: "If the result is even", who: "You", kind: "drink", amount: "the result" },
+          { condition: "If the result is odd", who: "You", kind: "give", amount: "the result" }
         ]
       },
       miniKing,
@@ -1518,16 +1518,16 @@ export const gameData = {
       {
         name: "Shield Check",
         outcomes: [
-          { condition: "You hold at least one item", who: "You", kind: "give", amount: 2 },
-          { condition: "You hold no items", who: "You", kind: "drink", amount: 2 }
+          { condition: "If you hold at least one item", who: "You", kind: "give", amount: 2 },
+          { condition: "If you hold no items", who: "You", kind: "drink", amount: 2 }
         ],
         itemRelated: true
       },
       {
         name: "Crowd Tax",
         outcomes: [
-          { condition: "There are 6 or more players", who: "Everyone", kind: "drink", amount: 2 },
-          { condition: "There are fewer than 6 players", who: "Everyone", kind: "drink", amount: 1 }
+          { condition: "If there are 6 or more players", who: "Everyone", kind: "drink", amount: 2 },
+          { condition: "If there are fewer than 6 players", who: "Everyone", kind: "drink", amount: 1 }
         ]
       },
       {
@@ -1536,7 +1536,7 @@ export const gameData = {
         setup: "Choose a target. The target must refer to themselves in the third person.",
         duration: 4,
         outcomes: [
-          { condition: "Target slips out of third person", who: "Target", kind: "drink", amount: 3 }
+          { condition: "If the target slips out of third person", who: "Target", kind: "drink", amount: 3 }
         ],
         effect: { type: EFFECT_TYPES.THIRD_PERSON, turns: 4, needsTarget: true }
       },
@@ -1546,7 +1546,7 @@ export const gameData = {
         setup: "Choose a target. The target may only whisper.",
         duration: 4,
         outcomes: [
-          { condition: "Target speaks in a normal voice", who: "Target", kind: "drink", amount: 3 }
+          { condition: "If the target speaks in a normal voice", who: "Target", kind: "drink", amount: 3 }
         ],
         effect: { type: EFFECT_TYPES.WHISPER_MODE, turns: 4, needsTarget: true }
       },
@@ -1556,7 +1556,7 @@ export const gameData = {
         setup: "Nobody may point at anything or anyone.",
         duration: 6,
         outcomes: [
-          { condition: "Someone points", who: "That player", kind: "drink", amount: 6 }
+          { condition: "If someone points", who: "That player", kind: "drink", amount: 6 }
         ],
         effect: { type: EFFECT_TYPES.NO_POINTING, turns: 6 }
       },
@@ -1566,7 +1566,7 @@ export const gameData = {
         setup: "Choose a target. The target may answer questions using only one word.",
         duration: 4,
         outcomes: [
-          { condition: "Target breaks the one-word rule", who: "Target", kind: "drink", amount: 4 }
+          { condition: "If the target breaks the one-word rule", who: "Target", kind: "drink", amount: 4 }
         ],
         effect: { type: EFFECT_TYPES.ONE_WORD_ANSWERS, turns: 4, needsTarget: true }
       },
@@ -1576,7 +1576,7 @@ export const gameData = {
         setup: "Choose a target. The target must refer to themselves as 'we'.",
         duration: 4,
         outcomes: [
-          { condition: "Target slips", who: "Target", kind: "drink", amount: 3 }
+          { condition: "If the target slips", who: "Target", kind: "drink", amount: 3 }
         ],
         effect: { type: EFFECT_TYPES.ROYAL_WE, turns: 4, needsTarget: true }
       },
@@ -1586,7 +1586,7 @@ export const gameData = {
         setup: "Anyone giving drinks must keep eye contact with the recipient while they drink.",
         duration: 6,
         outcomes: [
-          { condition: "Giver breaks eye contact", who: "Giver", kind: "drink", amount: 4 }
+          { condition: "If the giver breaks eye contact", who: "Giver", kind: "drink", amount: 4 }
         ],
         effect: { type: EFFECT_TYPES.EYE_CONTACT_RULE, turns: 6 }
       },
@@ -1596,7 +1596,7 @@ export const gameData = {
         setup: "Choose a target. Everything the target says must rhyme.",
         duration: 3,
         outcomes: [
-          { condition: "Target says something that doesn't rhyme", who: "Target", kind: "drink", amount: 2 }
+          { condition: "If the target says something that doesn't rhyme", who: "Target", kind: "drink", amount: 2 }
         ],
         effect: { type: EFFECT_TYPES.POETIC_JUSTICE, turns: 3, needsTarget: true }
       },
@@ -1606,7 +1606,7 @@ export const gameData = {
         setup: "Anyone giving drinks must first make a one-sentence toast.",
         duration: 5,
         outcomes: [
-          { condition: "Giver skips the toast", who: "Giver", kind: "drink", amount: 2 }
+          { condition: "If the giver skips the toast", who: "Giver", kind: "drink", amount: 2 }
         ],
         effect: { type: EFFECT_TYPES.TOAST_OF_THE_TOWN, turns: 5 }
       },
@@ -1616,7 +1616,7 @@ export const gameData = {
         setup: "Choose a target. The target must hold an imaginary microphone whenever they speak.",
         duration: 4,
         outcomes: [
-          { condition: "Target speaks without the microphone", who: "Target", kind: "drink", amount: 3 }
+          { condition: "If the target speaks without the microphone", who: "Target", kind: "drink", amount: 3 }
         ],
         effect: { type: EFFECT_TYPES.INVISIBLE_MICROPHONE, turns: 4, needsTarget: true }
       },
@@ -1626,7 +1626,7 @@ export const gameData = {
         setup: "Choose a target. The target must move and speak entirely in slow motion.",
         duration: 4,
         outcomes: [
-          { condition: "Target breaks character", who: "Target", kind: "drink", amount: 3 }
+          { condition: "If the target breaks character", who: "Target", kind: "drink", amount: 3 }
         ],
         effect: { type: EFFECT_TYPES.SLOW_MOTION, turns: 4, needsTarget: true }
       },
@@ -1636,7 +1636,7 @@ export const gameData = {
         setup: "Everyone raises their pinky while drinking.",
         duration: 6,
         outcomes: [
-          { condition: "Someone forgets their pinky", who: "That player", kind: "drink", amount: 2 }
+          { condition: "If someone forgets their pinky", who: "That player", kind: "drink", amount: 2 }
         ],
         effect: { type: EFFECT_TYPES.PINKY_RULE, turns: 6 }
       },
@@ -1646,7 +1646,7 @@ export const gameData = {
         setup: "Nobody may say 'yes' or 'no'.",
         duration: 5,
         outcomes: [
-          { condition: "Someone says 'yes' or 'no'", who: "That player", kind: "drink", amount: 1 }
+          { condition: "If someone says 'yes' or 'no'", who: "That player", kind: "drink", amount: 1 }
         ],
         effect: { type: EFFECT_TYPES.NO_YES_NO, turns: 5 }
       },
@@ -1656,8 +1656,8 @@ export const gameData = {
         setup: "Invent a hidden rule, write it down and enforce it.",
         duration: 5,
         outcomes: [
-          { condition: "Someone breaks the rule", who: "That player", kind: "drink", amount: 1 },
-          { condition: "Someone guesses the rule", who: "That player", kind: "give", text: "Give 3 and end the rule" }
+          { condition: "If someone breaks the rule", who: "That player", kind: "drink", amount: 1 },
+          { condition: "If someone guesses the rule", who: "That player", kind: "give", text: "Give 3 and end the rule" }
         ],
         effect: { type: EFFECT_TYPES.SECRET_RULE, turns: 5 }
       },
@@ -1666,8 +1666,8 @@ export const gameData = {
         setup: "Spin the wheel. Keep the result or spin again, but the second result is final.",
         tool: "spin-wheel",
         outcomes: [
-          { condition: "Accept the first spin", who: "You", text: "Perform the first result" },
-          { condition: "Spin again", who: "You", text: "Perform double the second result" }
+          { condition: "If you accept the first spin", who: "You", text: "Perform the first result" },
+          { condition: "If you spin again", who: "You", text: "Perform double the second result" }
         ]
       },
       {
@@ -1706,8 +1706,8 @@ export const gameData = {
         setup: "Pull the trigger once in Russian Roulette.",
         tool: "roulette",
         outcomes: [
-          { condition: "The gun clicks", who: "You", kind: "give", amount: 2 },
-          { condition: "The gun goes bang", who: "You", kind: "drink", amount: 6 }
+          { condition: "If the gun clicks", who: "You", kind: "give", amount: 2 },
+          { condition: "If the gun goes bang", who: "You", kind: "drink", amount: 6 }
         ]
       },
       {
@@ -1715,8 +1715,8 @@ export const gameData = {
         setup: "Pull the trigger in Russian Roulette, up to 5 times. You may stop after any click.",
         tool: "roulette",
         outcomes: [
-          { condition: "You stop after a click", who: "You", kind: "give", amount: "3 per click" },
-          { condition: "The gun goes bang", who: "You", kind: "shotgun", text: "Shotgun and give nothing" }
+          { condition: "If you stop after a click", who: "You", kind: "give", amount: "3 per click" },
+          { condition: "If the gun goes bang", who: "You", kind: "shotgun", text: "Shotgun and give nothing" }
         ]
       },
       {
@@ -1751,8 +1751,8 @@ export const gameData = {
         setup: "Pull the trigger twice in Russian Roulette.",
         tool: "roulette",
         outcomes: [
-          { condition: "Both pulls click", who: "You", kind: "give", amount: 6 },
-          { condition: "The gun goes bang", who: "You", kind: "drink", amount: 6 }
+          { condition: "If both pulls click", who: "You", kind: "give", amount: 6 },
+          { condition: "If the gun goes bang", who: "You", kind: "drink", amount: 6 }
         ]
       },
       {
@@ -1769,8 +1769,8 @@ export const gameData = {
         setup: "Play alone. Pick a duck, bet 1–5 drinks and start the race.",
         tool: "duck-race",
         outcomes: [
-          { condition: "Your duck wins", who: "You", kind: "give", amount: "double your bet" },
-          { condition: "Your duck does not win", who: "You", kind: "drink", amount: "your bet" }
+          { condition: "If your duck wins", who: "You", kind: "give", amount: "double your bet" },
+          { condition: "If your duck does not win", who: "You", kind: "drink", amount: "your bet" }
         ]
       },
       {
@@ -1832,8 +1832,8 @@ export const gameData = {
         setup: "Bet 1–4 drinks on The Underbird and start the race.",
         tool: "duck-race",
         outcomes: [
-          { condition: "The Underbird wins", who: "You", kind: "give", amount: "triple your bet" },
-          { condition: "The Underbird does not win", who: "You", kind: "drink", amount: "your bet" }
+          { condition: "If the Underbird wins", who: "You", kind: "give", amount: "triple your bet" },
+          { condition: "If the Underbird does not win", who: "You", kind: "drink", amount: "your bet" }
         ]
       },
       {
@@ -1841,10 +1841,10 @@ export const gameData = {
         setup: "Play alone. Pick a duck and start the race. If you win, take the reward or race again for more.",
         tool: "duck-race",
         outcomes: [
-          { condition: "You win and take the reward", who: "You", kind: "give", amount: 3 },
-          { condition: "You win again", who: "You", kind: "give", amount: 12 },
-          { condition: "You lose the second race", who: "You", kind: "drink", amount: 6 },
-          { condition: "You lose the first race", who: "You", kind: "drink", amount: 3 }
+          { condition: "If you win and take the reward", who: "You", kind: "give", amount: 3 },
+          { condition: "If you win again", who: "You", kind: "give", amount: 12 },
+          { condition: "If you lose the second race", who: "You", kind: "drink", amount: 6 },
+          { condition: "If you lose the first race", who: "You", kind: "drink", amount: 3 }
         ]
       },
       {
@@ -1897,8 +1897,8 @@ export const gameData = {
         setup: "Drop one Plinko ball. Accept the result or reject it and drop two new balls.",
         tool: "plinko",
         outcomes: [
-          { condition: "Accept the first result", who: "You", text: "Perform the first result" },
-          { condition: "Drop two new balls", who: "You", text: "Perform both new results and ignore the first" }
+          { condition: "If you accept the first result", who: "You", text: "Perform the first result" },
+          { condition: "If you drop two new balls", who: "You", text: "Perform both new results and ignore the first" }
         ],
         plinko: { mode: "double-or-nothing", dropLimit: 3 }
       },
@@ -1916,7 +1916,7 @@ export const gameData = {
         setup: "Drop one Plinko ball. Drink and Shot amounts stay the same.",
         tool: "plinko",
         outcomes: [
-          { condition: "The result includes Give", who: "You", kind: "give", text: "Double the Give amount" }
+          { condition: "If the result includes Give", who: "You", kind: "give", text: "Double the Give amount" }
         ],
         plinko: { mode: "golden", dropLimit: 1, giveMultiplier: 2 }
       },
@@ -1925,7 +1925,7 @@ export const gameData = {
         setup: "Drop one Plinko ball. Give and Shot amounts stay the same.",
         tool: "plinko",
         outcomes: [
-          { condition: "The result includes Drink", who: "You", kind: "drink", text: "Double the Drink amount" }
+          { condition: "If the result includes Drink", who: "You", kind: "drink", text: "Double the Drink amount" }
         ],
         plinko: { mode: "cursed", dropLimit: 1, drinkMultiplier: 2 }
       },
@@ -1934,8 +1934,8 @@ export const gameData = {
         setup: "Roll 2 d6.",
         tool: "dice",
         outcomes: [
-          { condition: "Total is 7", who: "You", kind: "give", amount: 7 },
-          { condition: "Total is anything else", who: "You", kind: "drink", amount: 2 }
+          { condition: "If the total is 7", who: "You", kind: "give", amount: 7 },
+          { condition: "If the total is anything else", who: "You", kind: "drink", amount: 2 }
         ]
       },
       {
@@ -1960,9 +1960,9 @@ export const gameData = {
         setup: "Roll a d20, then predict whether the next roll will be higher or lower. Roll again.",
         tool: "dice",
         outcomes: [
-          { condition: "Your guess is right", who: "You", kind: "give", amount: 3 },
-          { condition: "Your guess is wrong", who: "You", kind: "drink", amount: 3 },
-          { condition: "The rolls tie", who: "Everyone", kind: "drink", amount: 1 }
+          { condition: "If your guess is right", who: "You", kind: "give", amount: 3 },
+          { condition: "If your guess is wrong", who: "You", kind: "drink", amount: 3 },
+          { condition: "If the rolls tie", who: "Everyone", kind: "drink", amount: 1 }
         ]
       },
       {
@@ -1970,8 +1970,8 @@ export const gameData = {
         setup: "Pick an opponent. You both roll a d20.",
         tool: "dice",
         outcomes: [
-          { condition: "You win", who: "Opponent", kind: "drink", amount: 4 },
-          { condition: "You lose", who: "You", kind: "drink", amount: 2 }
+          { condition: "If you win", who: "Opponent", kind: "drink", amount: 4 },
+          { condition: "If you lose", who: "You", kind: "drink", amount: 2 }
         ]
       },
       {
@@ -1980,8 +1980,8 @@ export const gameData = {
         duration: "Until your next turn",
         tool: "coin-flip",
         outcomes: [
-          { condition: "You call it right", who: "You", kind: "give", amount: "the Bank total" },
-          { condition: "You call it wrong", who: "You", kind: "drink", amount: "the Bank total" }
+          { condition: "If you call it right", who: "You", kind: "give", amount: "the Bank total" },
+          { condition: "If you call it wrong", who: "You", kind: "drink", amount: "the Bank total" }
         ],
         effect: { type: EFFECT_TYPES.BANK, untilNextTurn: true },
         statusOnly: true
@@ -2010,7 +2010,7 @@ export const gameData = {
         previousName: "Ditto Bait (4 Turns)",
         duration: 4,
         outcomes: [
-          { condition: "Ditto triggers for anyone", who: "You", kind: "give", amount: 6 }
+          { condition: "If Ditto triggers for anyone", who: "You", kind: "give", amount: 6 }
         ],
         effect: { type: EFFECT_TYPES.DITTO_BAIT, turns: 4 }
       },
@@ -2019,8 +2019,8 @@ export const gameData = {
         setup: "Call heads or tails, then flip the coin.",
         tool: "coin-flip",
         outcomes: [
-          { condition: "You call it right", who: "You", kind: "give", amount: 3 },
-          { condition: "You call it wrong", who: "You", kind: "drink", amount: 3 }
+          { condition: "If you call it right", who: "You", kind: "give", amount: 3 },
+          { condition: "If you call it wrong", who: "You", kind: "drink", amount: 3 }
         ]
       },
       {
@@ -2028,8 +2028,8 @@ export const gameData = {
         setup: "Pick a caller. The caller calls heads or tails, then you flip the coin.",
         tool: "coin-flip",
         outcomes: [
-          { condition: "Caller calls it right", who: "You", kind: "drink", amount: 3 },
-          { condition: "Caller calls it wrong", who: "Caller", kind: "drink", amount: 3 }
+          { condition: "If the caller calls it right", who: "You", kind: "drink", amount: 3 },
+          { condition: "If the caller calls it wrong", who: "Caller", kind: "drink", amount: 3 }
         ],
         minPlayers: 2
       },
@@ -2038,8 +2038,8 @@ export const gameData = {
         setup: "Before spinning the wheel, ask if anyone volunteers to take the result. Then spin.",
         tool: "spin-wheel",
         outcomes: [
-          { condition: "Someone volunteers", who: "Volunteer", text: "Take the result" },
-          { condition: "Nobody volunteers", who: "You", text: "Perform double the result" }
+          { condition: "If someone volunteers", who: "Volunteer", text: "Take the result" },
+          { condition: "If nobody volunteers", who: "You", text: "Perform double the result" }
         ]
       },
       {
@@ -2156,7 +2156,7 @@ export const gameData = {
         previousName: "Notification Curse (10 Turns)",
         duration: 10,
         outcomes: [
-          { condition: "Your phone gets a notification", who: "You", kind: "drink", amount: 1 }
+          { condition: "If your phone gets a notification", who: "You", kind: "drink", amount: 1 }
         ],
         effect: { type: EFFECT_TYPES.NOTIFICATION_CURSE, turns: 10 }
       },
@@ -2190,8 +2190,8 @@ export const gameData = {
         name: "Straight-Line Test",
         setup: "Walk in a straight line.",
         outcomes: [
-          { condition: "You succeed", who: "You", kind: "give", amount: 2 },
-          { condition: "You fail", who: "You", kind: "drink", text: "Drink water" }
+          { condition: "If you succeed", who: "You", kind: "give", amount: 2 },
+          { condition: "If you fail", who: "You", kind: "drink", text: "Drink water" }
         ]
       },
       {
@@ -2204,7 +2204,7 @@ export const gameData = {
       {
         name: "Left-Handed Justice",
         outcomes: [
-          { condition: "You're left-handed", who: "You", kind: "give", amount: 2 },
+          { condition: "If you're left-handed", who: "You", kind: "give", amount: 2 },
           { condition: "Otherwise", who: "You", kind: "drink", amount: 1 }
         ],
         note: "Yes, it’s unfair."
@@ -2225,7 +2225,7 @@ export const gameData = {
         name: "No U",
         setup: "Find the most recent Drink card aimed at you. Pick another player to drink it instead.",
         outcomes: [
-          { condition: "There is no such Drink", who: "You", kind: "drink", amount: 1 }
+          { condition: "If there is no such Drink card", who: "You", kind: "drink", amount: 1 }
         ]
       },
       {
@@ -2234,8 +2234,8 @@ export const gameData = {
         setup: "Put a bounty on a target. The first player to make them say \"yes\" claims it.",
         duration: 6,
         outcomes: [
-          { condition: "Someone makes the target say \"yes\"", who: "First to do it", kind: "give", amount: 4 },
-          { condition: "Nobody does it in time", who: "Target", kind: "give", amount: 4 }
+          { condition: "If someone makes the target say \"yes\"", who: "First to do it", kind: "give", amount: 4 },
+          { condition: "If nobody does it in time", who: "Target", kind: "give", amount: 4 }
         ]
       },
       {
@@ -2244,7 +2244,7 @@ export const gameData = {
         setup: "Choose a target. The target may only tell lies.",
         duration: 4,
         outcomes: [
-          { condition: "Target tells the truth", who: "Target", kind: "drink", amount: 2 }
+          { condition: "If the target tells the truth", who: "Target", kind: "drink", amount: 2 }
         ],
         effect: { type: EFFECT_TYPES.LIE_MODE, turns: 4, needsTarget: true }
       },
@@ -2254,7 +2254,7 @@ export const gameData = {
         setup: "Choose a target.",
         duration: 6,
         outcomes: [
-          { condition: "Target drinks", who: "All other players", kind: "drink", amount: 1 }
+          { condition: "Whenever the target drinks", who: "All other players", kind: "drink", amount: 1 }
         ],
         effect: { type: EFFECT_TYPES.DOMINO_CURSE, turns: 6, needsTarget: true }
       },
@@ -2264,7 +2264,7 @@ export const gameData = {
         setup: "Pick one nemesis.",
         duration: 3,
         outcomes: [
-          { condition: "Nemesis drinks", who: "You", kind: "give", text: "May give 1" }
+          { condition: "Whenever your nemesis drinks", who: "You", kind: "give", text: "May give 1" }
         ],
         effect: { type: EFFECT_TYPES.NEMESIS_MARK, turns: 3, needsTarget: true }
       },
@@ -2274,7 +2274,7 @@ export const gameData = {
         setup: "Choose a forbidden word.",
         duration: 8,
         outcomes: [
-          { condition: "Someone says the word", who: "That player", kind: "drink", amount: 1 }
+          { condition: "If someone says the word", who: "That player", kind: "drink", amount: 1 }
         ],
         effect: { type: EFFECT_TYPES.FORBIDDEN_WORD, turns: 8 }
       },
@@ -2324,15 +2324,15 @@ export const gameData = {
         name: "Water Break",
         setup: "Choose water or Shot.",
         outcomes: [
-          { condition: "Choose water", who: "You", kind: "drink", text: "Drink some water" },
-          { condition: "Choose Shot", who: "You", kind: "shot" }
+          { condition: "If you choose water", who: "You", kind: "drink", text: "Drink some water" },
+          { condition: "If you choose Shot", who: "You", kind: "shot" }
         ]
       },
       {
         name: "Little Unfair",
         outcomes: [
-          { condition: "You hold an item", who: "You", kind: "give", amount: 3 },
-          { condition: "You hold no items", who: "You", kind: "drink", amount: 3 }
+          { condition: "If you hold an item", who: "You", kind: "give", amount: 3 },
+          { condition: "If you hold no items", who: "You", kind: "drink", amount: 3 }
         ],
         itemRelated: true
       },
@@ -2428,9 +2428,9 @@ export const gameData = {
         previousName: "Double or Nothing (d6)",
         setup: "Choose Drink 4 or let the card roll a d6.",
         outcomes: [
-          { condition: "Choose Drink 4", who: "You", kind: "drink", amount: 4, choice: true },
-          { condition: "The card rolls 4–6", who: "You", kind: "drink", amount: 0 },
-          { condition: "The card rolls 1–3", who: "You", kind: "drink", amount: 8 }
+          { condition: "If you choose Drink 4", who: "You", kind: "drink", amount: 4, choice: true },
+          { condition: "If the card rolls 4–6", who: "You", kind: "drink", amount: 0 },
+          { condition: "If the card rolls 1–3", who: "You", kind: "drink", amount: 8 }
         ],
         action: ACTION_CODES.DOUBLE_OR_NOTHING_D6
       },
@@ -2442,9 +2442,9 @@ export const gameData = {
         setup: "Roll a d20.",
         tool: "dice",
         outcomes: [
-          { condition: "You roll 1", who: "You", kind: "drink", text: "Finish your drink" },
-          { condition: "You roll 20", who: "Everyone else", kind: "drink", text: "Finish their drink" },
-          { condition: "You roll 2–19", text: "Nothing happens" }
+          { condition: "If you roll 1", who: "You", kind: "drink", text: "Finish your drink" },
+          { condition: "If you roll 20", who: "Everyone else", kind: "drink", text: "Finish their drink" },
+          { condition: "If you roll 2–19", text: "Nothing happens" }
         ],
         action: ACTION_CODES.RISKY_ROLL_D20
       },
@@ -2475,8 +2475,8 @@ export const gameData = {
         name: "Chaos Button",
         setup: "Choose a group drink or an extra draw.",
         outcomes: [
-          { condition: "Choose the group drink", who: "Everyone", kind: "drink", amount: 3, choice: true },
-          { condition: "Choose an extra draw", who: "You", kind: "drink", text: "Drink 1 and draw one extra card", choice: true }
+          { condition: "If you choose the group drink", who: "Everyone", kind: "drink", amount: 3, choice: true },
+          { condition: "If you choose an extra draw", who: "You", kind: "drink", text: "Drink 1 and draw one extra card", choice: true }
         ],
         action: ACTION_CODES.CHAOS_BUTTON
       },
@@ -2484,8 +2484,8 @@ export const gameData = {
         name: "Selfish Switch",
         setup: "Choose Drink or Give.",
         outcomes: [
-          { condition: "Choose Drink", who: "You", kind: "drink", amount: 4, choice: true },
-          { condition: "Choose Give", who: "You", kind: "give", amount: 6, choice: true }
+          { condition: "If you choose Drink", who: "You", kind: "drink", amount: 4, choice: true },
+          { condition: "If you choose Give", who: "You", kind: "give", amount: 6, choice: true }
         ],
         action: ACTION_CODES.SELFISH_SWITCH
       },
@@ -2493,8 +2493,8 @@ export const gameData = {
         name: "Mercy or Mayhem",
         setup: "Choose a group drink or pick one player.",
         outcomes: [
-          { condition: "Choose the group drink", who: "Everyone", kind: "drink", amount: 1, choice: true },
-          { condition: "Pick a player", who: "Chosen player", kind: "drink", amount: 4, choice: true }
+          { condition: "If you choose the group drink", who: "Everyone", kind: "drink", amount: 1, choice: true },
+          { condition: "If you pick a player", who: "Chosen player", kind: "drink", amount: 4, choice: true }
         ],
         action: ACTION_CODES.MERCY_OR_MAYHEM
       },
@@ -2502,8 +2502,8 @@ export const gameData = {
         name: "Last Call Insurance",
         setup: "Choose Shot or a group drink.",
         outcomes: [
-          { condition: "Choose Shot", who: "You", kind: "shot", choice: true },
-          { condition: "Choose the group drink", who: "Everyone", kind: "drink", amount: 2, choice: true }
+          { condition: "If you choose Shot", who: "You", kind: "shot", choice: true },
+          { condition: "If you choose the group drink", who: "Everyone", kind: "drink", amount: 2, choice: true }
         ],
         action: ACTION_CODES.LAST_CALL_INSURANCE
       },
@@ -2511,8 +2511,8 @@ export const gameData = {
         name: "Penalty Insurance",
         setup: "Choose a Penalty card or drink to avoid it.",
         outcomes: [
-          { condition: "Choose a Penalty card", who: "You", text: "Draw a Penalty card now", choice: true },
-          { condition: "Choose to avoid the penalty", who: "You", kind: "drink", amount: 5, choice: true }
+          { condition: "If you choose a Penalty card", who: "You", text: "Draw a Penalty card now", choice: true },
+          { condition: "If you choose to avoid the penalty", who: "You", kind: "drink", amount: 5, choice: true }
         ],
         action: ACTION_CODES.PENALTY_INSURANCE
       },
@@ -2520,8 +2520,8 @@ export const gameData = {
         name: "Deal with Devil",
         setup: "Choose whether to take the deal.",
         outcomes: [
-          { condition: "Take the deal", who: "You", kind: "give", text: "Give 6, then draw a Penalty card", choice: true },
-          { condition: "Decline the deal", who: "You", kind: "drink", amount: 4, choice: true }
+          { condition: "If you take the deal", who: "You", kind: "give", text: "Give 6, then draw a Penalty card", choice: true },
+          { condition: "If you decline the deal", who: "You", kind: "drink", amount: 4, choice: true }
         ],
         action: ACTION_CODES.DEAL_WITH_DEVIL
       },
@@ -2529,8 +2529,8 @@ export const gameData = {
         name: "Immunity or Suffer",
         setup: "Choose to gain or skip an Immunity item.",
         outcomes: [
-          { condition: "Gain Immunity", who: "You", kind: "drink", text: "Gain the item and drink 5", choice: true },
-          { condition: "Skip the item", who: "You", kind: "drink", amount: 2, choice: true }
+          { condition: "If you gain Immunity", who: "You", kind: "drink", text: "Gain the item and drink 5", choice: true },
+          { condition: "If you skip the item", who: "You", kind: "drink", amount: 2, choice: true }
         ],
         action: ACTION_CODES.IMMUNITY_OR_SUFFER
       },
@@ -2538,8 +2538,8 @@ export const gameData = {
         name: "Item Buyout",
         setup: "Choose to discard 1 item or keep your items.",
         outcomes: [
-          { condition: "Discard 1 item", who: "You", kind: "give", amount: 8, choice: true },
-          { condition: "Keep your items", who: "You", kind: "drink", amount: 3, choice: true }
+          { condition: "If you discard 1 item", who: "You", kind: "give", amount: 8, choice: true },
+          { condition: "If you keep your items", who: "You", kind: "drink", amount: 3, choice: true }
         ],
         action: ACTION_CODES.ITEM_BUYOUT
       },
@@ -2547,8 +2547,8 @@ export const gameData = {
         name: "Final Offer",
         setup: "Choose Shot or an extra draw.",
         outcomes: [
-          { condition: "Choose Shot", who: "You", kind: "shot", text: "Shot and end your turn", choice: true },
-          { condition: "Choose the extra draw", who: "You", kind: "drink", text: "Drink 5 and draw one extra card", choice: true }
+          { condition: "If you choose Shot", who: "You", kind: "shot", text: "Shot and end your turn", choice: true },
+          { condition: "If you choose the extra draw", who: "You", kind: "drink", text: "Drink 5 and draw one extra card", choice: true }
         ],
         action: ACTION_CODES.FINAL_OFFER
       },
@@ -2556,8 +2556,8 @@ export const gameData = {
         name: "Cold Exit",
         setup: "Choose to end your turn or redraw cards.",
         outcomes: [
-          { condition: "Choose to end your turn", who: "You", kind: "drink", text: "Drink 4 and end your turn", choice: true },
-          { condition: "Choose to redraw", who: "You", kind: "give", text: "Give 2 and redraw cards", choice: true }
+          { condition: "If you choose to end your turn", who: "You", kind: "drink", text: "Drink 4 and end your turn", choice: true },
+          { condition: "If you choose to redraw", who: "You", kind: "give", text: "Give 2 and redraw cards", choice: true }
         ],
         action: ACTION_CODES.COLD_EXIT
       },
@@ -2565,8 +2565,8 @@ export const gameData = {
         name: "All-In Tax",
         setup: "Choose Drink or Give.",
         outcomes: [
-          { condition: "Choose Drink", who: "You", kind: "drink", amount: 3, choice: true },
-          { condition: "Choose Give", who: "You", kind: "give", text: "Give 3 and draw a Penalty card", choice: true }
+          { condition: "If you choose Drink", who: "You", kind: "drink", amount: 3, choice: true },
+          { condition: "If you choose Give", who: "You", kind: "give", text: "Give 3 and draw a Penalty card", choice: true }
         ],
         action: ACTION_CODES.ALL_IN_TAX
       },
@@ -2590,9 +2590,9 @@ export const gameData = {
         name: "Mutual Damage",
         setup: "Pick yourself, pick another player, or choose Everyone else.",
         outcomes: [
-          { condition: "Pick yourself", who: "Only you", kind: "drink", amount: 3 },
-          { condition: "Pick another player", who: "You and the chosen player", kind: "drink", amount: 3 },
-          { condition: "Choose Everyone else", who: "Everyone except you", kind: "drink", amount: 1, choice: true }
+          { condition: "If you pick yourself", who: "Only you", kind: "drink", amount: 3 },
+          { condition: "If you pick another player", who: "You and the chosen player", kind: "drink", amount: 3 },
+          { condition: "If you choose Everyone else", who: "Everyone except you", kind: "drink", amount: 1, choice: true }
         ],
         action: ACTION_CODES.MUTUAL_DAMAGE
       },
@@ -2602,7 +2602,7 @@ export const gameData = {
         setup: "Choose a temporary king.",
         duration: 6,
         outcomes: [
-          { condition: "Someone interrupts the king", who: "That player", kind: "drink", amount: 2 }
+          { condition: "If someone interrupts the king", who: "That player", kind: "drink", amount: 2 }
         ],
         effect: { type: EFFECT_TYPES.KINGS_TAX, turns: 6, needsTarget: true }
       },
@@ -2612,7 +2612,7 @@ export const gameData = {
         setup: "Wait 2 seconds before answering anyone.",
         duration: 3,
         outcomes: [
-          { condition: "You answer in under 2 seconds", who: "You", kind: "drink", amount: 1 }
+          { condition: "If you answer in under 2 seconds", who: "You", kind: "drink", amount: 1 }
         ],
         effect: { type: EFFECT_TYPES.DELAYED_REACTION, turns: 3 }
       },
@@ -2622,7 +2622,7 @@ export const gameData = {
         setup: "Choose two players. Everyone calls them by each other's names.",
         duration: 4,
         outcomes: [
-          { condition: "Someone uses the wrong name", who: "That player", kind: "drink", amount: 1 }
+          { condition: "If someone uses the wrong name", who: "That player", kind: "drink", amount: 1 }
         ],
         effect: { type: EFFECT_TYPES.NAME_SWAP, turns: 4 }
       },
@@ -2632,7 +2632,7 @@ export const gameData = {
         setup: "Everyone must put their drink on the table before speaking.",
         duration: 4,
         outcomes: [
-          { condition: "Someone speaks holding their drink", who: "That player", kind: "drink", amount: 1 }
+          { condition: "If someone speaks holding their drink", who: "That player", kind: "drink", amount: 1 }
         ],
         effect: { type: EFFECT_TYPES.GLASS_DOWN, turns: 4 }
       },
@@ -2644,8 +2644,8 @@ export const gameData = {
         setup: "Choose another player as the target.",
         duration: 4,
         outcomes: [
-          { condition: "You would drink", who: "Target", kind: "drink", text: "Drink instead" },
-          { condition: "Target would drink", who: "You", kind: "drink", text: "Drink instead" }
+          { condition: "Whenever you would drink", who: "Target", kind: "drink", text: "Drink instead" },
+          { condition: "Whenever the target would drink", who: "You", kind: "drink", text: "Drink instead" }
         ],
         minPlayers: 2,
         effect: { type: EFFECT_TYPES.TRADING_PLACES, turns: 4, needsTarget: true, allowSelf: false }
@@ -2655,8 +2655,8 @@ export const gameData = {
         previousName: "Opposite Day (3 Turns)",
         duration: 3,
         outcomes: [
-          { condition: "Someone would give", who: "That player", kind: "drink", text: "Drink instead" },
-          { condition: "Someone would drink", who: "That player", kind: "give", text: "Give instead" }
+          { condition: "Whenever someone would give", who: "That player", kind: "drink", text: "Drink instead" },
+          { condition: "Whenever someone would drink", who: "That player", kind: "give", text: "Give instead" }
         ],
         effect: { type: EFFECT_TYPES.OPPOSITE_DAY, turns: 3, global: true }
       },
@@ -2666,7 +2666,7 @@ export const gameData = {
         setup: "Everyone must address each other as 'Sir' or 'Madam'.",
         duration: 4,
         outcomes: [
-          { condition: "Someone slips", who: "That player", kind: "drink", amount: 2 }
+          { condition: "If someone slips", who: "That player", kind: "drink", amount: 2 }
         ],
         effect: { type: EFFECT_TYPES.FORMAL_DINNER, turns: 4, global: true }
       },
@@ -2687,7 +2687,7 @@ export const gameData = {
         setup: "Choose a player. Nobody may say the chosen player's name.",
         duration: 4,
         outcomes: [
-          { condition: "Someone says the chosen player's name", who: "That player", kind: "drink", amount: 2 }
+          { condition: "If someone says the chosen player's name", who: "That player", kind: "drink", amount: 2 }
         ],
         effect: { type: EFFECT_TYPES.NAMELESS, turns: 4, needsTarget: true }
       },
@@ -2697,8 +2697,8 @@ export const gameData = {
         setup: "Choose another player as the target.",
         duration: 4,
         outcomes: [
-          { condition: "You would drink", who: "Target", kind: "drink", amount: "half, rounded up" },
-          { condition: "You would drink", who: "You", kind: "drink", amount: "the rest" }
+          { condition: "Whenever you would drink", who: "Target", kind: "drink", amount: "half, rounded up" },
+          { condition: "Whenever you would drink", who: "You", kind: "drink", amount: "the rest" }
         ],
         minPlayers: 2,
         effect: { type: EFFECT_TYPES.MEAT_SHIELD, turns: 4, needsTarget: true, allowSelf: false }
@@ -2720,7 +2720,7 @@ export const gameData = {
         setup: "Everyone drinks with their left hand.",
         duration: 6,
         outcomes: [
-          { condition: "Someone drinks right-handed", who: "That player", kind: "drink", amount: 2 }
+          { condition: "If someone drinks right-handed", who: "That player", kind: "drink", amount: 2 }
         ],
         effect: { type: EFFECT_TYPES.LEFT_HAND, turns: 6 }
       },
@@ -2730,7 +2730,7 @@ export const gameData = {
         setup: "Do not say any names.",
         duration: 10,
         outcomes: [
-          { condition: "You say a name", who: "You", kind: "drink", amount: 2 }
+          { condition: "If you say a name", who: "You", kind: "drink", amount: 2 }
         ],
         effect: { type: EFFECT_TYPES.NO_NAMES, turns: 10 }
       },
@@ -2739,7 +2739,7 @@ export const gameData = {
         previousName: "Swear Jar (10 Turns)",
         duration: 10,
         outcomes: [
-          { condition: "Someone swears", who: "First to swear", kind: "drink", amount: 4 }
+          { condition: "If someone swears", who: "First to swear", kind: "drink", amount: 4 }
         ],
         effect: { type: EFFECT_TYPES.NO_SWEARING, turns: 10 }
       },
@@ -2749,7 +2749,7 @@ export const gameData = {
         setup: "Everyone keeps their phone away.",
         duration: 10,
         outcomes: [
-          { condition: "Someone touches their phone", who: "First to touch it", kind: "drink", amount: 2 }
+          { condition: "If someone touches their phone", who: "First to touch it", kind: "drink", amount: 2 }
         ],
         effect: { type: EFFECT_TYPES.NO_PHONE_TOUCH, turns: 10 }
       },
@@ -2769,7 +2769,7 @@ export const gameData = {
         setup: "Pick a player. The effect ends as soon as it triggers.",
         duration: 5,
         outcomes: [
-          { condition: "Ditto triggers for the chosen player", who: "Chosen player", kind: "shot" }
+          { condition: "If Ditto triggers for the chosen player", who: "Chosen player", kind: "shot" }
         ],
         effect: { type: EFFECT_TYPES.DITTO_MAGNET, turns: 5, needsTarget: true }
       }
@@ -2792,7 +2792,7 @@ export const gameData = {
       name: "Shield",
       setup: "Activate Shield from your inventory on your turn.",
       duration: "Until your next penalty",
-      outcomes: [{ condition: "Your next penalty", who: "You", text: "Block the penalty" }]
+      outcomes: [{ condition: "When you would take your next penalty", who: "You", text: "Block the penalty" }]
     },
     {
       id: "reveal_free",
@@ -2800,8 +2800,8 @@ export const gameData = {
       name: "Reveal Free",
       setup: "Use Reveal Free from your inventory on your turn.",
       outcomes: [
-        { condition: "A Mystery card is hidden", text: "Reveal the Mystery card" },
-        { condition: "No Mystery card is hidden", text: "Spend the item without revealing a card" }
+        { condition: "If a Mystery card is hidden", text: "Reveal the Mystery card" },
+        { condition: "If no Mystery card is hidden", text: "Spend the item without revealing a card" }
       ]
     },
     {
