@@ -1151,7 +1151,9 @@ ul.card-action__outcomes .card-action__outcome {
 }
 
 .dice-skins {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  max-width: 100%;
   margin-left: auto;
   padding: 0.125rem;
   border: 1px solid var(--panel-border);
@@ -1180,6 +1182,35 @@ ul.card-action__outcomes .card-action__outcome {
 .dice-skin[value="sapphire"] { --dice-color: #347bf4; }
 .dice-skin[value="amethyst"] { --dice-color: #a352ec; }
 .dice-skin[value="pearl"] { --dice-color: #e7f2ff; --dice-ink: #192743; }
+.dice-skin[value="obsidian"] {
+  --dice-color: #11121c;
+  --dice-ink: #ffda7c;
+  --swatch: linear-gradient(135deg, #090a12 25%, #414254 46%, #11121c 55%);
+}
+.dice-skin[value="galaxy"] {
+  --dice-color: #201242;
+  --swatch: linear-gradient(145deg, #151445 15%, #ae49d6 45%, #4639bb 62%, #101539 87%);
+}
+.dice-skin[value="lava"] {
+  --dice-color: #401013;
+  --dice-ink: #fff3bf;
+  --swatch: linear-gradient(115deg, #230e10 13%, #ff5b08 22%, #6d1008 28%, #331318 65%, #ff8e14 74%, #440a08 82%);
+}
+.dice-skin[value="ice"] {
+  --dice-color: #83e1ff;
+  --dice-ink: #062747;
+  --swatch: linear-gradient(155deg, #45baff 25%, #ecffff 46%, #7bdcfc 50%, #56cfff);
+}
+.dice-skin[value="toxic"] {
+  --dice-color: #0c210f;
+  --dice-ink: #acff32;
+  --swatch: radial-gradient(#081d0c 40%, #45950d 73%, #baff51);
+}
+.dice-skin[value="holographic"] {
+  --dice-color: #e4e6ff;
+  --dice-ink: #201334;
+  --swatch: linear-gradient(125deg, #ff90eb 10%, #9da2ff 30%, #70fffa 53%, #fffa88 73%, #ff90ca);
+}
 
 .dice-skin::before {
   content: "";
@@ -1191,7 +1222,7 @@ ul.card-action__outcomes .card-action__outcome {
     radial-gradient(circle at 50% 50%, var(--dice-ink) 11%, transparent 13%),
     radial-gradient(circle at 75% 25%, var(--dice-ink) 8%, transparent 10%),
     linear-gradient(135deg, #ffffff70, transparent 47%, #00042655),
-    var(--dice-color);
+    var(--swatch, var(--dice-color));
   box-shadow: inset 0 0 0 1px #ffffff42, 0 2px 3px #0005;
 }
 

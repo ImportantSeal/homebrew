@@ -163,7 +163,8 @@ function installDiceCanvas(dom) {
   const ctx = {
     createLinearGradient() { return { addColorStop() {} }; },
     createRadialGradient() { return { addColorStop() {} }; },
-    beginPath() {}, closePath() {}, lineTo() {}, stroke() {}, fill() {}, fillRect() {},
+    beginPath() {}, closePath() {}, lineTo() {}, moveTo() {}, stroke() {}, fill() {}, fillRect() {},
+    clip() {}, rotate() {}, scale() {},
     save() {}, restore() {}, setTransform() {}, translate() {},
     clearRect() { results.length = 0; },
     ellipse() { results.push({ area: 0 }); },
@@ -210,12 +211,17 @@ test('changing dice skins during and after a roll only repaints the dice', async
       getItem: key => storage.get(key),
       setItem: (key, value) => storage.set(key, value)
     };
-    const skins = ['ruby', 'gold', 'pearl'].map((value, i) => {
+    const styles = [
+      ['ruby', '#e33857', '#fffef9'], ['gold', '#ffc440', '#381b04'], ['pearl', '#e7f2ff', '#192743'],
+      ['obsidian', '#11121c', '#ffda7c'], ['galaxy', '#201242', '#fffef9'], ['lava', '#401013', '#fff3bf'],
+      ['ice', '#83e1ff', '#062747'], ['toxic', '#0c210f', '#acff32'], ['holographic', '#e4e6ff', '#201334']
+    ];
+    const skins = styles.map(([value, color, ink]) => {
       const option = dom.document.createElement('input');
       option.className = 'dice-skin';
       option.value = value;
-      option.style.setProperty('--dice-color', ['#e33857', '#ffc440', '#e7f2ff'][i]);
-      option.style.setProperty('--dice-ink', ['#fffef9', '#381b04', '#192743'][i]);
+      option.style.setProperty('--dice-color', color);
+      option.style.setProperty('--dice-ink', ink);
       refs.panel.appendChild(option);
       return option;
     });
@@ -237,10 +243,13 @@ test('changing dice skins during and after a roll only repaints the dice', async
     await dom.flush(1);
     assert.deepEqual(canvas.inks(), ['#381b04', '#381b04']);
     assert.deepEqual(canvas.values(), [1, 4]);
-    choose(skins[2]);
-    assert.deepEqual(canvas.inks(), ['#192743', '#192743']);
-    assert.deepEqual(canvas.values(), [1, 4]);
-    assert.equal(storage.get('homebrew.diceSkin'), 'pearl');
+    for (let i = 2; i < skins.length; i++) {
+      const [name, , ink] = styles[i];
+      choose(skins[i]);
+      assert.deepEqual(canvas.inks(), [ink, ink], name);
+      assert.deepEqual(canvas.values(), [1, 4], name);
+      assert.equal(storage.get('homebrew.diceSkin'), name);
+    }
     assert.equal(draws, 2);
     assert.equal(refs.resultEl.textContent, '2d6 -> 5 (1, 4)');
     assert.equal(state.cardHistory.length, 1);

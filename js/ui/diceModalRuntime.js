@@ -1,28 +1,15 @@
 import { dieRotation, getDieFaces } from './diceGeometry.js';
 import { createLaunch, simulateThrow } from './dicePhysics.js';
+import { createFinish, drawFaceDetail } from './diceSkins.js';
 
 const labelSize = { 4: 0.78, 6: 0.82, 8: 0.67, 10: 0.48, 12: 0.51, 20: 0.39 };
 
-function drawDie(ctx, roll, rotate, radius) {
+function drawDie(ctx, roll, rotate, radius, rotation) {
   const { faces, skin } = roll;
   const { name, color, ink } = skin;
   const sides = faces.length;
   const fontSize = radius * labelSize[sides];
-  const finish = ctx.createLinearGradient(-radius, -radius, radius, radius);
-  const metallic = name === 'gold' || name === 'pearl';
-  if (metallic) {
-    const gold = name === 'gold';
-    finish.addColorStop(0, gold ? '#874109' : '#7395c2');
-    finish.addColorStop(0.34, gold ? '#fff7b5cf' : '#ffffffdc');
-    finish.addColorStop(0.49, gold ? '#ffbd3066' : '#b0eeff66');
-    finish.addColorStop(0.63, gold ? '#ab510938' : '#e8a4ff42');
-    finish.addColorStop(0.78, gold ? '#ffe783a8' : '#f6ffff99');
-    finish.addColorStop(1, 'rgba(0,5,20,0.32)');
-  } else {
-    finish.addColorStop(0, 'rgba(255,255,255,0.28)');
-    finish.addColorStop(0.46, 'rgba(255,255,255,0)');
-    finish.addColorStop(1, 'rgba(0,5,20,0.32)');
-  }
+  const finish = createFinish(ctx, name, radius, rotation);
   ctx.font = `bold ${fontSize}px Arial, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -39,20 +26,22 @@ function drawDie(ctx, roll, rotate, radius) {
       ctx.lineTo(x * radius, y * radius);
     }
     ctx.closePath();
+    if (name === 'ice') ctx.globalAlpha = 0.72;
     ctx.fillStyle = color;
     ctx.fill();
+    ctx.globalAlpha = 1;
     const light = Math.max(0, 0.78 * nz - 0.14 * nx - 0.23 * ny);
     ctx.fillStyle = `rgba(4, 12, 24, ${0.85 - 0.82 * light ** 2})`;
     ctx.fill();
-    ctx.fillStyle = finish;
-    ctx.globalAlpha = metallic ? nz : 1;
+    ctx.fillStyle = finish.gradient;
+    ctx.globalAlpha = finish.reflective ? nz : 1;
     ctx.fill();
     ctx.globalAlpha = 1;
     ctx.lineWidth = Math.max(1, radius * 0.04);
     ctx.strokeStyle = 'rgba(0, 9, 20, 0.42)';
     ctx.stroke();
     ctx.lineWidth *= 0.46;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+    ctx.strokeStyle = finish.edge;
     ctx.stroke();
 
     if (nz < 0.12) return;
@@ -62,8 +51,9 @@ function drawDie(ctx, roll, rotate, radius) {
     ctx.save();
     ctx.transform(a, b, c, d, x * radius, y * radius);
     const prominent = nz > (sides === 20 ? 0.9 : 0.8);
-    ctx.fillStyle = prominent ? ink : `rgba(255, 255, 249, ${0.14 + 0.48 * nz ** 3})`;
     const number = index + 1;
+    if (nz > 0.4) drawFaceDetail(ctx, name, fontSize, number, nz);
+    ctx.fillStyle = prominent ? ink : `rgba(255, 255, 249, ${0.14 + 0.48 * nz ** 3})`;
     ctx.fillText(String(number), 0, fontSize * 0.06);
     if (sides >= 9 && (number === 6 || number === 9)) {
       ctx.fillRect(-fontSize * 0.18, fontSize * 0.46, fontSize * 0.36, fontSize * 0.05);
@@ -90,7 +80,7 @@ function drawRoll(ctx, width, height, roll, elapsed) {
     ctx.ellipse(offset, offset, radius, radius, 0, 0, 2 * Math.PI);
     ctx.fillStyle = shadow;
     ctx.fill();
-    drawDie(ctx, roll, rotate, radius * (1 + 0.065 * z));
+    drawDie(ctx, roll, rotate, radius * (1 + 0.065 * z), pitch + yaw + twist);
     ctx.restore();
   });
 }
