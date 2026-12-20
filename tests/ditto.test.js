@@ -52,6 +52,7 @@ test('PENALTY_ALL summary omits shield mention when items are disabled', () => {
   assert.doesNotMatch(info.message, /Shield/i);
   assert.equal(info.card.setup, 'Penalty for everyone: Drink 4.');
   assert.deepEqual(rowLabels(info), ['A · Drink 4', 'B · Drink 4']);
+  assert.deepEqual(state.stats.players.map(player => player.penaltiesTaken), [1, 1]);
 });
 
 test('PENALTY_ALL summary includes blocked shield count when relevant', () => {
@@ -64,6 +65,7 @@ test('PENALTY_ALL summary includes blocked shield count when relevant', () => {
   assert.match(info.message, /Affected: B\./);
   assert.match(info.message, /Blocked by Shield: A\./);
   assert.deepEqual(rowLabels(info), ['A · Blocked by Shield', 'B · Drink 4']);
+  assert.deepEqual(state.stats.players.map(player => player.penaltiesTaken), [0, 1]);
 });
 
 test('PENALTY_ALL rows show the amount a doubled player actually drinks', () => {

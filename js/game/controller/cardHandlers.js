@@ -31,7 +31,7 @@ import { createChoiceFlow } from './cardHandlers/choiceFlow.js';
 import { createPenaltyFlow } from './cardHandlers/penaltyFlow.js';
 import { createObjectCardFlow } from './cardHandlers/objectCardFlow.js';
 import { createPlainCardFlow } from './cardHandlers/plainCardFlow.js';
-import { isChoiceSelectionActive, isGroupPenaltyPending } from './cardHandlers/guards.js';
+import { guardPendingDitto, isChoiceSelectionActive, isGroupPenaltyPending } from './cardHandlers/guards.js';
 import {
   isCardPenaltyPending,
   isEffectSelectionActive,
@@ -155,6 +155,7 @@ export function createCardHandlers({
 
   function onCardClick(index, triggerEvent = null) {
     if (state.uiLocked) return;
+    if (guardPendingDitto(state, log, index)) return;
 
     if (isChoiceSelectionActive(state)) {
       log("Resolve the current card choice first.");

@@ -1,7 +1,8 @@
 import {
   isChoiceSelectionActive,
   isGroupPenaltyPending,
-  guardPendingPlinko
+  guardPendingPlinko,
+  guardPendingDitto
 } from './guards.js';
 import { isRedrawLockedPenaltyOpen } from '../helpers.js';
 import {
@@ -46,6 +47,7 @@ export function createPenaltyFlow({
 
   function blockIfSelectionInProgress() {
     if (guardPendingPlinko(state, log)) return true;
+    if (guardPendingDitto(state, log)) return true;
 
     if (isChoiceSelectionActive(state)) {
       log('Resolve the current card choice first.');
@@ -76,17 +78,20 @@ export function createPenaltyFlow({
   }
 
   function redrawGame() {
-    rollPenaltyCard(state, log, PENALTY_SOURCES.REDRAW_HOLD);
+    lockUI();
+    rollPenaltyCard(state, log, PENALTY_SOURCES.REDRAW_HOLD, applyDrinkEvent);
 
     const hand = state.currentCards;
     setTimeout(() => {
       if (state.currentCards !== hand) return;
       resetCards({ keepPenaltyOpen: isRedrawLockedPenaltyOpen(state) });
+      unlockUI();
     }, timing.REDRAW_REFRESH_MS);
   }
 
   function onRedrawClick() {
     if (blockIfSelectionInProgress()) return;
+    if (state.uiLocked) return;
 
     if (state.penaltyShown) {
       log('Resolve the current penalty first.');

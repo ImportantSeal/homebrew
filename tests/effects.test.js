@@ -133,6 +133,20 @@ test('applyDrinkEvent triggers Domino Curse for all other players', () => {
   assert.ok(lines.some((line) => line.includes('C: Drink 1 (Domino Curse)')));
 });
 
+test('Drink Buddy triggers Domino Curse and Nemesis Mark without a recursive loop', () => {
+  const state = createState();
+  const { lines, log } = createLogCollector();
+  state.effects.push(
+    createEffect('DRINK_BUDDY', 6, { sourceIndex: 0, targetIndex: 1 }),
+    createEffect('DRINK_BUDDY', 6, { sourceIndex: 1, targetIndex: 0 }),
+    createEffect('DOMINO_CURSE', 6, { targetIndex: 1 }),
+    createEffect('NEMESIS_MARK', 3, { sourceIndex: 2, targetIndex: 1 })
+  );
+  applyDrinkEvent(state, 0, 3, 'Test', log);
+  assert.deepEqual(state.stats.players.map(player => player.drinksTaken), [4, 3, 1]);
+  assert.ok(lines.includes('C: may give 1 (Nemesis Mark on B).'));
+});
+
 test('applyDrinkEvent logs Nemesis Mark reminder when marked player drinks', () => {
   const state = createState();
   const { lines, log } = createLogCollector();

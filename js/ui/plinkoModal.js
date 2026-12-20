@@ -268,7 +268,27 @@ function resetSummary() {
   outcomes = [];
   dropsStarted = 0;
   selectedOutcomeIndex = 0;
+  renderOutcomeChoice();
   renderSummary();
+}
+
+function renderOutcomeChoice() {
+  const { cardRule } = refs();
+  const field = cardRule?.querySelector('[data-plinko-outcome]');
+  const select = field?.querySelector('[data-plinko-outcome-select]');
+  if (!select) return;
+
+  field.hidden = activeCardRule?.mode !== 'choose-one' || outcomes.length < 2;
+  select.replaceChildren();
+  if (field.hidden) return;
+
+  outcomes.forEach((outcome, index) => {
+    const option = document.createElement('option');
+    option.value = String(index);
+    option.textContent = `Ball ${index + 1}: ${outcome.label}`;
+    select.appendChild(option);
+  });
+  select.value = String(selectedOutcomeIndex);
 }
 
 function includedOutcomeIndexes() {
@@ -289,6 +309,7 @@ function recomputeSummary() {
     }
     return summary;
   }, { total: outcomes.length, drinks: 0, gives: 0, shots: 0 });
+  renderOutcomeChoice();
   renderSummary();
 }
 
@@ -539,6 +560,12 @@ export async function initPlinkoModal({ state } = {}) {
     if (closeModal(state, false)) openGameMenu();
   });
   bindTap(drop, () => handleDrop(state));
+  modal.querySelector('[data-plinko-outcome-select]')?.addEventListener('change', (event) => {
+    const index = Number(event.target.value);
+    if (activeCardRule?.mode !== 'choose-one' || !Number.isInteger(index) || !outcomes[index]) return;
+    selectedOutcomeIndex = index;
+    recomputeSummary();
+  });
   bindTap(stormResults?.querySelector('button'), () => closeModal(state));
   stormResults?.addEventListener('cancel', (event) => {
     event.preventDefault();

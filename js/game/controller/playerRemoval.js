@@ -10,7 +10,7 @@ import {
   isEffectSelectionActive,
   isGroupPenaltyPending
 } from '../../logic/flowMachine.js';
-import { guardPendingPlinko } from './cardHandlers/guards.js';
+import { guardPendingDitto, guardPendingPlinko } from './cardHandlers/guards.js';
 
 function remapPlayerIndexAfterRemoval(index, removedIndex) {
   if (!Number.isInteger(index)) return index;
@@ -189,6 +189,8 @@ export function createPlayerRemovalController({
     if (event?.stopImmediatePropagation) event.stopImmediatePropagation();
 
     if (guardPendingPlinko(state, log)) return;
+    if (guardPendingDitto(state, log)) return;
+    if (state.uiLocked) return;
 
     if (isChoiceSelectionActive(state)) {
       log("Resolve the current card choice before removing a player.");

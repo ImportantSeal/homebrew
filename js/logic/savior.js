@@ -18,7 +18,7 @@
 
 export const SAVIOR_CHANCE = 0.13;
 export const GROUP_PENALTY_SAVIOR_CHANCE = 0.13;
-export const DITTO_CHANCE = 0.13; 
+export const DITTO_CHANCE = 0.13;
 
 export const DRAW_TWISTS = Object.freeze({
   NONE: 'none',

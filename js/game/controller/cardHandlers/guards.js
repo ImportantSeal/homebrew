@@ -25,6 +25,14 @@ export function guardPendingPlinko(state, log) {
   return true;
 }
 
+export function guardPendingDitto(state, log, cardIndex = null) {
+  const pendingIndex = state?.dittoActive?.findIndex(Boolean) ?? -1;
+  if (pendingIndex < 0 || pendingIndex === cardIndex) return false;
+
+  log("Confirm the Ditto card first.");
+  return true;
+}
+
 export function guardPendingPenaltyRoll(state, log) {
   const cardPending = isCardPenaltyPending(state);
   const groupPending = isGroupPenaltyPendingFlow(state);

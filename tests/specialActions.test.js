@@ -237,15 +237,18 @@ test('all configured action codes execute without throwing', () => {
   });
 });
 
-test('Mob Rule uses only Drink and Give to resolve the table vote', () => {
+test('Mob Rule records drink, tie and give outcomes of the table vote', () => {
   const state = createState();
   const { lines, log } = createLogCollector();
   const { choice } = runSpecialAction('MOB_RULE', createContext(state, log));
 
   assert.deepEqual(choice.options.map(({ label }) => label), ['Drink', 'Give']);
   assert.match(choice.message, /tie, pick Drink and drink 2/i);
-  assert.deepEqual(runChoice(choice, 'drink', state, log), { endTurn: true });
-  assert.match(lines.at(-1), /drinks 4.*or 2/);
+  const { choice: drinkChoice } = runChoice(choice, 'drink', state, log);
+  assert.equal(getStatsSnapshot(state)[0].drinksTaken, 0);
+  assert.deepEqual(runChoice(drinkChoice, 'drink_won', state, log), { endTurn: true });
+  assert.deepEqual(runChoice(drinkChoice, 'tie', state, log), { endTurn: true });
+  assert.equal(getStatsSnapshot(state)[0].drinksTaken, 6);
   assert.deepEqual(runChoice(choice, 'give', state, log), { endTurn: true });
   assert.equal(getStatsSnapshot(state)[0].drinksGiven, 4);
 });

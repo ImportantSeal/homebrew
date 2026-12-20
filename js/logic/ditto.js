@@ -10,6 +10,7 @@ import { nextRegularPlayerIndex } from './turnOrder.js';
 import { revealDittoCard } from '../animations.js';
 import { miniKing, truthOrPenalty } from '../gameData.js';
 import { drinkOutcome, getCardInstruction, getCardOutcomeLabel } from '../utils/cardDisplay.js';
+import { recordPenaltyTaken } from '../stats.js';
 
 const ITEM_DITTO_TYPES = new Set(['LOSE_ONE_ITEM_ALL', 'STEAL_RANDOM_ITEM']);
 const TRAP_DITTO_TYPE = 'TRAP_CARD';
@@ -501,6 +502,7 @@ export function runDittoEffect(state, cardIndex, log, updateTurnOrder, renderIte
         }
 
         affectedNames.push(player.name);
+        recordPenaltyTaken(state, idx);
         outcomes.push(applyPenaltyResult(state, idx, penalty, log, applyDrinkEvent));
       });
 

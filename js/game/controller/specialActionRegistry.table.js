@@ -29,10 +29,16 @@ function give({ state, log }, index, amount, title) {
 function handleMobRule() {
   const title = 'Mob Rule';
   return choose(title, 'Everyone votes at the table: you drink 4 or give 4. Pick the majority result. On a tie, pick Drink and drink 2.', [
-    option('drink', 'Drink', ({ currentPlayer, log }) => {
-      log(`Mob Rule: ${currentPlayer.name} drinks 4 if Drink won or 2 if the vote was tied.`);
-      return { endTurn: true };
-    }, 'danger'),
+    option('drink', 'Drink', () => choose(title, 'Was the vote tied?', [
+      option('drink_won', 'Drink won (Drink 4)', ({ state, currentPlayerIndex, log, applyDrinkEvent }) => {
+        applyDrinkEvent(state, currentPlayerIndex, 4, title, log);
+        return { endTurn: true };
+      }, 'danger'),
+      option('tie', 'Tie (Drink 2)', ({ state, currentPlayerIndex, log, applyDrinkEvent }) => {
+        applyDrinkEvent(state, currentPlayerIndex, 2, title, log);
+        return { endTurn: true };
+      }, 'danger')
+    ]), 'danger'),
     option('give', 'Give', (ctx) => {
       give(ctx, ctx.currentPlayerIndex, 4, title);
       return { endTurn: true };

@@ -1,5 +1,7 @@
 import { resetMirrorState } from './mirror.js';
 import { advanceTurnOrder } from './turnOrder.js';
+import { tickEffects } from './effects.js';
+import { isPenaltyFlowActive } from './flowMachine.js';
 
 export function useItem(
   state,
@@ -19,6 +21,10 @@ export function useItem(
   if (!item) return;
   if (item === "Skip Turn" && playerIndex !== state.currentPlayerIndex) {
     log("Skip Turn can only be used on your own turn.");
+    return;
+  }
+  if (item === "Skip Turn" && isPenaltyFlowActive(state)) {
+    log("Resolve the current penalty before skipping your turn.");
     return;
   }
 
@@ -61,10 +67,11 @@ export function useItem(
       return;
 
     case "Skip Turn": {
+      const expiredEffects = tickEffects(state, log);
       advanceTurnOrder(state, log);
       const nextName = state.players[state.currentPlayerIndex].name;
       log(`${player.name} used Skip Turn and passes their turn to ${nextName}.`);
-      updateTurn();
+      updateTurn(expiredEffects, playerIndex);
       return;
     }
 

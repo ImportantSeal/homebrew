@@ -5,9 +5,10 @@ import { getCardElements, setCardKind } from '../../ui/cards.js';
 import { renderItemsBoard } from '../../ui/itemsBoard.js';
 import {
   isChoiceSelectionActive,
-  isEffectSelectionActive
+  isEffectSelectionActive,
+  isPenaltyFlowActive
 } from '../../logic/flowMachine.js';
-import { guardPendingPlinko } from './cardHandlers/guards.js';
+import { guardPendingDitto, guardPendingPlinko } from './cardHandlers/guards.js';
 
 function revealHiddenCard(state, index) {
   const cards = getCardElements();
@@ -32,6 +33,12 @@ export function createItemsController({
     renderItemsBoard(state, (playerIndex, itemIndex, itemName) => {
       const isImmunity = String(itemName || '').trim() === 'Immunity';
       if (!isImmunity && guardPendingPlinko(state, log)) return;
+      if (!isImmunity && guardPendingDitto(state, log)) return;
+      if (!isImmunity && state.uiLocked) return;
+      if (itemName === 'Skip Turn' && isPenaltyFlowActive(state)) {
+        log("Resolve the current penalty before skipping your turn.");
+        return;
+      }
 
       if (isChoiceSelectionActive(state)) {
         log("Resolve the current card choice first.");

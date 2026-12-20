@@ -75,6 +75,7 @@ import { createItemsController } from './controller/itemsController.js';
 import { createPlayerRemovalController } from './controller/playerRemoval.js';
 import { createTurnUndo } from './controller/turnUndo.js';
 import { buildEffectEndNotice } from './controller/effectNotices.js';
+import { guardPendingDitto } from './controller/cardHandlers/guards.js';
 
 const TIMING = {
   PENALTY_UNLOCK_MS: 350,
@@ -500,7 +501,10 @@ const { renderItems } = createItemsController({
   log,
   renderTurnHeader,
   renderEffectsPanel,
-  updateTurn: finishTurn,
+  updateTurn: (expiredEffects, lastPlayerIndex) => {
+    expiredEffects.forEach(effect => showEffectEnded(effect, lastPlayerIndex));
+    finishTurn();
+  },
   onItemUsed: turnUndo.forgetPreviousTurn
 });
 
@@ -725,6 +729,7 @@ function onTurnOrderPlayerClick(playerBtn) {
   if (!Number.isInteger(rawIndex)) return;
 
   if (state.uiLocked) return;
+  if (guardPendingDitto(state, log)) return;
   if (isPenaltyFlowActive()) return;
   if (isChoiceSelectionActive(state)) return;
   if (isEffectSelectionActive(state)) return;

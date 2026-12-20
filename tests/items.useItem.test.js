@@ -103,7 +103,8 @@ test('useItem Skip Turn advances immediately for current player', () => {
     players: [
       { name: 'A', inventory: ['Skip Turn'] },
       { name: 'B', inventory: [] }
-    ]
+    ],
+    effects: [{ type: 'LEFT_HAND', remainingTurns: 2 }]
   });
 
   useItem(
@@ -117,8 +118,21 @@ test('useItem Skip Turn advances immediately for current player', () => {
   );
 
   assert.equal(state.currentPlayerIndex, 1);
+  assert.equal(state.effects[0].remainingTurns, 1);
   assert.equal(counts.updateTurn, 1);
   assert.ok(logs.some((line) => line.includes('passes their turn')));
+});
+
+test('useItem Skip Turn cannot cancel a queued group penalty', () => {
+  const { state, logs } = createHarness({
+    players: [{ name: 'A', inventory: ['Skip Turn'] }, { name: 'B', inventory: [] }],
+    penaltySource: 'group_pending',
+    penaltyGroup: { active: true, queue: [0, 1], cursor: 0, originPlayerIndex: 0 }
+  });
+  useItem(state, 0, 0, line => logs.push(line), () => {}, () => {}, () => assert.fail('Turn advanced'));
+  assert.equal(state.currentPlayerIndex, 0);
+  assert.equal(state.penaltySource, 'group_pending');
+  assert.deepEqual(state.players[0].inventory, ['Skip Turn']);
 });
 
 test('useItem Skip Turn leaves the item in inventory outside the player’s turn', () => {

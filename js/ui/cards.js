@@ -290,6 +290,7 @@ export function getCardElements() {
 export function computeKind(state, cardData) {
   // Object cards (Challenge / Crowd / Special)
   if (typeof cardData === 'object' && cardData !== null) {
+    if (cardData.type === 'item') return 'item';
     if (cardData.type === 'plain') {
       return getPlainCardKind(cardData);
     }

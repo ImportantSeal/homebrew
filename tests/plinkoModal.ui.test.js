@@ -54,7 +54,12 @@ function buildPlinkoModalDom(document) {
   const targetSelect = document.createElement('select');
   targetSelect.setAttribute('data-plinko-target-select', '');
   target.appendChild(targetSelect);
-  append(cardRule, cardName, cardInstruction, target);
+  const outcome = document.createElement('label');
+  outcome.setAttribute('data-plinko-outcome', '');
+  const outcomeSelect = document.createElement('select');
+  outcomeSelect.setAttribute('data-plinko-outcome-select', '');
+  outcome.appendChild(outcomeSelect);
+  append(cardRule, cardName, cardInstruction, target, outcome);
 
   const board = document.createElement('div');
   board.id = 'plinko-board';
@@ -91,6 +96,8 @@ function buildPlinkoModalDom(document) {
     close,
     cardRule,
     cardName,
+    outcome,
+    outcomeSelect,
     drop,
     result,
     summary,
@@ -387,6 +394,28 @@ for (const [cardName, ballCount] of [
     }
   });
 }
+
+test('Plan B lets the player choose either landed result for the summary', async () => {
+  const harness = await createHarness();
+  const { dom, refs, matter } = harness;
+  try {
+    activateCardPlinko(dom, () => {}, { name: 'Plan B', mode: 'choose-one', dropLimit: 2 });
+    dom.click(refs.toggle);
+    dom.click(refs.drop);
+    matter.resolveLatestBall(1);
+    dom.click(refs.drop);
+    matter.resolveLatestBall(2, matter.droppedBalls().at(-1));
+    assert.equal(refs.outcome.hidden, false);
+    assert.deepEqual(refs.outcomeSelect.children.map(option => option.textContent), ['Ball 1: Drink 8', 'Ball 2: Give 4']);
+    refs.outcomeSelect.value = '1';
+    refs.outcomeSelect.dispatchEvent({ type: 'change' });
+    assert.equal(refs.summary.querySelector('[data-plinko-drinks]').textContent, '0');
+    assert.equal(refs.summary.querySelector('[data-plinko-gives]').textContent, '4');
+    dom.click(refs.close);
+  } finally {
+    harness.cleanup();
+  }
+});
 
 test('a later generic Plinko session does not reuse card completion', async () => {
   const harness = await createHarness();

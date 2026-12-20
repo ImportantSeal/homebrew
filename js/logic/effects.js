@@ -328,9 +328,11 @@ export function applyDrinkEvent(state, playerIndex, textOrAmount, reason, log, o
         const tgt = state.players?.[e.targetIndex];
         if (!tgt) return;
 
-        const buddyDrink = applyDrinkMultiplier(state, e.targetIndex, amount, `Drink ${amount}`);
-        log?.(`${tgt.name}: ${buddyDrink.label} (Drink Buddy with ${player.name})`);
-        recordDrinkTaken(state, e.targetIndex, buddyDrink.amount);
+        applyDrinkEvent(state, e.targetIndex, amount, `Drink Buddy with ${player.name}`, log, {
+          skipBuddy: true,
+          skipDomino,
+          skipNemesis
+        });
       });
   }
 
@@ -340,7 +342,7 @@ export function applyDrinkEvent(state, playerIndex, textOrAmount, reason, log, o
       .forEach(() => {
         state.players?.forEach((_, idx) => {
           if (idx === playerIndex) return;
-          applyDrinkEvent(state, idx, 1, "Domino Curse", log, { skipDomino: true });
+          applyDrinkEvent(state, idx, 1, "Domino Curse", log, { skipDomino: true, skipBuddy, skipNemesis });
         });
       });
   }
