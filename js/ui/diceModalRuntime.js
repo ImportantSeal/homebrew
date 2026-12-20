@@ -1,246 +1,186 @@
-const DICEBOX_VERSION = '1.1.4';
-const DICEBOX_ORIGIN = `https://cdn.jsdelivr.net/npm/@3d-dice/dice-box@${DICEBOX_VERSION}/dist/`;
-const DICEBOX_ASSET_PATH = 'assets/';
-const DICEBOX_DEFAULT_COLOR = '#2e8555';
-const MIN_TRAY_PX = 80;
-const TRAY_LAYOUT_WAIT_FRAMES = 45;
-const RECENT_LAYOUT_CHANGE_MS = 700;
-const DICE_SCALE_MIN = 6.2;
-const DICE_SCALE_MAX = 9.8;
-const DICE_SCALE_FALLBACK = 7.2;
-const DICEBOX_IMPORT_TIMEOUT_MS = 6000;
-const DICEBOX_INIT_TIMEOUT_MS = 6000;
-export const DICEBOX_ROLL_TIMEOUT_MS = 7000;
-const DICEBOX_INIT_RETRY_LIMIT = 2;
+import { dieRotation, getDieFaces } from './diceGeometry.js';
 
-const DICE3D_UNAVAILABLE_MESSAGE = '3D dice unavailable. Rolling uses fallback.';
-const DICE3D_WARMING_MESSAGE = '3D dice warming up. If fallback appears, roll once more.';
+const labelSize = { 4: 0.78, 6: 0.82, 8: 0.67, 10: 0.48, 12: 0.51, 20: 0.39 };
 
-let diceBox = null;
-let diceBoxInitPromise = null;
-let currentDiceScale = null;
-let currentDiceColor = null;
-let isModalOpen = false;
-let pendingSoftReset = false;
-let lastLayoutChangeAt = 0;
-let dice3dDisabled = false;
-let dice3dWarningLogged = false;
-let diceInitFailureCount = 0;
+function drawDie(ctx, roll, rotate, radius) {
+  const { faces, color, ink } = roll;
+  const sides = faces.length;
+  const fontSize = radius * labelSize[sides];
+  const finish = ctx.createLinearGradient(-radius, -radius, radius, radius);
+  finish.addColorStop(0, 'rgba(255,255,255,0.28)');
+  finish.addColorStop(0.46, 'rgba(255,255,255,0)');
+  finish.addColorStop(1, 'rgba(0,5,20,0.32)');
+  ctx.font = `bold ${fontSize}px Arial, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
 
-function runBoxMethod(box, name) {
-  const fn = box?.[name];
-  if (typeof fn !== 'function') return false;
-  try {
-    fn.call(box);
-    return true;
-  } catch (err) {
-    console.warn(`DiceBox.${name} failed`, err);
-    return false;
-  }
-}
+  // Orthographic projection. Only front-facing polygons of a convex die are visible.
+  faces.forEach((face, index) => {
+    const [nx, ny, nz] = rotate(face.normal);
+    if (nz <= 0) return;
 
-function softResetBox(box) {
-  // clear() has thrown in some runtime combinations; hide() is enough here.
-  runBoxMethod(box, 'hide');
-}
+    ctx.beginPath();
+    for (const corner of face.corners) {
+      const [x, y] = rotate(corner);
+      ctx.lineTo(x * radius, y * radius);
+    }
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+    const light = Math.max(0, 0.78 * nz - 0.14 * nx - 0.23 * ny);
+    ctx.fillStyle = `rgba(4, 12, 24, ${0.85 - 0.82 * light ** 2})`;
+    ctx.fill();
+    ctx.fillStyle = finish;
+    ctx.fill();
+    ctx.lineWidth = Math.max(1, radius * 0.04);
+    ctx.strokeStyle = 'rgba(0, 9, 20, 0.42)';
+    ctx.stroke();
+    ctx.lineWidth *= 0.46;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+    ctx.stroke();
 
-function nextFrame() {
-  return new Promise((resolve) => requestAnimationFrame(resolve));
-}
-
-export function withTimeout(promise, ms, label) {
-  let timer = null;
-  return Promise.race([
-    Promise.resolve(promise),
-    new Promise((_, reject) => {
-      timer = setTimeout(() => {
-        reject(new Error(`Timeout while ${label}`));
-      }, ms);
-    })
-  ]).finally(() => {
-    if (timer !== null) clearTimeout(timer);
+    if (nz < 0.12) return;
+    const [x, y] = rotate(face.center);
+    const [a, b] = rotate(face.right);
+    const [c, d] = rotate(face.down);
+    ctx.save();
+    ctx.transform(a, b, c, d, x * radius, y * radius);
+    const prominent = nz > (sides === 20 ? 0.9 : 0.8);
+    ctx.fillStyle = prominent ? ink : `rgba(255, 255, 249, ${0.14 + 0.48 * nz ** 3})`;
+    const number = index + 1;
+    ctx.fillText(String(number), 0, fontSize * 0.06);
+    if (sides >= 9 && (number === 6 || number === 9)) {
+      ctx.fillRect(-fontSize * 0.18, fontSize * 0.46, fontSize * 0.36, fontSize * 0.05);
+    }
+    ctx.restore();
   });
 }
 
-export function markLayoutChange(needsSoftReset = true) {
-  lastLayoutChangeAt = Date.now();
-  if (needsSoftReset) pendingSoftReset = true;
-}
-
-function computeDiceScale() {
-  const tray = document.getElementById('dice-box');
-  if (!tray) return DICE_SCALE_FALLBACK;
-
-  const rect = tray.getBoundingClientRect();
-  const width = rect?.width ?? 0;
-  const height = rect?.height ?? 0;
-
-  if (width < MIN_TRAY_PX || height < MIN_TRAY_PX) return DICE_SCALE_FALLBACK;
-
-  // Keep larger screens from over-scaling the throw area and clipping low on Y-axis.
-  const pointerCoarse = window.matchMedia?.('(pointer: coarse)')?.matches === true;
-  const mobileBoost = pointerCoarse ? 1.2 : 1;
-  const targetScale = (Math.min(width, height) / 52) * mobileBoost;
-  return Math.max(DICE_SCALE_MIN, Math.min(DICE_SCALE_MAX, targetScale));
-}
-
-function shouldRecreateForScale() {
-  if (!diceBox) return false;
-  if (currentDiceScale == null) return false;
-
-  const nextScale = computeDiceScale();
-  return Math.abs(nextScale - currentDiceScale) >= 0.25;
-}
-
-async function waitForTrayLayout(maxFrames = TRAY_LAYOUT_WAIT_FRAMES) {
-  const tray = document.getElementById('dice-box');
-  if (!tray) return false;
-
-  for (let i = 0; i < maxFrames; i++) {
-    const rect = tray.getBoundingClientRect();
-    if (rect.width >= MIN_TRAY_PX && rect.height >= MIN_TRAY_PX) return true;
-    await new Promise(requestAnimationFrame);
-  }
-
-  return false;
-}
-
-export async function getDiceBox() {
-  if (dice3dDisabled) return null;
-
-  await waitForTrayLayout();
-
-  if (shouldRecreateForScale()) {
-    resetDiceBoxInstance();
-  }
-
-  const tray = document.getElementById('dice-box');
-  const themeColor = (tray && window.getComputedStyle?.(tray)?.getPropertyValue('--dice-color').trim())
-    || DICEBOX_DEFAULT_COLOR;
-  if (diceBox) {
-    if (themeColor !== currentDiceColor) {
-      await diceBox.updateConfig({ themeColor });
-      currentDiceColor = themeColor;
+function layout(width, height, count) {
+  let size = 0, columns = 1;
+  for (let n = 1; n <= count; n++) {
+    const available = Math.min(width / n, height / Math.ceil(count / n));
+    if (available > size) {
+      size = available;
+      columns = n;
     }
-    return diceBox;
+  }
+  size = Math.min(size, 220);
+  return { size, columns, rows: Math.ceil(count / columns) };
+}
+
+function drawRoll(ctx, width, height, roll, elapsed) {
+  const { dice, faces } = roll;
+  const { size, columns, rows } = layout(width, height, dice.length);
+  const radius = size * 0.43;
+  ctx.clearRect(0, 0, width, height);
+
+  dice.forEach((die, i) => {
+    const row = Math.floor(i / columns);
+    const inRow = Math.min(columns, dice.length - row * columns);
+    const targetX = width / 2 + size * (i % columns - (inRow - 1) / 2);
+    const targetY = height / 2 + size * (row - (rows - 1) / 2);
+    const t = Math.min(1, elapsed / die.duration);
+    const remaining = (1 - t) ** 2;
+    const bounce = Math.abs(Math.sin(Math.PI * 3 * t)) * remaining;
+    const x = targetX + (die.start * width - targetX) * remaining;
+    const y = targetY - (targetY + radius) * remaining ** 2;
+    const pitch = faces.length === 4 ? 0.58 : faces.length === 6 ? 0.36 : 0.12;
+    const yaw = faces.length === 6 ? -0.38 : -0.09;
+    const rotate = dieRotation(die.face, pitch + 12 * remaining, yaw + die.spin * remaining, die.twist + 4 * remaining);
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.beginPath();
+    ctx.ellipse(0, radius * 0.59, radius * 0.8, radius * 0.31, 0, 0, 2 * Math.PI);
+    ctx.fillStyle = `rgba(0, 0, 0, ${0.38 - 0.3 * bounce})`;
+    ctx.fill();
+    ctx.translate(0, -radius * 1.6 * bounce);
+    drawDie(ctx, roll, rotate, radius * (1 + 0.18 * bounce));
+    ctx.restore();
+  });
+}
+
+export function createDiceTray(tray) {
+  let canvas, ctx, current, frameId;
+  let width, height;
+
+  function resize() {
+    if (!ctx) return;
+    const scale = Math.min(window.devicePixelRatio || 1, 2);
+    width = tray.clientWidth;
+    height = tray.clientHeight;
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    if (current && !current.resolve) drawRoll(ctx, width, height, current, Infinity);
   }
 
-  if (!diceBoxInitPromise) {
-    diceBoxInitPromise = (async () => {
-      const mod = await withTimeout(
-        import(`${DICEBOX_ORIGIN}dice-box.es.min.js`),
-        DICEBOX_IMPORT_TIMEOUT_MS,
-        'loading 3D dice module'
-      );
-      const DiceBox = mod.default;
-
-      // Offscreen worker rendering can fail on some fullscreen/GPU setups.
-      const scale = computeDiceScale();
-      diceBox = new DiceBox({
-        container: '#dice-box',
-        assetPath: DICEBOX_ASSET_PATH,
-        origin: DICEBOX_ORIGIN,
-        offscreen: false,
-        theme: 'default',
-        themeColor,
-        scale
-      });
-      currentDiceScale = scale;
-      currentDiceColor = themeColor;
-
-      await withTimeout(diceBox.init(), DICEBOX_INIT_TIMEOUT_MS, 'initializing 3D dice');
-      diceInitFailureCount = 0;
-      return diceBox;
-    })().catch((err) => {
-      diceBox = null;
-      diceBoxInitPromise = null;
-      currentDiceScale = null;
-      currentDiceColor = null;
-      diceInitFailureCount += 1;
-      if (diceInitFailureCount > DICEBOX_INIT_RETRY_LIMIT) {
-        dice3dDisabled = true;
+  function open() {
+    if (!tray) return false;
+    try {
+      if (!ctx) {
+        canvas = document.createElement('canvas');
+        ctx = canvas.getContext?.('2d');
+        if (!ctx) return false;
+        tray.replaceChildren(canvas);
       }
-      throw err;
+      resize();
+      return true;
+    } catch (error) {
+      console.warn('Dice canvas unavailable.', error);
+      return false;
+    }
+  }
+
+  function clear() {
+    if (frameId != null) window.cancelAnimationFrame(frameId);
+    frameId = null;
+    current?.resolve?.(false);
+    current = null;
+    ctx?.clearRect(0, 0, width, height);
+  }
+
+  function roll(sides, values) {
+    clear();
+    const faces = getDieFaces(sides);
+    if (!ctx || !faces || !width || !height) return false;
+    const style = window.getComputedStyle(tray);
+    const color = style.getPropertyValue('--dice-color').trim() || '#2e8555';
+    const ink = style.getPropertyValue('--dice-ink').trim() || '#fffef9';
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const dice = values.map(value => ({
+      face: faces[value - 1],
+      start: Math.random(),
+      spin: (Math.random() - 0.5) * 22,
+      twist: (Math.random() - 0.5) * 0.32,
+      duration: 850 + Math.random() * 300
+    }));
+
+    return new Promise(resolve => {
+      current = { faces, color, ink, dice, resolve };
+      let start;
+      function frame(now) {
+        start ??= now;
+        const elapsed = reducedMotion ? Infinity : now - start;
+        try {
+          drawRoll(ctx, width, height, current, elapsed);
+          if (dice.some(die => elapsed < die.duration)) {
+            frameId = window.requestAnimationFrame(frame);
+            return;
+          }
+          frameId = null;
+          current.resolve = null;
+          resolve(true);
+        } catch (error) {
+          console.warn('Dice animation unavailable.', error);
+          clear();
+        }
+      }
+      frameId = window.requestAnimationFrame(frame);
     });
   }
 
-  return diceBoxInitPromise;
-}
-
-export function resetDiceBoxInstance() {
-  softResetBox(diceBox);
-
-  diceBox = null;
-  diceBoxInitPromise = null;
-  currentDiceScale = null;
-  currentDiceColor = null;
-  markLayoutChange(true);
-}
-
-export async function stabilizeDiceBox(box, forceReset = false) {
-  await waitForTrayLayout(20);
-  if (!isModalOpen) return false;
-
-  const recentLayoutChange = (Date.now() - lastLayoutChangeAt) < RECENT_LAYOUT_CHANGE_MS;
-  const shouldReset = forceReset || pendingSoftReset || recentLayoutChange;
-
-  if (shouldReset) {
-    softResetBox(box);
-    await nextFrame();
-    if (!isModalOpen) return false;
-  }
-
-  runBoxMethod(box, 'show');
-  runBoxMethod(box, 'resize');
-  await nextFrame();
-  if (!isModalOpen) return false;
-  runBoxMethod(box, 'resize');
-
-  if (shouldReset) pendingSoftReset = false;
-  return true;
-}
-
-export function setDiceModalOpen(open) {
-  isModalOpen = Boolean(open);
-}
-
-export function isDiceModalOpen() {
-  return isModalOpen;
-}
-
-export function hideDiceBox() {
-  if (diceBox) {
-    softResetBox(diceBox);
-  }
-}
-
-export function scheduleResize() {
-  if (!isModalOpen || !diceBox) return;
-
-  requestAnimationFrame(() => {
-    if (!isModalOpen || !diceBox) return;
-    runBoxMethod(diceBox, 'resize');
-  });
-}
-
-export function handleViewportChange() {
-  // Fullscreen and 4K viewport transitions can produce transient init failures.
-  // Allow retries after a viewport change instead of staying permanently disabled.
-  dice3dDisabled = false;
-  markLayoutChange(true);
-  scheduleResize();
-}
-
-export function diceAvailabilityMessage() {
-  return dice3dDisabled ? DICE3D_UNAVAILABLE_MESSAGE : DICE3D_WARMING_MESSAGE;
-}
-
-export function fallbackMessage() {
-  return DICE3D_UNAVAILABLE_MESSAGE;
-}
-
-export function shouldLogDiceUnavailableWarning() {
-  if (!dice3dDisabled || dice3dWarningLogged) return false;
-  dice3dWarningLogged = true;
-  return true;
+  return { open, roll, clear, resize };
 }

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { gameData } from '../js/gameData.js';
 import { getLastHistoryEntry } from '../js/cardHistory.js';
 import { importFresh, installDom } from './domHarness.js';
 
@@ -58,7 +59,8 @@ function buildDiceModalDom(document) {
 
   const tray = document.createElement('div');
   tray.id = 'dice-box';
-  tray.setBoundingClientRect({ width: 200, height: 200 });
+  tray.clientWidth = 340;
+  tray.clientHeight = 336;
 
   const quickBtn = document.createElement('button');
   quickBtn.className = 'dice-chip';
@@ -87,18 +89,14 @@ function createState() {
     currentPlayerIndex: 0,
     cardHistory: [],
     historyEntryCount: 0,
-    rng: createRng([0.0, 0.5, 0.25, 0.75])
+    rng: { nextFloat: () => assert.fail('Manual rolls must not advance card RNG') }
   };
 }
 
 test('dice modal opens and closes while maintaining aria and scroll lock state', async () => {
   const dom = installDom();
-  const originalConsoleError = console.error;
-  const originalConsoleWarn = console.warn;
 
   try {
-    console.error = () => {};
-    console.warn = () => {};
     const { initDiceModal } = await importFresh('../js/ui/diceModal.js', import.meta.url);
     buildHistoryDom(dom.document);
     const refs = buildDiceModalDom(dom.document);
@@ -124,26 +122,20 @@ test('dice modal opens and closes while maintaining aria and scroll lock state',
     assert.equal(dom.document.activeElement, refs.toggleBtn);
     assert.equal(refs.resultEl.textContent, '-');
   } finally {
-    console.error = originalConsoleError;
-    console.warn = originalConsoleWarn;
     dom.cleanup();
   }
 });
 
 test('dice modal quick roll falls back to RNG, syncs UI fields, and logs history', async () => {
   const dom = installDom();
-  const originalConsoleError = console.error;
-  const originalConsoleWarn = console.warn;
 
   try {
-    console.error = () => {};
-    console.warn = () => {};
     const { initDiceModal } = await importFresh('../js/ui/diceModal.js', import.meta.url);
     buildHistoryDom(dom.document);
     const refs = buildDiceModalDom(dom.document);
     const state = createState();
 
-    initDiceModal({ state });
+    initDiceModal({ state, rng: createRng([0, 0.5]) });
     dom.click(refs.toggleBtn);
     await dom.flush(6);
 
@@ -160,8 +152,130 @@ test('dice modal quick roll falls back to RNG, syncs UI fields, and logs history
     assert.equal(state.cardHistory.length, 1);
     assert.match(getLastHistoryEntry(), /Dice: Alice rolled 2d6\+2: 7/);
   } finally {
-    console.error = originalConsoleError;
-    console.warn = originalConsoleWarn;
+    dom.cleanup();
+  }
+});
+
+function installDiceCanvas(dom) {
+  // The projected area of each label is proportional to how directly it faces us.
+  const results = [];
+  let area;
+  const ctx = {
+    createLinearGradient() { return { addColorStop() {} }; },
+    beginPath() {}, closePath() {}, lineTo() {}, stroke() {}, fill() {}, fillRect() {},
+    save() {}, restore() {}, setTransform() {}, translate() {},
+    clearRect() { results.length = 0; },
+    ellipse() { results.push({ area: 0 }); },
+    transform(a, b, c, d) { area = a * d - b * c; },
+    fillText(text) {
+      if (area > results.at(-1).area) results[results.length - 1] = { area, text };
+    }
+  };
+  const create = dom.document.createElement.bind(dom.document);
+  dom.document.createElement = tag => {
+    const el = create(tag);
+    if (tag === 'canvas') el.getContext = () => ctx;
+    return el;
+  };
+  dom.window.getComputedStyle = () => ({ getPropertyValue: () => '#2e8555' });
+  let nextFrame;
+  dom.window.requestAnimationFrame = fn => { nextFrame = fn; return 1; };
+  dom.window.cancelAnimationFrame = () => { nextFrame = null; };
+  return {
+    frame(time) {
+      const fn = nextFrame;
+      nextFrame = null;
+      fn(time);
+    },
+    values: () => results.map(({ text }) => Number(text))
+  };
+}
+
+test('every die settles on the rolled faces, in order, and logs the same total', async () => {
+  const dom = installDom();
+  try {
+    const { initDiceModal } = await importFresh('../js/ui/diceModal.js', import.meta.url);
+    const canvas = installDiceCanvas(dom);
+    buildHistoryDom(dom.document);
+    const refs = buildDiceModalDom(dom.document);
+    const state = createState();
+    const types = [4, 6, 8, 10, 12, 20];
+    const rolls = types.flatMap(sides => Array.from({ length: sides }, (_, i) => (i + 0.5) / sides));
+    initDiceModal({ state, rng: createRng(rolls) });
+    dom.click(refs.toggleBtn);
+    for (const sides of types) {
+      refs.sidesSelect.value = String(sides);
+      refs.qtyInput.value = String(sides);
+      refs.modInput.value = '-2';
+      dom.click(refs.rollBtn);
+      assert.equal(refs.rollBtn.disabled, true);
+      canvas.frame(0);
+      canvas.frame(400);
+      canvas.frame(1500);
+      await dom.flush(1);
+      const values = Array.from({ length: sides }, (_, i) => i + 1);
+      const sum = sides * (sides + 1) / 2;
+      const detail = `${sum - 2} (${values.join(', ')}) [${sum}-2=${sum - 2}]`;
+      assert.deepEqual(canvas.values(), values);
+      assert.equal(refs.resultEl.textContent, `${sides}d${sides}-2 -> ${detail}`);
+      assert.equal(getLastHistoryEntry(), `Dice: Alice rolled ${sides}d${sides}-2: ${detail}`);
+      assert.equal(refs.rollBtn.disabled, false);
+    }
+    assert.equal(state.cardHistory.length, types.length);
+  } finally {
+    dom.cleanup();
+  }
+});
+
+test('Snake Eyes opens the dice roller and only completed rolls enter history', async () => {
+  const dom = installDom();
+  try {
+    const { initDiceModal } = await importFresh('../js/ui/diceModal.js', import.meta.url);
+    const { showCardActionModal } = await importFresh('../js/ui/cardActionModal.js', import.meta.url);
+    const canvas = installDiceCanvas(dom);
+    const { document } = dom;
+    buildHistoryDom(document);
+    const refs = buildDiceModalDom(document);
+    const state = createState();
+    initDiceModal({ state, rng: createRng([0.5, 0.5, 0, 0, 0.9]) });
+    const modal = document.createElement('div');
+    modal.id = 'card-action-modal';
+    const panel = document.createElement('div');
+    panel.className = 'modal__panel';
+    for (const id of ['message', 'actions', 'tool']) {
+      const child = document.createElement(id === 'tool' ? 'button' : 'div');
+      child.id = `card-action-${id}`;
+      panel.appendChild(child);
+    }
+    append(document.body, append(modal, panel));
+    document.body.matches = () => false;
+    const card = gameData.special.subcategories.find(entry => entry.name === 'Snake Eyes');
+    showCardActionModal({ card });
+    const tool = document.getElementById('card-action-tool');
+    assert.equal(tool.textContent, 'Open Dice');
+    dom.click(tool);
+    assert.equal(modal.classList.contains('is-open'), false);
+    assert.equal(refs.modal.classList.contains('is-open'), true);
+    refs.sidesSelect.value = '6';
+    refs.qtyInput.value = '2';
+    dom.click(refs.rollBtn);
+    canvas.frame(0);
+    dom.click(refs.quickBtn);
+    canvas.frame(10);
+    canvas.frame(2000);
+    await dom.flush(1);
+    assert.deepEqual(canvas.values(), [1, 1]);
+    assert.equal(getLastHistoryEntry(), 'Dice: Alice rolled 2d6: 2 (1, 1)');
+    dom.click(refs.rollBtn);
+    canvas.frame(2100);
+    dom.keydown(document, 'Escape');
+    dom.click(refs.toggleBtn);
+    await dom.flush(1);
+    assert.equal(state.cardHistory.length, 1);
+    assert.equal(refs.resultEl.textContent, '-');
+    assert.equal(refs.rollBtn.disabled, false);
+    assert.equal(document.querySelectorAll('canvas').length, 1);
+  } finally {
     dom.cleanup();
   }
 });

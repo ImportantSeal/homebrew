@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="
     default-src 'self';
-    script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/@3d-dice/dice-box@1.1.4/dist/;
+    script-src 'self';
     style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
     font-src 'self' https://fonts.gstatic.com;
-    img-src 'self' data: blob: https://cdn.jsdelivr.net/npm/@3d-dice/dice-box@1.1.4/dist/;
-    connect-src 'self' https://api.github.com https://cdn.jsdelivr.net/npm/@3d-dice/dice-box@1.1.4/dist/;
-    worker-src 'self' blob: https://cdn.jsdelivr.net/npm/@3d-dice/dice-box@1.1.4/dist/;
+    img-src 'self' data: blob:;
+    connect-src 'self' https://api.github.com;
+    worker-src 'self';
     object-src 'none';
     frame-src 'none';
     base-uri 'none';
@@ -570,7 +570,7 @@
 
         <div id="dice-box" class="dice-box" aria-label="3D dice tray"></div>
 
-        <div id="dice-result" class="dice-result">&mdash;</div>
+        <div id="dice-result" class="dice-result" role="status">&mdash;</div>
       </div>
     </div>
   </div>

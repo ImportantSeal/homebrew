@@ -363,6 +363,7 @@ html[data-theme="chromatic-preview"] {
 
 [data-theme="chromatic-preview"] .dice-box {
   --dice-color: var(--accent);
+  --dice-ink: #101020;
 }
 
 [data-theme="chromatic-preview"] .coin-flip-stage::after {
