@@ -8,28 +8,45 @@ import {
   currentPlayerName,
   formatNotation,
   formatSignedInt,
-  parseDieResults,
   randomDieValues
 } from './diceModalHelpers.js';
-import {
-  DICEBOX_ROLL_TIMEOUT_MS,
-  withTimeout,
-  markLayoutChange,
-  getDiceBox,
-  stabilizeDiceBox,
-  resetDiceBoxInstance,
-  setDiceModalOpen,
-  isDiceModalOpen,
-  hideDiceBox,
-  scheduleResize,
-  handleViewportChange,
-  diceAvailabilityMessage,
-  fallbackMessage,
-  shouldLogDiceUnavailableWarning
-} from './diceModalRuntime.js';
+import { createDiceTray } from './diceModalRuntime.js';
 
-// Roll cancellation pattern (can't cancel physics, but we can cancel UI updates safely)
-let rollToken = 0;
+const SKIN_KEY = 'homebrew.diceSkin';
+
+function initDiceSkins(modal, tray) {
+  const options = Array.from(modal.querySelectorAll('.dice-skin'));
+  try {
+    const saved = window.localStorage.getItem(SKIN_KEY);
+    const match = options.find(option => option.value === saved);
+    if (match) match.checked = true;
+  } catch {
+    // Storage can be disabled. The selection still works for this page.
+  }
+
+  function applySkin() {
+    const selected = options.find(option => option.checked);
+    if (!selected) return;
+    const style = window.getComputedStyle(selected);
+    tray.setSkin({
+      name: selected.value,
+      color: style.getPropertyValue('--dice-color').trim(),
+      ink: style.getPropertyValue('--dice-ink').trim()
+    });
+  }
+
+  options.forEach(option => {
+    option.addEventListener('change', () => {
+      applySkin();
+      try {
+        window.localStorage.setItem(SKIN_KEY, option.value);
+      } catch {
+        // Keep the current selection even if it cannot be saved.
+      }
+    });
+  });
+  return applySkin;
+}
 
 function resolveReturnFocus(toggleBtn) {
   const active = document.activeElement;
@@ -39,7 +56,7 @@ function resolveReturnFocus(toggleBtn) {
   return toggleBtn;
 }
 
-export function initDiceModal({ state } = {}) {
+export function initDiceModal({ state, rng } = {}) {
   if (!state || typeof state !== 'object') return;
 
   const toggleBtn = document.getElementById('dice-toggle');
@@ -57,7 +74,11 @@ export function initDiceModal({ state } = {}) {
   const trayEl = document.getElementById('dice-box');
 
   const quickButtons = Array.from(document.querySelectorAll('.dice-chip'));
+  const tray = createDiceTray(trayEl);
+  const applySkin = initDiceSkins(modal, tray);
+  const isDiceModalOpen = () => modal.classList.contains('is-open');
   let returnFocusEl = null;
+  let rollToken = 0;
 
   function setRollingUI(on) {
     if (rollBtn) rollBtn.disabled = on;
@@ -69,37 +90,19 @@ export function initDiceModal({ state } = {}) {
     if (resultEl) resultEl.textContent = '-';
   }
 
-  const open = async () => {
+  const open = () => {
     if (isDiceModalOpen()) return;
 
     returnFocusEl = resolveReturnFocus(toggleBtn);
-    setDiceModalOpen(true);
     modal.classList.add('is-open');
     modal.setAttribute('aria-hidden', 'false');
     toggleBtn.setAttribute('aria-expanded', 'true');
     lockModalScroll();
-    markLayoutChange(true);
-
     resetDiceUI();
-
-    try {
-      const box = await getDiceBox();
-      if (!isDiceModalOpen()) return;
-      if (box) {
-        await stabilizeDiceBox(box);
-      } else if (resultEl) {
-        resultEl.textContent = fallbackMessage();
-      }
-    } catch (err) {
-      console.error(err);
-      if (resultEl) {
-        resultEl.textContent = diceAvailabilityMessage();
-      }
-      if (shouldLogDiceUnavailableWarning()) {
-        addHistoryEntry(state, 'Dice warning: 3D dice unavailable, using fallback rolls.');
-      }
+    applySkin();
+    if (!tray.open() && resultEl) {
+      resultEl.textContent = '3D dice unavailable. Rolling uses fallback.';
     }
-
     panel?.focus?.();
   };
 
@@ -109,7 +112,7 @@ export function initDiceModal({ state } = {}) {
     // Invalidate any in-flight roll so it can't overwrite UI later.
     rollToken++;
 
-    setDiceModalOpen(false);
+    tray.clear();
     modal.classList.remove('is-open');
     modal.setAttribute('aria-hidden', 'true');
     toggleBtn.setAttribute('aria-expanded', 'false');
@@ -119,7 +122,6 @@ export function initDiceModal({ state } = {}) {
     focusTarget?.focus?.();
 
     resetDiceUI();
-    hideDiceBox();
   };
 
   bindTap(toggleBtn, () => {
@@ -147,15 +149,14 @@ export function initDiceModal({ state } = {}) {
     }
   });
 
-  window.addEventListener('resize', handleViewportChange);
-  document.addEventListener('fullscreenchange', handleViewportChange);
+  function resizeTray() {
+    if (isDiceModalOpen()) tray.resize();
+  }
 
+  window.addEventListener('resize', resizeTray);
+  document.addEventListener('fullscreenchange', resizeTray);
   if (trayEl && typeof ResizeObserver !== 'undefined') {
-    const observer = new ResizeObserver(() => {
-      markLayoutChange(false);
-      scheduleResize();
-    });
-    observer.observe(trayEl);
+    new ResizeObserver(resizeTray).observe(trayEl);
   }
 
   async function performRoll(sides, qty, modifier = 0) {
@@ -165,73 +166,17 @@ export function initDiceModal({ state } = {}) {
     setRollingUI(true);
 
     const safeModifier = clampInt(modifier, -50, 50, 0);
-    const baseNotation = `${qty}d${sides}`;
     const notation = formatNotation(qty, sides, safeModifier);
-    let values = [];
-    let usedFallback = false;
-
+    // Keep manual rolls independent of the card sequence recorded for turn undo.
+    const values = randomDieValues(sides, qty, rng);
+    let animated = false;
     try {
-      const box = await getDiceBox();
-      if (!isDiceModalOpen() || localToken !== rollToken) return;
-
-      const ready = box ? await stabilizeDiceBox(box) : false;
-      if (ready && box && isDiceModalOpen() && localToken === rollToken) {
-        try {
-          if (typeof box.roll !== 'function') {
-            throw new Error('DiceBox.roll is not available');
-          }
-          const dieResults = await withTimeout(
-            box.roll(baseNotation),
-            DICEBOX_ROLL_TIMEOUT_MS,
-            `rolling ${baseNotation}`
-          );
-          if (!isDiceModalOpen() || localToken !== rollToken) return;
-          values = parseDieResults(dieResults, sides);
-        } catch (err) {
-          console.warn(`Dice roll failed (${baseNotation}); using fallback.`, err);
-        }
-
-        if (values.length !== qty) {
-          resetDiceBoxInstance();
-          const retryBox = await getDiceBox();
-          if (!isDiceModalOpen() || localToken !== rollToken) return;
-
-          const retryReady = retryBox ? await stabilizeDiceBox(retryBox, true) : false;
-          if (retryReady && retryBox && isDiceModalOpen() && localToken === rollToken) {
-            try {
-              const retryResults = await withTimeout(
-                retryBox.roll(baseNotation),
-                DICEBOX_ROLL_TIMEOUT_MS,
-                `rolling ${baseNotation} (retry)`
-              );
-              if (!isDiceModalOpen() || localToken !== rollToken) return;
-              values = parseDieResults(retryResults, sides);
-            } catch (err) {
-              console.warn(`Dice roll retry failed (${baseNotation}); using fallback.`, err);
-            }
-          }
-        }
-      }
-
-      if (values.length !== qty) {
-        console.warn(`Dice parse mismatch (${baseNotation}); using fallback.`);
-        usedFallback = true;
-        values = randomDieValues(sides, qty, state?.rng);
-      }
-    } catch (err) {
-      console.error(err);
-      usedFallback = true;
-      values = randomDieValues(sides, qty, state?.rng);
-    } finally {
-      if (isDiceModalOpen() && localToken === rollToken) {
-        if (rollBtn) rollBtn.disabled = false;
-        if (resultEl && resultEl.textContent === 'Rolling...') {
-          resultEl.textContent = '-';
-        }
-      }
+      animated = await tray.roll(sides, values);
+    } catch (error) {
+      console.warn('Dice animation unavailable.', error);
     }
-
     if (!isDiceModalOpen() || localToken !== rollToken) return;
+    setRollingUI(false);
 
     const baseSum = values.reduce((a, b) => a + b, 0);
     const sum = baseSum + safeModifier;
@@ -239,7 +184,7 @@ export function initDiceModal({ state } = {}) {
     const breakdown = safeModifier === 0
       ? ''
       : ` [${baseSum}${formatSignedInt(safeModifier)}=${sum}]`;
-    const fallbackLabel = usedFallback ? ' [fallback]' : '';
+    const fallbackLabel = animated ? '' : ' [fallback]';
 
     addHistoryEntry(state, `Dice: ${currentPlayerName(state)} rolled ${notation}: ${sum}${detail}${breakdown}${fallbackLabel}`);
 

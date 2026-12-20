@@ -361,8 +361,9 @@ html[data-theme="chromatic-preview"] {
   color: var(--accent2);
 }
 
-[data-theme="chromatic-preview"] .dice-box {
+[data-theme="chromatic-preview"] .dice-skin[value="classic"] {
   --dice-color: var(--accent);
+  --dice-ink: #101020;
 }
 
 [data-theme="chromatic-preview"] .coin-flip-stage::after {
