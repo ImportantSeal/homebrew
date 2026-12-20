@@ -24,7 +24,7 @@ test('dealTestCards fills all cards with the selected normal deck card', () => {
     ['drink_3', 'drink_3', 'drink_3']
   );
   assert.deepEqual(state.revealed, [true, true, true]);
-  assert.equal(state.hiddenIndex, null);
+  assert.deepEqual(state.hiddenIndexes, []);
   assert.deepEqual(state.dittoActive, [false, false, false]);
 });
 

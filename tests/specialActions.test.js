@@ -298,8 +298,8 @@ test('Card Swap reserves the chosen hand only after selection and preserves both
   for (const { swappedHand: { hand } } of [partner, actor]) {
     dealTurnCards(state, { nextFloat: () => assert.fail('Unexpected fresh deal') }, hand);
     assert.equal(state.currentCards, hand.cards);
-    assert.equal(state.hiddenIndex, hand.hiddenIndex);
-    assert.equal(state.revealed[state.hiddenIndex], false);
+    assert.equal(state.hiddenIndexes, hand.hiddenIndexes);
+    assert.ok(hand.hiddenIndexes.every(index => state.revealed[index] === false));
   }
 });
 

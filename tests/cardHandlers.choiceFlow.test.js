@@ -256,7 +256,7 @@ test('Card Swap previews only visible cards and lets the player choose either ha
     const previews = button.querySelectorAll('.card-action__hand-card');
     assert.equal(previews.length, 3);
     previews.forEach((preview, position) => {
-      if (position === hand.hiddenIndex) {
+      if (hand.hiddenIndexes.includes(position)) {
         assert.equal(preview.textContent, 'Mystery');
         assert.equal(preview.dataset.kind, 'mystery');
       } else {

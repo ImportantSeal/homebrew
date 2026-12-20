@@ -50,7 +50,7 @@ export function createChoiceFlow({
         variant: option.variant || "primary",
         playerColor: option.playerColor || '',
         handPreview: option.hand?.cards.map((entry, index) => (
-          index === option.hand.hiddenIndex
+          option.hand.hiddenIndexes.includes(index)
             ? { label: 'Mystery', kind: 'mystery' }
             : { label: getCardDisplayValue(entry), kind: computeKind(state, entry) }
         ))

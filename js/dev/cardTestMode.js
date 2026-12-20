@@ -192,7 +192,7 @@ export function dealTestCards(state, config = DEFAULT_CONFIG) {
   state.currentCards = Array.from({ length: TEST_CARD_COUNT }, (_, index) => pool[(offset + index) % pool.length]);
   if (pool.length > 1) state.testCardOffset = (offset + TEST_CARD_COUNT) % pool.length;
   state.dittoPending = [null, null, null];
-  state.hiddenIndex = null;
+  state.hiddenIndexes = [];
   state.revealed = [true, true, true];
   state.dittoActive = [false, false, false];
 

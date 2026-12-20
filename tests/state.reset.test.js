@@ -51,7 +51,8 @@ test('resetStateForNewGame recreates fresh runtime state for a new game', () => 
   state.plinkoPending = { playerIndex: 1, cardName: 'Stale Plinko' };
   state.currentCards = ['card'];
   state.revealed = [false, true, false];
-  state.hiddenIndex = 2;
+  state.hiddenIndexes = [2];
+  state.lightsOut = true;
   state.redrawUsed = true;
   state.cardHistory = ['old entry'];
   state.historyEntryCount = 9;
@@ -95,7 +96,8 @@ test('resetStateForNewGame recreates fresh runtime state for a new game', () => 
   assert.equal(state.plinkoPending, null);
   assert.deepEqual(state.currentCards, []);
   assert.deepEqual(state.revealed, [true, true, true]);
-  assert.equal(state.hiddenIndex, null);
+  assert.deepEqual(state.hiddenIndexes, []);
+  assert.equal(state.lightsOut, true);
   assert.equal(state.redrawUsed, false);
   assert.deepEqual(state.cardHistory, []);
   assert.equal(state.historyEntryCount, 0);

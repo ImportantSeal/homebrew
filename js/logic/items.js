@@ -37,20 +37,23 @@ export function useItem(
       log(`${player.name} used Immunity. No automatic effect; resolve it manually.`);
       return;
 
-    case "Reveal Free":
-      if (state.hiddenIndex !== null && !state.revealed[state.hiddenIndex]) {
-        const idx = state.hiddenIndex;
-        state.revealed[idx] = true;
+    case "Reveal Free": {
+      const hidden = state.hiddenIndexes.filter(index => !state.revealed[index]);
+      hidden.forEach((index) => {
+        state.revealed[index] = true;
 
         if (typeof ui.revealHiddenCard === 'function') {
-          ui.revealHiddenCard(state, idx);
+          ui.revealHiddenCard(state, index);
         }
+      });
 
-        log(`${player.name} used Reveal Free! Mystery card revealed.`);
+      if (hidden.length > 0) {
+        log(`${player.name} used Reveal Free! Mystery ${hidden.length === 1 ? 'card' : 'cards'} revealed.`);
       } else {
         log("No mystery card to reveal.");
       }
       return;
+    }
 
     case "Mirror":
       resetMirrorState(state);

@@ -31,6 +31,10 @@ test('Undo turn restores the previous player, hand, effects, stats and history',
   const history = add('div', 'card-history');
   const card = add('button', 'card0');
   const mystery = add('button', 'card2');
+  const lightsOut = add('input', 'lights-out-tools');
+  const setupLightsOut = add('input', 'lights-out-setup');
+  lightsOut.dataset.lightsOutToggle = '';
+  setupLightsOut.dataset.lightsOutToggle = '';
 
   const state = createInitialState();
   state.players = [{ name: 'A' }, { name: 'B' }];
@@ -46,6 +50,13 @@ test('Undo turn restores the previous player, hand, effects, stats and history',
 
   const { createGameController } = await importFresh('../js/game/controller.js', import.meta.url);
   const controller = createGameController({ initialState: state });
+  // The setup toggle works before the game starts and the choice carries over.
+  setupLightsOut.checked = true;
+  setupLightsOut.dispatchEvent({ type: 'change' });
+  assert.equal(state.lightsOut, true);
+  assert.equal(lightsOut.checked, true);
+  setupLightsOut.checked = false;
+  setupLightsOut.dispatchEvent({ type: 'change' });
   controller.startGame();
   assert.equal(undo.hidden, true);
 
@@ -57,7 +68,7 @@ test('Undo turn restores the previous player, hand, effects, stats and history',
   const previousHistory = Array.from(history.children);
   const previousEntryCount = state.historyEntryCount;
   assert.equal(state.currentPlayerIndex, 1);
-  assert.equal(state.hiddenIndex, 2);
+  assert.deepEqual(state.hiddenIndexes, [2]);
 
   dom.click(card);
   const nextHand = structuredClone(state.currentCards);
@@ -67,7 +78,18 @@ test('Undo turn restores the previous player, hand, effects, stats and history',
   assert.equal(state.stats.players[1].drinksTaken, 1);
   assert.equal(undo.hidden, false);
 
+  // Switching Lights Out mid-game leaves the dealt cards alone and survives undo.
+  const setLightsOut = (enabled) => {
+    lightsOut.checked = enabled;
+    lightsOut.dispatchEvent({ type: 'change' });
+  };
+  setLightsOut(true);
+  assert.deepEqual(state.currentCards, nextHand);
+
   dom.click(undo);
+  assert.equal(state.lightsOut, true);
+  setLightsOut(false);
+  assert.equal(state.lightsOut, false);
   assert.equal(state.currentPlayerIndex, 1);
   const currentPlayerButton = order.querySelector('.turn-player-name--current');
   assert.equal(currentPlayerButton.dataset.index, '1');

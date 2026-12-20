@@ -2806,7 +2806,7 @@ export const gameData = {
       name: "Reveal Free",
       setup: "Use Reveal Free from your inventory on your turn.",
       outcomes: [
-        { condition: "If a Mystery card is hidden", text: "Reveal the Mystery card" },
+        { condition: "If any Mystery cards are hidden", text: "Reveal them all" },
         { condition: "If no Mystery card is hidden", text: "Spend the item without revealing a card" }
       ]
     },
