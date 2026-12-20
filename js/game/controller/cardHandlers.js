@@ -282,7 +282,7 @@ export function createCardHandlers({
 
       recordCardSelection(state, state.currentPlayerIndex, {
         kind: selectedKind,
-        mystery: index === state.hiddenIndex
+        mystery: state.hiddenIndexes.includes(index)
       });
 
       // 3) Object card (Special/Crowd/Social) draw.

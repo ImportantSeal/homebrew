@@ -49,11 +49,18 @@
             <li>Use items on your own turn. <strong>Immunity</strong> can be used anytime.</li>
             <li><strong>Shield</strong>: blocks your next penalty.</li>
             <li><strong>Immunity</strong>: consumes the item with no automatic game logic (manual resolution only).</li>
-            <li><strong>Reveal Free</strong>: reveals the current Mystery card (if one is hidden).</li>
+            <li><strong>Reveal Free</strong>: reveals all hidden Mystery cards.</li>
             <li><strong>Mirror</strong>: consumes the item and logs Mirror use (no automatic target/effect).</li>
             <li><strong>Skip Turn</strong>: use it on your own turn to pass immediately.</li>
           </ul>
         </div>
+      </div>
+
+      <div class="setup-items-control">
+        <label class="setup-checkbox">
+          <input type="checkbox" data-lights-out-toggle />
+          <span>Lights Out (1&ndash;3 hidden cards)</span>
+        </label>
       </div>
 
       <div class="setup-themes">
@@ -216,6 +223,16 @@
       </div>
 
       <div class="modal__body settings-menu">
+        <label class="settings-toggle-row">
+          <span class="settings-row-main">
+            <span class="settings-row-icon" aria-hidden="true">?</span>
+            <span class="settings-toggle-row__text">
+              Lights Out
+              <span class="settings-toggle-row__hint">1&ndash;3 Mystery cards at a time, starting with the next cards</span>
+            </span>
+          </span>
+          <input class="settings-switch" type="checkbox" role="switch" data-lights-out-toggle>
+        </label>
         <label class="settings-toggle-row">
           <span class="settings-row-main">
             <span class="settings-row-icon" aria-hidden="true">&#10052;</span>
@@ -451,6 +468,7 @@
         <h3>Turn</h3>
         <ul>
           <li>On your turn, pick a card. One card is a Mystery (first click reveals, second click selects).</li>
+          <li><strong>Lights Out</strong> (in Tools): 1&ndash;3 of the cards are Mysteries instead of one. You can switch it on or off mid-game.</li>
           <li>Penalty Deck: first click reveals, second click confirms and ends your turn.</li>
           <li>Default penalty rule: unless a card defines a different penalty (for example, a drink amount), refusing/passing means drawing a Penalty card.</li>
           <li>Refresh Penalty flips the shown penalty back down without ending your turn.</li>
@@ -466,7 +484,7 @@
           <li>Use items on your own turn. <strong>Immunity</strong> can be used anytime.</li>
           <li><strong>Shield</strong>: blocks your next penalty.</li>
           <li><strong>Immunity</strong>: consumes the item with no automatic game logic (manual resolution only).</li>
-          <li><strong>Reveal Free</strong>: reveals the current Mystery card (if one is hidden).</li>
+          <li><strong>Reveal Free</strong>: reveals all hidden Mystery cards.</li>
           <li><strong>Mirror</strong>: consumes the item and logs Mirror use (no automatic target/effect).</li>
           <li><strong>Skip Turn</strong>: use it on your own turn to pass immediately.</li>
         </ul>

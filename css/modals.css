@@ -279,6 +279,13 @@
   overflow-wrap: anywhere;
 }
 
+.settings-toggle-row__hint {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 500;
+  opacity: 0.75;
+}
+
 .settings-switch {
   position: relative;
   width: 2.75rem;

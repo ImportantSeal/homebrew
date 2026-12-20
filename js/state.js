@@ -66,6 +66,9 @@ export function createInitialState() {
     backgroundScene: 'normal',
     reducedEffects: false,
 
+    // Lights Out mode: 1-3 Mystery cards per deal instead of one
+    lightsOut: false,
+
     // Penalty deck: 1st click reveals, 2nd click confirms (+ ends turn unless reset manually)
     penaltyConfirmArmed: false,
 
@@ -105,7 +108,7 @@ export function createInitialState() {
     currentCards: [],
     revealed: [true, true, true],
     dittoActive: [false, false, false],
-    hiddenIndex: null,
+    hiddenIndexes: [],
     redrawUsed: false,
     cardHistory: [],
     historyEntryCount: 0,
@@ -128,6 +131,7 @@ export function resetStateForNewGame(stateObj, options = {}) {
   const sourcePlayers = hasOwn('players') ? options.players : stateObj.players;
   const includeItems = hasOwn('includeItems') ? options.includeItems : stateObj.includeItems;
   const reducedEffects = hasOwn('reducedEffects') ? options.reducedEffects : stateObj.reducedEffects;
+  const lightsOut = hasOwn('lightsOut') ? options.lightsOut : stateObj.lightsOut;
   const rng = hasOwn('rng') ? options.rng : stateObj.rng;
 
   const players = Array.isArray(sourcePlayers)
@@ -141,7 +145,8 @@ export function resetStateForNewGame(stateObj, options = {}) {
   Object.assign(stateObj, freshState, {
     players,
     includeItems: Boolean(includeItems),
-    reducedEffects: Boolean(reducedEffects)
+    reducedEffects: Boolean(reducedEffects),
+    lightsOut: Boolean(lightsOut)
   });
 
   if (rng !== undefined) {

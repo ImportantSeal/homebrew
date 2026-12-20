@@ -7,7 +7,7 @@ import { createMirrorState } from '../js/logic/mirror.js';
 function createBaseState() {
   return {
     currentPlayerIndex: 0,
-    hiddenIndex: null,
+    hiddenIndexes: [],
     revealed: [true, true, true],
     currentCards: ['Card A', 'Card B', 'Card C'],
     players: [{ name: 'A', inventory: [] }],
@@ -61,7 +61,7 @@ test('useItem activates Shield and removes it from inventory', () => {
 
 test('useItem reveals hidden card with Reveal Free', () => {
   const { state, logs, counts, ui } = createHarness({
-    hiddenIndex: 1,
+    hiddenIndexes: [1],
     revealed: [true, false, true],
     players: [{ name: 'A', inventory: ['Reveal Free'] }]
   });
@@ -82,6 +82,19 @@ test('useItem reveals hidden card with Reveal Free', () => {
   assert.equal(counts.revealHiddenCardIndex, 1);
   assert.equal(counts.revealHiddenCardState, state);
   assert.ok(logs.some((line) => line.includes('Reveal Free')));
+});
+
+test('useItem Reveal Free reveals every card that is still hidden', () => {
+  const { state, counts, ui } = createHarness({
+    hiddenIndexes: [2, 0, 1],
+    revealed: [false, true, false],
+    players: [{ name: 'A', inventory: ['Reveal Free'] }]
+  });
+
+  useItem(state, 0, 0, () => {}, () => {}, () => {}, () => {}, ui);
+
+  assert.deepEqual(state.revealed, [true, true, true]);
+  assert.equal(counts.revealHiddenCard, 2);
 });
 
 test('useItem Skip Turn advances immediately for current player', () => {

@@ -289,6 +289,22 @@ export function getAudioVolumeValue() {
   return Math.min(100, Math.max(0, raw));
 }
 
+// The setup screen and Tools each have a Lights Out toggle; keep them in step.
+export function initLightsOutToggles(enabled, onChange) {
+  const toggles = Array.from(document.querySelectorAll('[data-lights-out-toggle]'));
+  const sync = (checked) => toggles.forEach((toggle) => {
+    toggle.checked = checked;
+  });
+
+  toggles.forEach((toggle) => {
+    toggle.addEventListener('change', () => {
+      sync(toggle.checked);
+      onChange(toggle.checked);
+    });
+  });
+  sync(Boolean(enabled));
+}
+
 export function bindBomburToggleChange(handler) {
   const checkbox = getEl('bombur-toggle');
   if (!checkbox || typeof handler !== 'function') return;

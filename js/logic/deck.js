@@ -18,12 +18,11 @@ function cardKey(card) {
 export function dealTurnCards(state, rng = null, hand = null) {
   if (dealTestCards(state)) return;
 
-  const { cards, hiddenIndex } = hand ?? drawTurnHand(state, rng);
+  const { cards, hiddenIndexes } = hand ?? drawTurnHand(state, rng);
   state.currentCards = cards;
   state.dittoPending = [null, null, null];
-  state.hiddenIndex = hiddenIndex;
-  state.revealed = [true, true, true];
-  state.revealed[hiddenIndex] = false;
+  state.hiddenIndexes = hiddenIndexes;
+  state.revealed = cards.map((_, index) => !hiddenIndexes.includes(index));
   state.dittoActive = [false, false, false];
 }
 
@@ -54,7 +53,22 @@ export function drawTurnHand(state, rng = null) {
     cards.push(card);
   }
 
-  return { cards, hiddenIndex: Math.floor(activeRng.nextFloat() * 3) };
+  return { cards, hiddenIndexes: pickHiddenIndexes(state, activeRng) };
+}
+
+// Lights Out odds out of 12: one Mystery card 5, two 4, three 3.
+function rollLightsOutCount(rng) {
+  const roll = rng.nextFloat() * 12;
+  if (roll < 5) return 1;
+  return roll < 9 ? 2 : 3;
+}
+
+export function pickHiddenIndexes(state, rng) {
+  const count = state?.lightsOut ? rollLightsOutCount(rng) : 1;
+  const available = [0, 1, 2];
+  return Array.from({ length: count }, () =>
+    available.splice(Math.floor(rng.nextFloat() * available.length), 1)[0]
+  );
 }
 
 function pickBaseCard(state, rng) {

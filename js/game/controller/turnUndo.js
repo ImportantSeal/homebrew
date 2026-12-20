@@ -30,7 +30,7 @@ export function createTurnUndo(state, onAvailabilityChange) {
   }
 
   function captureTurnStart() {
-    const { bags, rng: activeRng, reducedEffects, ...game } = state;
+    const { bags, rng: activeRng, reducedEffects, lightsOut, ...game } = state;
     turnStart = {
       // Clone the decks together with the hand to preserve object card identity.
       game: structuredClone({ ...game, uiLocked: false, historyLogKind: null }),

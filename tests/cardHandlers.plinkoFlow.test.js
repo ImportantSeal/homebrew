@@ -87,7 +87,7 @@ test('Plinko card keeps its player turn pending until completion and completes o
       revealed: [true],
       dittoActive: [false],
       dittoPending: [null],
-      hiddenIndex: -1,
+      hiddenIndexes: [],
       itemCards: [],
       includeItems: true,
       penaltyShown: false,
@@ -151,7 +151,7 @@ test('Ball Pit Party rolls the drop limit once before opening Plinko', () => {
       currentCards: [{ name: 'Special Card', subcategories: [card] }],
       revealed: [true],
       dittoActive: [false],
-      hiddenIndex: -1,
+      hiddenIndexes: [],
       rng: { nextFloat: () => 0.6 }
     };
     buildCard(dom.document);

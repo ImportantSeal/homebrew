@@ -52,6 +52,7 @@ import {
   bindAddPlayerForm,
   bindAudioMuteToggle,
   bindAudioVolumeChange,
+  initLightsOutToggles,
   bindBomburToggleChange,
   bindBomburMuteToggle,
   bindBomburVolumeChange,
@@ -86,6 +87,7 @@ const AUDIO_STORAGE_KEYS = {
   muted: 'homebrew.audio.muted',
   volume: 'homebrew.audio.volume'
 };
+const LIGHTS_OUT_STORAGE_KEY = 'homebrew.lightsOut';
 const BOMBUR_STORAGE_KEY = 'homebrew.bombur.enabled';
 const BOMBUR_AUDIO_STORAGE_KEYS = {
   muted: 'homebrew.bombur.audio.muted',
@@ -119,6 +121,26 @@ function saveAudioPrefs({ muted, volume }) {
   try {
     localStorage.setItem(AUDIO_STORAGE_KEYS.muted, muted ? 'true' : 'false');
     localStorage.setItem(AUDIO_STORAGE_KEYS.volume, String(clamp01(volume)));
+  } catch {
+    // Ignore persistence failures (private mode, storage disabled, etc.)
+  }
+}
+
+function loadLightsOut() {
+  if (typeof localStorage === 'undefined') return false;
+
+  try {
+    return localStorage.getItem(LIGHTS_OUT_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function saveLightsOut(enabled) {
+  if (typeof localStorage === 'undefined') return;
+
+  try {
+    localStorage.setItem(LIGHTS_OUT_STORAGE_KEY, enabled ? 'true' : 'false');
   } catch {
     // Ignore persistence failures (private mode, storage disabled, etc.)
   }
@@ -508,6 +530,12 @@ setAudioMuteState(savedAudioPrefs.muted);
 setAudioVolumeValue(savedAudioPrefs.volume * 100);
 setBomburMuteState(savedBomburAudioPrefs.muted);
 setBomburVolumeValue(savedBomburAudioPrefs.volume * 100);
+state.lightsOut = loadLightsOut();
+// Applies from the next deal, so cards already on the table stay as they are.
+initLightsOutToggles(state.lightsOut, (enabled) => {
+  state.lightsOut = enabled;
+  saveLightsOut(enabled);
+});
 let bomburEnabled = loadBomburEnabled();
 setBomburAvailability(isDvdBouncerAvailable());
 setBomburToggleState(bomburEnabled);
