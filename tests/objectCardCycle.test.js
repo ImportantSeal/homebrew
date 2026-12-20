@@ -4,7 +4,8 @@ import { createInitialState } from '../js/state.js';
 
 import {
   drawObjectSubcard,
-  getAvailableObjectParentCards
+  getAvailableObjectParentCards,
+  getObjectCardPool
 } from '../js/logic/objectCardCycle.js';
 
 function makeState() {
@@ -130,4 +131,28 @@ test('a restored cycle recognizes renamed cards, duration suffixes, and revised 
       return candidates[0];
     });
   }
+});
+
+test('whole-table turn cards only appear up to their player limit', () => {
+  const limits = {
+    'Drinking Pot': 6,
+    'High Roller': 6,
+    Mulligan: 6,
+    'Hit Me Baby One More Time': 5,
+    'Wheel Party': 8,
+    'Loaded Hot Potato': 8
+  };
+  const state = createInitialState();
+  const namesFor = (count) => {
+    state.players = Array.from({ length: count }, (_, i) => ({ name: `P${i + 1}`, inventory: [] }));
+    return new Set([state.crowdChallenge, state.special]
+      .flatMap(parent => getObjectCardPool(state, parent))
+      .map(entry => entry.name));
+  };
+
+  for (const [name, limit] of Object.entries(limits)) {
+    assert.ok(namesFor(limit).has(name), `${name} should appear with ${limit} players`);
+    assert.ok(!namesFor(limit + 1).has(name), `${name} should not appear with ${limit + 1} players`);
+  }
+  assert.ok(namesFor(20).has('Waterfall'));
 });

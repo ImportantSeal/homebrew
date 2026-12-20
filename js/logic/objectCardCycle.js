@@ -37,7 +37,10 @@ export function getObjectCardPool(state, cardData) {
   const playerCount = state?.players?.length;
   const eligible = playerCount === undefined
     ? source
-    : source.filter((entry) => (entry?.minPlayers ?? 0) <= playerCount);
+    : source.filter((entry) =>
+      (entry?.minPlayers ?? 0) <= playerCount
+      && playerCount <= (entry?.maxPlayers ?? Infinity)
+    );
   if (cardData === state?.special && !state?.includeItems) {
     return eligible.filter(entry => !isItemRelatedSpecialSubcategory(entry));
   }

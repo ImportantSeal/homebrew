@@ -893,7 +893,8 @@ export const gameData = {
         outcomes: [
           { who: "Lowest roller", kind: "drink", amount: "the pot" }
         ],
-        tool: "dice"
+        tool: "dice",
+        maxPlayers: 6
       },
       {
         name: "Share a Secret",
@@ -1216,7 +1217,8 @@ export const gameData = {
       {
         name: "Wheel Party",
         setup: "Everyone spins the wheel once and follows their own result.",
-        tool: "spin-wheel"
+        tool: "spin-wheel",
+        maxPlayers: 8
       },
       {
         name: "Mob Rule",
@@ -1319,7 +1321,8 @@ export const gameData = {
           { who: "Each player who goes over 21", kind: "drink", text: "Drink 4 and drop out" },
           { who: "Each player with the highest total of 21 or less", kind: "give", amount: 5 }
         ],
-        minPlayers: 2
+        minPlayers: 2,
+        maxPlayers: 5
       },
       {
         name: "Mulligan",
@@ -1332,7 +1335,8 @@ export const gameData = {
           { who: "Each player who rerolls", kind: "drink", amount: "1 per reroll" },
           { who: "Player with the lowest final roll", kind: "drink", amount: 4 }
         ],
-        minPlayers: 2
+        minPlayers: 2,
+        maxPlayers: 6
       },
       {
         name: "Weird Flex",
@@ -1726,7 +1730,8 @@ export const gameData = {
         tool: "roulette",
         outcomes: [
           { who: "Player who gets the bang", kind: "drink", amount: 6 }
-        ]
+        ],
+        maxPlayers: 8
       },
       {
         name: "Russian Roulette: Duel",
@@ -1993,7 +1998,8 @@ export const gameData = {
         outcomes: [
           { who: "Highest roller", kind: "give", amount: 3 },
           { who: "Lowest roller", kind: "drink", amount: 3 }
-        ]
+        ],
+        maxPlayers: 6
       },
       {
         name: "Stats Equalizer",

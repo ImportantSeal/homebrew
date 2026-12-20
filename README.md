@@ -112,6 +112,7 @@ Useful object-card fields:
 - `action: ACTION_CODES.SOMETHING`
 - `effect: { type: EFFECT_TYPES.SOMETHING, turns, needsTarget }`
 - `leaderboardTopic`
+- `minPlayers` / `maxPlayers` - the card only appears when the player count is within these limits
 
 ## Test One Card
 
