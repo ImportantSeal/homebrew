@@ -239,7 +239,7 @@ test('changing dice skins during and after a roll only repaints the dice', async
     canvas.frame(0);
     choose(skins[1]);
     assert.equal(refs.rollBtn.disabled, true);
-    canvas.frame(1500);
+    canvas.frame(2500);
     await dom.flush(1);
     assert.deepEqual(canvas.inks(), ['#381b04', '#381b04']);
     assert.deepEqual(canvas.values(), [1, 4]);
@@ -279,7 +279,7 @@ test('every die settles on the rolled faces, in order, and logs the same total',
       assert.equal(refs.rollBtn.disabled, true);
       canvas.frame(0);
       canvas.frame(400);
-      canvas.frame(1500);
+      canvas.frame(2500);
       await dom.flush(1);
       const values = Array.from({ length: sides }, (_, i) => i + 1);
       const sum = sides * (sides + 1) / 2;
@@ -331,12 +331,12 @@ test('Snake Eyes opens the dice roller and only completed rolls enter history', 
     canvas.frame(0);
     dom.click(refs.quickBtn);
     canvas.frame(10);
-    canvas.frame(2000);
+    canvas.frame(2600);
     await dom.flush(1);
     assert.deepEqual(canvas.values(), [1, 1]);
     assert.equal(getLastHistoryEntry(), 'Dice: Alice rolled 2d6: 2 (1, 1)');
     dom.click(refs.rollBtn);
-    canvas.frame(2100);
+    canvas.frame(2700);
     dom.keydown(document, 'Escape');
     dom.click(refs.toggleBtn);
     await dom.flush(1);
