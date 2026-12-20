@@ -172,7 +172,7 @@ function installDiceCanvas(dom) {
       upright = Math.hypot(a - 1, b, c, d - 1) < 1e-8;
     },
     fillText(text) {
-      if (area > results.at(-1).area) results[results.length - 1] = { area, text, upright };
+      if (area > results.at(-1).area) results[results.length - 1] = { area, text, upright, ink: this.fillStyle };
     }
   };
   const create = dom.document.createElement.bind(dom.document);
@@ -181,7 +181,7 @@ function installDiceCanvas(dom) {
     if (tag === 'canvas') el.getContext = () => ctx;
     return el;
   };
-  dom.window.getComputedStyle = () => ({ getPropertyValue: () => '#2e8555' });
+  dom.window.getComputedStyle = element => element.style;
   let nextFrame;
   dom.window.requestAnimationFrame = fn => { nextFrame = fn; return 1; };
   dom.window.cancelAnimationFrame = () => { nextFrame = null; };
@@ -192,9 +192,62 @@ function installDiceCanvas(dom) {
       fn(time);
     },
     values: () => results.map(({ text }) => Number(text)),
+    inks: () => results.map(({ ink }) => ink),
     allUpright: () => results.every(result => result.upright)
   };
 }
+
+test('changing dice skins during and after a roll only repaints the dice', async () => {
+  const dom = installDom();
+  try {
+    const { initDiceModal } = await importFresh('../js/ui/diceModal.js', import.meta.url);
+    const canvas = installDiceCanvas(dom);
+    buildHistoryDom(dom.document);
+    const refs = buildDiceModalDom(dom.document);
+    const state = createState();
+    const storage = new Map([['homebrew.diceSkin', 'ruby']]);
+    dom.window.localStorage = {
+      getItem: key => storage.get(key),
+      setItem: (key, value) => storage.set(key, value)
+    };
+    const skins = ['ruby', 'gold', 'pearl'].map((value, i) => {
+      const option = dom.document.createElement('input');
+      option.className = 'dice-skin';
+      option.value = value;
+      option.style.setProperty('--dice-color', ['#e33857', '#ffc440', '#e7f2ff'][i]);
+      option.style.setProperty('--dice-ink', ['#fffef9', '#381b04', '#192743'][i]);
+      refs.panel.appendChild(option);
+      return option;
+    });
+    function choose(selected) {
+      skins.forEach(option => { option.checked = option === selected; });
+      selected.dispatchEvent(new CustomEvent('change'));
+    }
+
+    let draws = 0;
+    initDiceModal({ state, rng: { nextFloat: () => draws++ / 2 } });
+    dom.click(refs.toggleBtn);
+    assert.equal(skins[0].checked, true);
+    dom.click(refs.quickBtn);
+    canvas.frame(0);
+    choose(skins[1]);
+    assert.equal(refs.rollBtn.disabled, true);
+    canvas.frame(1500);
+    await dom.flush(1);
+    assert.deepEqual(canvas.inks(), ['#381b04', '#381b04']);
+    assert.deepEqual(canvas.values(), [1, 4]);
+    choose(skins[2]);
+    assert.deepEqual(canvas.inks(), ['#192743', '#192743']);
+    assert.deepEqual(canvas.values(), [1, 4]);
+    assert.equal(storage.get('homebrew.diceSkin'), 'pearl');
+    assert.equal(draws, 2);
+    assert.equal(refs.resultEl.textContent, '2d6 -> 5 (1, 4)');
+    assert.equal(state.cardHistory.length, 1);
+    assert.equal(getLastHistoryEntry(), 'Dice: Alice rolled 2d6: 5 (1, 4)');
+  } finally {
+    dom.cleanup();
+  }
+});
 
 test('every die settles on the rolled faces, in order, and logs the same total', async () => {
   const dom = installDom();

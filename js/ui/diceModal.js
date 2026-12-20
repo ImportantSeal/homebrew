@@ -12,6 +12,42 @@ import {
 } from './diceModalHelpers.js';
 import { createDiceTray } from './diceModalRuntime.js';
 
+const SKIN_KEY = 'homebrew.diceSkin';
+
+function initDiceSkins(modal, tray) {
+  const options = Array.from(modal.querySelectorAll('.dice-skin'));
+  try {
+    const saved = window.localStorage.getItem(SKIN_KEY);
+    const match = options.find(option => option.value === saved);
+    if (match) match.checked = true;
+  } catch {
+    // Storage can be disabled. The selection still works for this page.
+  }
+
+  function applySkin() {
+    const selected = options.find(option => option.checked);
+    if (!selected) return;
+    const style = window.getComputedStyle(selected);
+    tray.setSkin({
+      name: selected.value,
+      color: style.getPropertyValue('--dice-color').trim(),
+      ink: style.getPropertyValue('--dice-ink').trim()
+    });
+  }
+
+  options.forEach(option => {
+    option.addEventListener('change', () => {
+      applySkin();
+      try {
+        window.localStorage.setItem(SKIN_KEY, option.value);
+      } catch {
+        // Keep the current selection even if it cannot be saved.
+      }
+    });
+  });
+  return applySkin;
+}
+
 function resolveReturnFocus(toggleBtn) {
   const active = document.activeElement;
   if (active instanceof HTMLElement && active !== document.body) {
@@ -39,6 +75,7 @@ export function initDiceModal({ state, rng } = {}) {
 
   const quickButtons = Array.from(document.querySelectorAll('.dice-chip'));
   const tray = createDiceTray(trayEl);
+  const applySkin = initDiceSkins(modal, tray);
   const isDiceModalOpen = () => modal.classList.contains('is-open');
   let returnFocusEl = null;
   let rollToken = 0;
@@ -62,6 +99,7 @@ export function initDiceModal({ state, rng } = {}) {
     toggleBtn.setAttribute('aria-expanded', 'true');
     lockModalScroll();
     resetDiceUI();
+    applySkin();
     if (!tray.open() && resultEl) {
       resultEl.textContent = '3D dice unavailable. Rolling uses fallback.';
     }

@@ -3,13 +3,25 @@ import { dieRotation, getDieFaces } from './diceGeometry.js';
 const labelSize = { 4: 0.78, 6: 0.82, 8: 0.67, 10: 0.48, 12: 0.51, 20: 0.39 };
 
 function drawDie(ctx, roll, rotate, radius) {
-  const { faces, color, ink } = roll;
+  const { faces, skin } = roll;
+  const { name, color, ink } = skin;
   const sides = faces.length;
   const fontSize = radius * labelSize[sides];
   const finish = ctx.createLinearGradient(-radius, -radius, radius, radius);
-  finish.addColorStop(0, 'rgba(255,255,255,0.28)');
-  finish.addColorStop(0.46, 'rgba(255,255,255,0)');
-  finish.addColorStop(1, 'rgba(0,5,20,0.32)');
+  const metallic = name === 'gold' || name === 'pearl';
+  if (metallic) {
+    const gold = name === 'gold';
+    finish.addColorStop(0, gold ? '#874109' : '#7395c2');
+    finish.addColorStop(0.34, gold ? '#fff7b5cf' : '#ffffffdc');
+    finish.addColorStop(0.49, gold ? '#ffbd3066' : '#b0eeff66');
+    finish.addColorStop(0.63, gold ? '#ab510938' : '#e8a4ff42');
+    finish.addColorStop(0.78, gold ? '#ffe783a8' : '#f6ffff99');
+    finish.addColorStop(1, 'rgba(0,5,20,0.32)');
+  } else {
+    finish.addColorStop(0, 'rgba(255,255,255,0.28)');
+    finish.addColorStop(0.46, 'rgba(255,255,255,0)');
+    finish.addColorStop(1, 'rgba(0,5,20,0.32)');
+  }
   ctx.font = `bold ${fontSize}px Arial, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -32,7 +44,9 @@ function drawDie(ctx, roll, rotate, radius) {
     ctx.fillStyle = `rgba(4, 12, 24, ${0.85 - 0.82 * light ** 2})`;
     ctx.fill();
     ctx.fillStyle = finish;
+    ctx.globalAlpha = metallic ? nz : 1;
     ctx.fill();
+    ctx.globalAlpha = 1;
     ctx.lineWidth = Math.max(1, radius * 0.04);
     ctx.strokeStyle = 'rgba(0, 9, 20, 0.42)';
     ctx.stroke();
@@ -111,6 +125,14 @@ function drawRoll(ctx, width, height, roll, elapsed) {
 export function createDiceTray(tray) {
   let canvas, ctx, current, frameId;
   let width, height;
+  let skin = { name: 'classic', color: '#2e8555', ink: '#fffef9' };
+
+  function setSkin(next) {
+    skin = next;
+    if (!current) return;
+    current.skin = skin;
+    if (!current.resolve) drawRoll(ctx, width, height, current, Infinity);
+  }
 
   function resize() {
     if (!ctx) return;
@@ -152,9 +174,6 @@ export function createDiceTray(tray) {
     clear();
     const faces = getDieFaces(sides);
     if (!ctx || !faces || !width || !height) return false;
-    const style = window.getComputedStyle(tray);
-    const color = style.getPropertyValue('--dice-color').trim() || '#2e8555';
-    const ink = style.getPropertyValue('--dice-ink').trim() || '#fffef9';
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const dice = values.map(value => ({
       face: faces[value - 1],
@@ -164,7 +183,7 @@ export function createDiceTray(tray) {
     }));
 
     return new Promise(resolve => {
-      current = { faces, color, ink, dice, resolve };
+      current = { faces, skin, dice, resolve };
       let start;
       function frame(now) {
         start ??= now;
@@ -187,5 +206,5 @@ export function createDiceTray(tray) {
     });
   }
 
-  return { open, roll, clear, resize };
+  return { open, roll, clear, resize, setSkin };
 }
