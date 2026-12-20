@@ -159,16 +159,20 @@ test('dice modal quick roll falls back to RNG, syncs UI fields, and logs history
 function installDiceCanvas(dom) {
   // The projected area of each label is proportional to how directly it faces us.
   const results = [];
-  let area;
+  let area, upright;
   const ctx = {
     createLinearGradient() { return { addColorStop() {} }; },
+    createRadialGradient() { return { addColorStop() {} }; },
     beginPath() {}, closePath() {}, lineTo() {}, stroke() {}, fill() {}, fillRect() {},
     save() {}, restore() {}, setTransform() {}, translate() {},
     clearRect() { results.length = 0; },
     ellipse() { results.push({ area: 0 }); },
-    transform(a, b, c, d) { area = a * d - b * c; },
+    transform(a, b, c, d) {
+      area = a * d - b * c;
+      upright = Math.hypot(a - 1, b, c, d - 1) < 1e-8;
+    },
     fillText(text) {
-      if (area > results.at(-1).area) results[results.length - 1] = { area, text };
+      if (area > results.at(-1).area) results[results.length - 1] = { area, text, upright };
     }
   };
   const create = dom.document.createElement.bind(dom.document);
@@ -187,7 +191,8 @@ function installDiceCanvas(dom) {
       nextFrame = null;
       fn(time);
     },
-    values: () => results.map(({ text }) => Number(text))
+    values: () => results.map(({ text }) => Number(text)),
+    allUpright: () => results.every(result => result.upright)
   };
 }
 
@@ -217,6 +222,7 @@ test('every die settles on the rolled faces, in order, and logs the same total',
       const sum = sides * (sides + 1) / 2;
       const detail = `${sum - 2} (${values.join(', ')}) [${sum}-2=${sum - 2}]`;
       assert.deepEqual(canvas.values(), values);
+      assert.ok(canvas.allUpright(), `d${sides} results should face straight up with upright numbers`);
       assert.equal(refs.resultEl.textContent, `${sides}d${sides}-2 -> ${detail}`);
       assert.equal(getLastHistoryEntry(), `Dice: Alice rolled ${sides}d${sides}-2: ${detail}`);
       assert.equal(refs.rollBtn.disabled, false);
