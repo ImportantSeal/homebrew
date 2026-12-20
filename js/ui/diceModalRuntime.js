@@ -67,8 +67,8 @@ function drawRoll(ctx, width, height, roll, elapsed) {
   const { radius } = motion;
   ctx.clearRect(0, 0, width, height);
 
-  motion.at(elapsed).forEach(({ x, y, z, pitch, yaw, roll: twist }, i) => {
-    const rotate = dieRotation(dice[i], pitch, yaw, twist);
+  motion.at(elapsed).forEach(({ x, y, z, scale, axes }, i) => {
+    const rotate = dieRotation(dice[i], axes);
     ctx.save();
     ctx.translate(x, y);
     // From above, height changes the apparent size and the shadow's offset.
@@ -80,7 +80,8 @@ function drawRoll(ctx, width, height, roll, elapsed) {
     ctx.ellipse(offset, offset, radius, radius, 0, 0, 2 * Math.PI);
     ctx.fillStyle = shadow;
     ctx.fill();
-    drawDie(ctx, roll, rotate, radius * (1 + 0.065 * z), pitch + yaw + twist);
+    const sheen = 3 * (axes[0][2] - axes[1][2] + axes[1][0]);
+    drawDie(ctx, roll, rotate, radius * scale, sheen);
     ctx.restore();
   });
 }
@@ -108,7 +109,7 @@ export function createDiceTray(tray) {
     canvas.height = Math.round(height * scale);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     if (!width || !height) return;
-    if (changed && current) current.motion = simulateThrow(width, height, current.launches);
+    if (changed && current) current.motion = simulateThrow(width, height, current.launches, current.faces.length);
     if (current) drawRoll(ctx, width, height, current, current.elapsed);
   }
 
@@ -144,7 +145,7 @@ export function createDiceTray(tray) {
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const dice = values.map(value => faces[value - 1]);
     const launches = values.map(() => createLaunch());
-    const motion = simulateThrow(width, height, launches);
+    const motion = simulateThrow(width, height, launches, sides);
 
     return new Promise(resolve => {
       current = { faces, skin, dice, launches, motion, resolve, elapsed: reducedMotion ? Infinity : 0 };

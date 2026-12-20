@@ -92,17 +92,63 @@ export function getDieFaces(sides) {
   return faces;
 }
 
-// Express a point in the result face's coordinate system, then tumble the die.
-// At the end of the throw the selected number is upright, facing the viewer.
-export function dieRotation(face, pitch, yaw, roll) {
-  const cx = Math.cos(pitch), sx = Math.sin(pitch);
-  const cy = Math.cos(yaw), sy = Math.sin(yaw);
-  const cz = Math.cos(roll), sz = Math.sin(roll);
-  return v => {
-    const x = dot(face.right, v), y = dot(face.down, v), z = dot(face.normal, v);
-    const y1 = cx * y - sx * z;
-    const z1 = sx * y + cx * z;
-    const x2 = cy * x + sy * z1;
-    return [cz * x2 - sz * y1, sz * x2 + cz * y1, cy * z1 - sy * x];
-  };
+// Each row of an orientation maps a local vector to one camera axis.
+export function project(axes, v) {
+  return [dot(axes[0], v), dot(axes[1], v), dot(axes[2], v)];
+}
+
+export function dieRotation(face, axes) {
+  const local = [face.right, face.down, face.normal];
+  return v => project(axes, project(local, v));
+}
+
+export function relativeRotation(axes, rest) {
+  return axes.map(axis => project(rest, axis));
+}
+
+// Integrate a world-space angular velocity using Rodrigues' rotation formula.
+export function spin(axes, wx, wy, wz, dt) {
+  const speed = Math.hypot(wx, wy, wz);
+  if (!speed) return axes;
+  const x = wx / speed, y = wy / speed, z = wz / speed;
+  const c = Math.cos(speed * dt), s = Math.sin(speed * dt), t = 1 - c;
+  const combine = (a, b, d) => [
+    a * axes[0][0] + b * axes[1][0] + d * axes[2][0],
+    a * axes[0][1] + b * axes[1][1] + d * axes[2][1],
+    a * axes[0][2] + b * axes[1][2] + d * axes[2][2]
+  ];
+  return [
+    combine(c + t * x * x, t * x * y - s * z, t * x * z + s * y),
+    combine(t * x * y + s * z, c + t * y * y, t * y * z - s * x),
+    combine(t * x * z - s * y, t * y * z + s * x, c + t * z * z)
+  ];
+}
+
+// Pick the nearest equivalent orientation before assigning the sampled labels.
+// Polygonal faces have rotational symmetry, the kites on a d10 do not.
+export function restingOrientations(faces) {
+  const order = faces.length === 10 ? 1 : faces[0].corners.length;
+  return faces.flatMap(face => Array.from({ length: order }, (_, i) =>
+    spin([face.right, face.down, face.normal], 0, 0, 1, i * 2 * Math.PI / order)
+  ));
+}
+
+export function nearestRest(axes, options) {
+  let best, max = -Infinity;
+  for (const candidate of options) {
+    const score = dot(axes[0], candidate[0]) + dot(axes[1], candidate[1]) + dot(axes[2], candidate[2]);
+    if (score > max) {
+      best = candidate;
+      max = score;
+    }
+  }
+  return best;
+}
+
+export function settle(axes, rest, weight) {
+  if (weight >= 1) return rest;
+  const blend = i => axes[i].map((n, j) => n + (rest[i][j] - n) * weight);
+  const normal = unit(blend(2));
+  const down = unit(cross(normal, blend(0)));
+  return [cross(down, normal), down, normal];
 }
