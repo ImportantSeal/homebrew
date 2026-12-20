@@ -229,6 +229,7 @@ test('changing dice skins during and after a roll only repaints the dice', async
     dom.click(refs.toggleBtn);
     assert.equal(skins[0].checked, true);
     dom.click(refs.quickBtn);
+    assert.equal(canvas.values().length, 2, 'dice appear before the first animation frame');
     canvas.frame(0);
     choose(skins[1]);
     assert.equal(refs.rollBtn.disabled, true);

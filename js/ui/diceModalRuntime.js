@@ -1,4 +1,5 @@
 import { dieRotation, getDieFaces } from './diceGeometry.js';
+import { createLaunch, simulateThrow } from './dicePhysics.js';
 
 const labelSize = { 4: 0.78, 6: 0.82, 8: 0.67, 10: 0.48, 12: 0.51, 20: 0.39 };
 
@@ -71,53 +72,25 @@ function drawDie(ctx, roll, rotate, radius) {
   });
 }
 
-function layout(width, height, count) {
-  let size = 0, columns = 1;
-  for (let n = 1; n <= count; n++) {
-    const available = Math.min(width / n, height / Math.ceil(count / n));
-    if (available > size) {
-      size = available;
-      columns = n;
-    }
-  }
-  size = Math.min(size, 220);
-  return { size, columns, rows: Math.ceil(count / columns) };
-}
-
 function drawRoll(ctx, width, height, roll, elapsed) {
-  const { dice } = roll;
-  const { size, columns, rows } = layout(width, height, dice.length);
-  // Leave room to tumble while keeping crowded rolls legible on small screens.
-  const radius = Math.min(size * 0.43, Math.max(34, size * 0.36));
-  const margin = radius * 1.15;
+  const { motion, dice } = roll;
+  const { radius } = motion;
   ctx.clearRect(0, 0, width, height);
 
-  dice.forEach((die, i) => {
-    const row = Math.floor(i / columns);
-    const inRow = Math.min(columns, dice.length - row * columns);
-    const targetX = width / 2 + size * (i % columns - (inRow - 1) / 2);
-    const targetY = height / 2 + size * (row - (rows - 1) / 2);
-    const t = Math.min(1, elapsed / die.duration);
-    const remaining = (1 - t) ** 2;
-    const bounce = Math.abs(Math.sin(Math.PI * 3 * t)) * remaining;
-    const startX = margin + die.start * (width - 2 * margin);
-    const x = targetX + (startX - targetX) * remaining;
-    const y = targetY + (margin - targetY) * remaining ** 2;
-    // Zero rotation aligns the result face with the overhead camera.
-    const rotate = dieRotation(die.face, 12 * remaining, die.spin * remaining, 4 * remaining);
-
+  motion.at(elapsed).forEach(({ x, y, z, pitch, yaw, roll: twist }, i) => {
+    const rotate = dieRotation(dice[i], pitch, yaw, twist);
     ctx.save();
     ctx.translate(x, y);
     // From above, height changes the apparent size and the shadow's offset.
-    const offset = radius * (0.08 + 0.5 * bounce);
+    const offset = radius * (0.08 + 0.5 * z);
     const shadow = ctx.createRadialGradient(offset, offset, radius * 0.45, offset, offset, radius);
-    shadow.addColorStop(0, `rgba(0, 0, 0, ${0.46 - 0.4 * bounce})`);
+    shadow.addColorStop(0, `rgba(0, 0, 0, ${0.46 - 0.4 * z})`);
     shadow.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.beginPath();
     ctx.ellipse(offset, offset, radius, radius, 0, 0, 2 * Math.PI);
     ctx.fillStyle = shadow;
     ctx.fill();
-    drawDie(ctx, roll, rotate, radius * (1 + 0.18 * bounce));
+    drawDie(ctx, roll, rotate, radius * (1 + 0.065 * z));
     ctx.restore();
   });
 }
@@ -137,12 +110,16 @@ export function createDiceTray(tray) {
   function resize() {
     if (!ctx) return;
     const scale = Math.min(window.devicePixelRatio || 1, 2);
+    const changed = width !== tray.clientWidth || height !== tray.clientHeight;
+    if (!changed && canvas.width === Math.round(width * scale) && canvas.height === Math.round(height * scale)) return;
     width = tray.clientWidth;
     height = tray.clientHeight;
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    if (current && !current.resolve) drawRoll(ctx, width, height, current, Infinity);
+    if (!width || !height) return;
+    if (changed && current) current.motion = simulateThrow(width, height, current.launches);
+    if (current) drawRoll(ctx, width, height, current, current.elapsed);
   }
 
   function open() {
@@ -175,22 +152,21 @@ export function createDiceTray(tray) {
     const faces = getDieFaces(sides);
     if (!ctx || !faces || !width || !height) return false;
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const dice = values.map(value => ({
-      face: faces[value - 1],
-      start: Math.random(),
-      spin: (Math.random() - 0.5) * 22,
-      duration: 1150 + Math.random() * 300
-    }));
+    const dice = values.map(value => faces[value - 1]);
+    const launches = values.map(() => createLaunch());
+    const motion = simulateThrow(width, height, launches);
 
     return new Promise(resolve => {
-      current = { faces, skin, dice, resolve };
+      current = { faces, skin, dice, launches, motion, resolve, elapsed: reducedMotion ? Infinity : 0 };
       let start;
       function frame(now) {
-        start ??= now;
-        const elapsed = reducedMotion ? Infinity : now - start;
+        if (now !== undefined) {
+          start ??= now;
+          current.elapsed = now - start;
+        }
         try {
-          drawRoll(ctx, width, height, current, elapsed);
-          if (dice.some(die => elapsed < die.duration)) {
+          drawRoll(ctx, width, height, current, current.elapsed);
+          if (current.elapsed < current.motion.duration) {
             frameId = window.requestAnimationFrame(frame);
             return;
           }
@@ -202,7 +178,8 @@ export function createDiceTray(tray) {
           clear();
         }
       }
-      frameId = window.requestAnimationFrame(frame);
+      // Paint immediately, then use the browser's animation clock.
+      frame();
     });
   }
 
