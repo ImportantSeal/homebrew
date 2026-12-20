@@ -73,7 +73,9 @@ function layout(width, height, count) {
 function drawRoll(ctx, width, height, roll, elapsed) {
   const { dice, faces } = roll;
   const { size, columns, rows } = layout(width, height, dice.length);
-  const radius = size * 0.43;
+  // Leave room to tumble while keeping crowded rolls legible on small screens.
+  const radius = Math.min(size * 0.43, Math.max(34, size * 0.36));
+  const margin = radius * 1.15;
   ctx.clearRect(0, 0, width, height);
 
   dice.forEach((die, i) => {
@@ -84,8 +86,10 @@ function drawRoll(ctx, width, height, roll, elapsed) {
     const t = Math.min(1, elapsed / die.duration);
     const remaining = (1 - t) ** 2;
     const bounce = Math.abs(Math.sin(Math.PI * 3 * t)) * remaining;
-    const x = targetX + (die.start * width - targetX) * remaining;
-    const y = targetY - (targetY + radius) * remaining ** 2;
+    const startX = margin + die.start * (width - 2 * margin);
+    const x = targetX + (startX - targetX) * remaining;
+    const y = targetY + (margin - targetY) * remaining ** 2;
+    const lift = Math.min(radius * 1.6, y - margin) * bounce;
     const pitch = faces.length === 4 ? 0.58 : faces.length === 6 ? 0.36 : 0.12;
     const yaw = faces.length === 6 ? -0.38 : -0.09;
     const rotate = dieRotation(die.face, pitch + 12 * remaining, yaw + die.spin * remaining, die.twist + 4 * remaining);
@@ -96,7 +100,7 @@ function drawRoll(ctx, width, height, roll, elapsed) {
     ctx.ellipse(0, radius * 0.59, radius * 0.8, radius * 0.31, 0, 0, 2 * Math.PI);
     ctx.fillStyle = `rgba(0, 0, 0, ${0.38 - 0.3 * bounce})`;
     ctx.fill();
-    ctx.translate(0, -radius * 1.6 * bounce);
+    ctx.translate(0, -lift);
     drawDie(ctx, roll, rotate, radius * (1 + 0.18 * bounce));
     ctx.restore();
   });
@@ -155,7 +159,7 @@ export function createDiceTray(tray) {
       start: Math.random(),
       spin: (Math.random() - 0.5) * 22,
       twist: (Math.random() - 0.5) * 0.32,
-      duration: 850 + Math.random() * 300
+      duration: 1150 + Math.random() * 300
     }));
 
     return new Promise(resolve => {
