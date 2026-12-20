@@ -2,6 +2,19 @@
 <html lang="fi" data-theme="christmas">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/@3d-dice/dice-box@1.1.4/dist/;
+    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+    font-src 'self' https://fonts.gstatic.com;
+    img-src 'self' data: blob: https://cdn.jsdelivr.net/npm/@3d-dice/dice-box@1.1.4/dist/;
+    connect-src 'self' https://api.github.com https://cdn.jsdelivr.net/npm/@3d-dice/dice-box@1.1.4/dist/;
+    worker-src 'self' blob: https://cdn.jsdelivr.net/npm/@3d-dice/dice-box@1.1.4/dist/;
+    object-src 'none';
+    frame-src 'none';
+    base-uri 'none';
+    form-action 'self';
+  ">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Homebrew Beta</title>
   <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
