@@ -1,11 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { installDom } from './domHarness.js';
 import { createInitialState } from '../js/state.js';
 import { createPlainCardFlow } from '../js/game/controller/cardHandlers/plainCardFlow.js';
-import { createPenaltyGroupQueueFlow } from '../js/game/controller/cardHandlers/penaltyFlowGroupQueue.js';
+import { createPenaltyFlow } from '../js/game/controller/cardHandlers/penaltyFlow.js';
 import { queueManualPenaltyDrawForPlayers } from '../js/game/controller/helpers.js';
 import { getPlainCardSpec } from '../js/logic/cardSchema.js';
+import { hidePenaltyCard, rollPenaltyCard } from '../js/logic/penalty.js';
+import { _resetUiCacheForDebug } from '../js/ui/uiFacade.js';
 import {
   DITTO_CHANCE,
   DRAW_TWISTS,
@@ -157,37 +160,130 @@ test('Draw a Penalty Card is not blessed on the card pick', () => {
   assert.equal(counts.nextPlayer, 0);
 });
 
-test('Everybody Penalty: a blessed player skips their penalty, the rest still roll', () => {
+function createGroupPenaltyHarness(t, { savedIndexes = [], shieldIndexes = [] } = {}) {
+  const dom = installDom();
+  // Finish the penalty flash timers before the DOM goes away.
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  t.after(() => {
+    t.mock.timers.tick(1000);
+    _resetUiCacheForDebug();
+    dom.cleanup();
+  });
+
   const state = createInitialState();
   state.players = createPlayers(3);
+  shieldIndexes.forEach((idx) => { state.players[idx].shield = true; });
   state.currentPlayerIndex = 1;
-  const rolls = [0.99, 0.1, 0.1];
-  state.rng = { nextFloat: () => rolls.shift() ?? 0.1 };
+  // Every player's step starts with the Savior roll, everything else rolls low.
+  state.rng = { nextFloat: () => (
+    !state.penaltyShown && savedIndexes.includes(state.penaltyGroup?.cursor) ? SAVIOR_ROLL : 0.1
+  ) };
 
   const rolled = [];
-  const saviorCalls = [];
-  const flow = createPenaltyGroupQueueFlow({
+  const saved = [];
+  const screens = [];
+  const counts = { nextPlayer: 0 };
+  const pendingUnlocks = [];
+  const flow = createPenaltyFlow({
     state,
+    timing: { PENALTY_UNLOCK_MS: 0 },
     log: () => {},
+    currentPlayer: () => state.players[state.currentPlayerIndex],
     playerName: (idx) => state.players[idx]?.name,
-    syncBackgroundScene: () => {},
-    rollPenaltyCard: (_state, _log, _source, _apply, opts) => {
-      rolled.push(opts.targetPlayerIndex);
-      state.penaltyShown = true;
-    },
+    nextPlayer: () => { counts.nextPlayer += 1; },
+    lockUI: () => { state.uiLocked = true; },
+    unlockUI: () => { state.uiLocked = false; },
+    unlockAfter: () => pendingUnlocks.push(() => { state.uiLocked = false; }),
+    renderEffectsPanel: () => {},
+    resetCards: () => {},
+    openActionScreen: (title, message, options) => screens.push({ title, note: options.card.note }),
     applyDrinkEvent: () => {},
-    openActionScreen: () => {},
-    onSaviorTriggered: (info) => saviorCalls.push(info)
+    rollPenaltyCard: (...args) => {
+      rollPenaltyCard(...args);
+      if (state.penaltyShown) rolled.push(state.penaltyRollPlayerIndex);
+    },
+    hidePenaltyCard,
+    syncBackgroundScene: () => {},
+    onSaviorTriggered: ({ playerIndex }) => saved.push(playerIndex)
   });
 
   queueManualPenaltyDrawForPlayers(state, () => {}, [0, 1, 2], 1, 'Everybody takes a Penalty card.');
+  const tap = () => flow.onPenaltyDeckClick();
+  const settle = () => pendingUnlocks.splice(0).forEach((unlock) => unlock());
+  const click = () => { tap(); settle(); };
+  return { state, rolled, saved, screens, counts, tap, settle, click };
+}
+
+test('Everybody Penalty: Savior stops before the next player so their penalty is not skipped', (t) => {
+  const { state, rolled, saved, screens, counts, click } = createGroupPenaltyHarness(t, { savedIndexes: [0] });
+
+  click();
+  assert.deepEqual(saved, [0]);
+  assert.deepEqual(screens, [{ title: 'Savior', note: 'B rolls next.' }]);
+  assert.deepEqual(rolled, [], 'the next penalty must not be rolled behind the Savior popup');
   assert.equal(isGroupPenaltyPending(state), true);
-
-  const step = flow.rollNextGroupPenaltyInQueue();
-
-  assert.deepEqual(step, { done: false, shown: true });
-  assert.deepEqual(saviorCalls.map((call) => call.playerIndex), [0]);
-  assert.deepEqual(rolled, [1]);
   assert.equal(state.penaltyGroup.cursor, 1);
   assert.equal(state.penaltyGroup.originPlayerIndex, 1);
+
+  click();
+  assert.deepEqual(rolled, [1]);
+  assert.equal(state.penaltyShown, true);
+
+  click();
+  click();
+  assert.deepEqual(rolled, [1, 2]);
+  assert.equal(counts.nextPlayer, 0);
+
+  click();
+  assert.equal(counts.nextPlayer, 1);
+  assert.equal(state.penaltyGroup, null);
+  assert.equal(state.currentPlayerIndex, 1);
+});
+
+test('Everybody Penalty: every blessed player gets their own Savior popup', (t) => {
+  const { state, rolled, saved, screens, counts, click } = createGroupPenaltyHarness(t, { savedIndexes: [0, 1, 2] });
+
+  click();
+  assert.deepEqual(saved, [0]);
+  click();
+  assert.deepEqual(saved, [0, 1]);
+  assert.equal(counts.nextPlayer, 0);
+  click();
+  assert.deepEqual(saved, [0, 1, 2]);
+  assert.deepEqual(screens.map(({ note }) => note), [
+    'B rolls next.',
+    'C rolls next.',
+    'That was the last Penalty card.'
+  ]);
+  assert.deepEqual(rolled, []);
+  assert.equal(counts.nextPlayer, 1);
+  assert.equal(state.penaltyGroup, null);
+  assert.equal(state.uiLocked, false);
+});
+
+test('Everybody Penalty: Shield uses up only its own player\'s step', (t) => {
+  const { state, rolled, click } = createGroupPenaltyHarness(t, { shieldIndexes: [0] });
+
+  click();
+  assert.equal(state.players[0].shield, undefined);
+  assert.deepEqual(rolled, []);
+  assert.equal(isGroupPenaltyPending(state), true);
+  click();
+  assert.deepEqual(rolled, [1]);
+});
+
+test('Everybody Penalty: a double tap on confirm does not roll the next player', (t) => {
+  const { state, rolled, tap, settle, click } = createGroupPenaltyHarness(t);
+
+  click();
+  assert.deepEqual(rolled, [0]);
+  tap();
+  tap();
+  assert.deepEqual(rolled, [0]);
+  assert.equal(state.penaltyShown, false);
+  assert.equal(isGroupPenaltyPending(state), true);
+
+  settle();
+  click();
+  assert.deepEqual(rolled, [0, 1]);
 });

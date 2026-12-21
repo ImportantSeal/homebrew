@@ -1,8 +1,7 @@
 import {
   FLOW_TRANSITIONS,
   PENALTY_SOURCES,
-  transitionFlow,
-  isGroupPenaltyPending
+  transitionFlow
 } from '../../../logic/flowMachine.js';
 import { DRAW_TWISTS, rollsGroupPenaltySavior } from '../../../logic/savior.js';
 import { resolveRng } from '../../../utils/rng.js';
@@ -31,9 +30,11 @@ export function createPenaltyGroupQueueFlow({
     return rollsGroupPenaltySavior(roll);
   }
 
-  function blessPlayer(targetIndex) {
+  function announceSavior(targetIndex, nextTargetIndex) {
     const name = playerName(targetIndex);
-    log(`Savior! ${name} is saved and skips their Penalty card.`, { kind: 'savior' });
+    const nextStep = Number.isInteger(nextTargetIndex)
+      ? `${playerName(nextTargetIndex)} rolls next.`
+      : 'That was the last Penalty card.';
 
     if (typeof onSaviorTriggered === 'function') {
       onSaviorTriggered({ playerIndex: targetIndex, everybody: false, cardData: 'Penalty Card' });
@@ -41,14 +42,14 @@ export function createPenaltyGroupQueueFlow({
     if (typeof openActionScreen === 'function') {
       openActionScreen(
         'Savior',
-        `An angel descends! ${name} is saved and does not have to take a Penalty card. Everybody else still takes theirs.`,
+        `An angel descends! ${name} is saved and does not have to take a Penalty card. ${nextStep}`,
         {
           variant: 'savior',
           closeLabel: 'Amen',
           card: {
             setup: 'An angel descends!',
             outcomes: [{ who: name, text: 'Skips their Penalty card' }],
-            note: 'Everybody else still takes theirs.'
+            note: nextStep
           }
         }
       );
@@ -71,8 +72,7 @@ export function createPenaltyGroupQueueFlow({
     return null;
   }
 
-  function advanceGroupPenaltyQueue(options = {}) {
-    const announceNext = options.announceNext !== false;
+  function advanceGroupPenaltyQueue() {
     const group = state.penaltyGroup;
     if (!group?.active || !Array.isArray(group.queue)) {
       state.penaltyGroup = null;
@@ -89,10 +89,7 @@ export function createPenaltyGroupQueueFlow({
         cursor: group.cursor,
         originPlayerIndex: group.originPlayerIndex
       });
-      if (announceNext) {
-        const nextName = playerName(nextTargetIndex);
-        log(`Group penalty: ${nextName} rolls next. Click the Penalty Deck to continue.`);
-      }
+      log(`Group penalty: ${playerName(nextTargetIndex)} rolls next. Click the Penalty Deck to continue.`);
       syncBackgroundScene(state);
       return false;
     }
@@ -109,36 +106,28 @@ export function createPenaltyGroupQueueFlow({
     return true;
   }
 
+  // Resolves exactly one queued player per call. A Savior or Shield uses up only
+  // that player's step, so the next penalty is never rolled unseen.
   function rollNextGroupPenaltyInQueue() {
-    while (!state.penaltyShown && isGroupPenaltyPending(state)) {
-      const targetIndex = currentGroupPenaltyTargetIndex();
-      if (!Number.isInteger(targetIndex)) {
-        const done = advanceGroupPenaltyQueue({ announceNext: false });
-        if (done) return { done: true, shown: false };
-        continue;
-      }
-
-      // Savior: this player skips their own penalty, the rest of the queue continues.
-      if (rollGroupPenaltySavior()) {
-        blessPlayer(targetIndex);
-        // Same path as a Shield block: leave pending, then queue the next player.
-        clearGroupPending(state);
-        const done = advanceGroupPenaltyQueue({ announceNext: false });
-        if (done) return { done: true, shown: false };
-        continue;
-      }
-
-      rollPenaltyCard(state, log, PENALTY_SOURCES.GROUP, applyDrinkEvent, { targetPlayerIndex: targetIndex });
-      if (state.penaltyShown) {
-        return { done: false, shown: true };
-      }
-
-      // Shield blocked -> advance and keep going in the same click.
-      const done = advanceGroupPenaltyQueue({ announceNext: false });
-      if (done) return { done: true, shown: false };
+    const targetIndex = currentGroupPenaltyTargetIndex();
+    if (!Number.isInteger(targetIndex)) {
+      return { done: advanceGroupPenaltyQueue(), shown: false };
     }
 
-    return { done: !isGroupPenaltyPending(state), shown: state.penaltyShown };
+    if (rollGroupPenaltySavior()) {
+      log(`Savior! ${playerName(targetIndex)} is saved and skips their Penalty card.`, { kind: 'savior' });
+      // Leave pending first, the same way a Shield block does.
+      clearGroupPending(state);
+      const done = advanceGroupPenaltyQueue();
+      announceSavior(targetIndex, currentGroupPenaltyTargetIndex());
+      return { done, shown: false };
+    }
+
+    rollPenaltyCard(state, log, PENALTY_SOURCES.GROUP, applyDrinkEvent, { targetPlayerIndex: targetIndex });
+    if (state.penaltyShown) return { done: false, shown: true };
+
+    // Shield blocked the penalty.
+    return { done: advanceGroupPenaltyQueue(), shown: false };
   }
 
   return {

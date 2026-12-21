@@ -153,11 +153,7 @@ export function createPenaltyFlow({
         return;
       }
 
-      if (groupStep.shown) {
-        unlockAfter(timing.PENALTY_UNLOCK_MS);
-      } else {
-        unlockUI();
-      }
+      unlockAfter(timing.PENALTY_UNLOCK_MS);
       renderEffectsPanel();
       return;
     }
@@ -170,26 +166,14 @@ export function createPenaltyFlow({
       hidePenaltyCard(state);
 
       if (sourceIsGroup) {
-        const done = penaltyGroupQueueFlow.advanceGroupPenaltyQueue({ announceNext: false });
+        // Confirming only closes this player's penalty. The next player rolls with
+        // their own click, and the short lock keeps a double tap from doing both.
+        const done = penaltyGroupQueueFlow.advanceGroupPenaltyQueue();
         if (done) {
           nextPlayer();
           unlockUI();
-          renderEffectsPanel();
-          return;
-        }
-
-        const groupStep = penaltyGroupQueueFlow.rollNextGroupPenaltyInQueue();
-        if (groupStep.done) {
-          nextPlayer();
-          unlockUI();
-          renderEffectsPanel();
-          return;
-        }
-
-        if (groupStep.shown) {
-          unlockAfter(timing.PENALTY_UNLOCK_MS);
         } else {
-          unlockUI();
+          unlockAfter(timing.PENALTY_UNLOCK_MS);
         }
         renderEffectsPanel();
         return;

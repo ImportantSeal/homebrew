@@ -139,6 +139,7 @@ test('Redraw keeps its penalty on the deck after dealing a new hand', async () =
 test('group penalty rolls the next queued player and waits for confirmation', () => {
   const rollCalls = [];
   const { state, counts, flow } = createHarness({
+    rng: { nextFloat: () => 0.5 }, // Never a Savior roll.
     penaltyShown: false,
     penaltyConfirmArmed: false,
     penaltySource: 'group_pending',
