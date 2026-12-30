@@ -1,6 +1,7 @@
 // Popup content for game notices about timed effects (start after a target pick, and end).
 import { EFFECT_TYPES } from '../../logic/actionEffectRegistry.js';
 import { getEffectTitle } from '../../logic/effectNames.js';
+import { pressureCookerPot } from '../../logic/effects.js';
 import { effectAppliesTo, effectDescription } from '../../ui/statusEffects.js';
 
 /** Popup card for an effect that has just started, with the chosen players named. */
@@ -23,8 +24,8 @@ export function buildEffectEndNotice(state, effect, lastPlayerIndex) {
     return {
       title,
       card: {
-        setup: 'Time is up.',
-        outcomes: [{ condition: 'If the pot is still closed', who: lastPlayer, kind: 'drink', amount: 'the pot' }]
+        setup: 'Nobody opened the pot in time.',
+        outcomes: [{ who: lastPlayer, kind: 'drink', amount: pressureCookerPot(effect) }]
       }
     };
   }

@@ -1,6 +1,7 @@
 import { renderStatusEffects } from '../../ui/statusEffects.js';
 import { EFFECT_TYPES } from '../../logic/actionEffectRegistry.js';
-import { adjustBankTotal } from '../../logic/effects.js';
+import { applyDrinkEvent, applyGiveEvent, pressureCookerPot } from '../../logic/effects.js';
+import { openSingleCoinFlip } from '../../ui/coinFlipModal.js';
 
 import { effectLabelForLog } from './helpers.js';
 
@@ -9,13 +10,29 @@ export function createEffectsPanelController({ state, log, playerName, onManualC
     renderStatusEffects(state, {
       onRemoveEffect: handleManualEffectRemoval,
       onRemoveStatus: handleManualStatusRemoval,
-      onAdjustBank: handleBankAdjust
+      onOpenPot: handleOpenPot
     });
   }
 
-  function handleBankAdjust({ effect, delta }) {
-    const bank = (state.effects || []).find(e => e && e.id === effect?.id);
-    if (bank && adjustBankTotal(bank, delta)) renderEffectsPanel();
+  function handleOpenPot(effect) {
+    const index = state.currentPlayerIndex;
+    if (effect.justActivated || !state.effects.includes(effect) || !state.players[index]) return;
+    const name = playerName(index);
+    const amount = pressureCookerPot(effect);
+    openSingleCoinFlip(state, (side) => {
+      onManualChange?.();
+      state.effects = state.effects.filter(entry => entry !== effect);
+      let result;
+      if (side === 'heads') {
+        result = `Give ${amount}`;
+        log(`${name}: ${result} (Pressure Cooker, Heads)`);
+        applyGiveEvent(state, index, amount, log);
+      } else {
+        result = applyDrinkEvent(state, index, amount, 'Pressure Cooker, Tails', log).label;
+      }
+      renderEffectsPanel();
+      return `${name}: ${result}`;
+    });
   }
 
   function handleManualEffectRemoval({ effect, label }) {

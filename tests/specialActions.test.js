@@ -265,7 +265,11 @@ test('Trickle Down enters the draw pool when three players are present', () => {
 test('Skip the Line pays compensation and skips exactly one turn', () => {
   const state = createState();
   const { log } = createLogCollector();
-  const { choice } = runSpecialAction('SKIP_THE_LINE', createContext(state, log));
+  const { choice, card } = runSpecialAction('SKIP_THE_LINE', createContext(state, log));
+  const skipped = state.players[1].name;
+  assert.ok(card.setup.startsWith(skipped + ' skips'));
+  assert.equal(card.outcomes[0].who, skipped);
+  assert.equal(choice.options[0].label, `Skip ${skipped}'s turn`);
   assert.equal(runChoice(choice, 'skip', state, log).endTurn, true);
   assert.equal(getStatsSnapshot(state)[1].drinksGiven, 16);
   advanceTurnOrder(state, log);

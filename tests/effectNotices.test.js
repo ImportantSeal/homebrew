@@ -35,11 +35,11 @@ test('effect end notice names who the effect applied to', () => {
 test('Pressure Cooker end notice names the player on the last turn', () => {
   const state = { players: players() };
   const effect = createEffect(EFFECT_TYPES.PRESSURE_COOKER, 7);
+  effect.remainingTurns = 0;
 
   const { title, card } = buildEffectEndNotice(state, effect, 2);
   assert.equal(title, 'Pressure Cooker');
-  assert.equal(card.outcomes[0].condition, 'If the pot is still closed');
-  assert.deepEqual(card.outcomes.map(getCardOutcomeLabel), ['Cid · Drink the pot']);
+  assert.deepEqual(card.outcomes.map(getCardOutcomeLabel), ['Cid · Drink 7']);
 });
 
 test('tickEffects returns the effects that ran out', () => {
@@ -122,5 +122,5 @@ test('an effect that runs out at the end of a turn opens an Effect Ended popup',
   assert.equal(title.textContent, 'Pressure Cooker');
   assert.equal(badges.textContent, 'Effect Ended');
   const rows = [...message.querySelectorAll('.card-action__outcome-chip')].map((row) => row.textContent);
-  assert.deepEqual(rows, ['Bob · Drink the pot']);
+  assert.deepEqual(rows, ['Bob · Drink 7']);
 });

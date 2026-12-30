@@ -50,13 +50,17 @@ function handleSkipTheLine(context) {
   const title = 'Skip the Line';
   const next = nextRegularPlayerIndex(context.state);
   const player = context.state.players[next];
-  return choose(title, `${player.name} skips their next turn and gives 16 as compensation.`, [
-    option('skip', 'Skip the next turn', (ctx) => {
-      player.skipNextTurn = true;
-      give(ctx, next, 16, title);
-      return { endTurn: true };
-    })
-  ]);
+  const setup = `${player.name} skips their next turn. As compensation, ${player.name} gets to give 16 drinks now.`;
+  return {
+    card: { setup, outcomes: [{ who: player.name, kind: 'give', amount: 16 }] },
+    ...choose(title, setup, [
+      option('skip', `Skip ${player.name}'s turn`, (ctx) => {
+        player.skipNextTurn = true;
+        give(ctx, next, 16, title);
+        return { endTurn: true };
+      })
+    ])
+  };
 }
 
 function handleCardSwap(context) {

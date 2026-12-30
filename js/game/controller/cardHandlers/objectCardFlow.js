@@ -2,6 +2,7 @@ import { getCardDisplayValue, getCardInstruction, getCardPopupToolLabel } from '
 import { resolveRng } from '../../../utils/rng.js';
 import { resolveStatsLeaderboardTopic } from '../../../statsLeaderboard.js';
 import { runSpecialAction } from '../specialActions.js';
+import { EFFECT_TYPES } from '../../../logic/actionEffectRegistry.js';
 import { drawObjectSubcard } from '../../../logic/objectCardCycle.js';
 import { buildEffectStartCard } from '../effectNotices.js';
 import {
@@ -154,7 +155,7 @@ export function createObjectCardFlow({
     const explicitLeaderboardTopic = event?.leaderboardTopic || event?.statsTopic || event?.statsLeaderboardTopic;
     const leaderboardTopic = explicitLeaderboardTopic || resolveStatsLeaderboardTopic(subName, subInstruction);
     const countdownSeconds = event?.countdownSeconds ?? 0;
-    const toolsHinted = !(countdownSeconds > 0 || effectDef?.untilNextTurn);
+    const toolsHinted = !(countdownSeconds > 0 || effectDef?.untilNextTurn || effectDef?.type === EFFECT_TYPES.PRESSURE_COOKER);
     // A card with a `tool` gets an "Open <tool>" button in its popup, so it needs no text hint.
     const toolHint = toolsHinted && !event?.tool ? toolHintForCard(subName, subInstruction) : '';
     const flashTools = toolsHinted && Boolean(toolHint || getCardPopupToolLabel(event?.tool));
@@ -272,7 +273,7 @@ export function createObjectCardFlow({
         actionResult.choice,
         actionTitle,
         actionMessage || drawMessage,
-        { ...cardMeta, card: event }
+        { ...cardMeta, card: actionResult.card ?? event }
       );
       if (started) {
         renderEffectsPanel();

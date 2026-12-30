@@ -624,15 +624,6 @@ export const gameData = {
           minPlayers: 2
         },
         {
-          name: "Dare Back",
-          setup: "Give a target a dare. The target can do it or dare you back.",
-          outcomes: [
-            { condition: "If the target dares you back", who: "You", text: "Do the dare or drink 4" },
-            { condition: "If the target does neither", who: "Target", kind: "drink", amount: 3 }
-          ],
-          minPlayers: 2
-        },
-        {
           name: "Mild Toxic Trait",
           setup: "Share a mild \"toxic trait\" you have, like replying three days late.",
           outcomes: [
@@ -1081,13 +1072,6 @@ export const gameData = {
         ]
       },
       {
-        name: "Tempo Tap",
-        setup: "Tap a rhythm on the table. Everyone joins in.",
-        outcomes: [
-          { who: "First to break the rhythm", kind: "drink", amount: 2 }
-        ]
-      },
-      {
         name: "Stats Bounty",
         setup: "Everyone points at who they think has given the most drinks. Check Stats.",
         tool: "stats",
@@ -1137,7 +1121,7 @@ export const gameData = {
       { name: "Fake Awards", setup: "Everyone gives the player on their left an award for something they did tonight." },
       {
         name: "Finger Gun",
-        setup: "On 3, everyone points at someone and shouts 'Bang!'.",
+        setup: "Everyone points at someone and shouts 'Bang!'.",
         outcomes: [
           { who: "Player the fastest shooter points at", kind: "drink", amount: 3 }
         ]
@@ -1278,7 +1262,7 @@ export const gameData = {
       },
       {
         name: "Deal Breaker",
-        setup: "Describe a perfect partner, job or apartment with one fatal flaw. On 3, everyone votes \"deal\" or \"no deal\".",
+        setup: "Think of anything that sounds too good to pass up. Pitch it to the group, then reveal one catch. On 3, everyone votes 'deal' or 'no deal'.",
         outcomes: [
           { who: "Each player in the minority", kind: "drink", amount: 2 }
         ],
@@ -1307,7 +1291,11 @@ export const gameData = {
       },
       {
         name: "Bomb",
-        setup: "Secretly pick a number from 1 to 30. Going clockwise, players guess a number and you answer \"higher\" or \"lower\".",
+        setup: [
+          "Secretly write down a number from 1 to 30. You give the clues. Everyone else guesses clockwise, starting on your left.",
+          "After each miss, say 'higher' or 'lower' and announce the new range. For example, 'higher' after 15 leaves 16 to 30.",
+          "Only numbers still in range count. If a guess is outside the range, the same player guesses again."
+        ],
         outcomes: [
           { condition: "If someone names your number", who: "That player", kind: "drink", amount: 5 }
         ],
@@ -1364,15 +1352,6 @@ export const gameData = {
         effect: { type: EFFECT_TYPES.INFLATION, turns: 4, global: true }
       },
       {
-        name: "Hitman",
-        setup: "Secretly write down a target. Before your next turn, get another player to make them drink.",
-        duration: "Until your next turn",
-        outcomes: [
-          { condition: "If someone else makes the target drink in time", who: "You", kind: "give", amount: 4 },
-          { condition: "Otherwise", who: "You", kind: "drink", amount: 4 }
-        ]
-      },
-      {
         name: "Four or Fate",
         setup: "Choose Drink 4 or roll a d8.",
         tool: "dice",
@@ -1403,9 +1382,8 @@ export const gameData = {
       {
         name: "Pressure Cooker",
         previousName: "Pressure Cooker (7 Turns)",
-        setup: "The pot starts at 1 and grows by 1 every turn. On their turn, any player may open it and flip a coin.",
+        setup: "The pot starts at 1 next turn and grows by 1 each turn. On your turn, select Open Pot under Active effects to flip a coin. The flip ends this effect.",
         duration: 7,
-        tool: "coin-flip",
         outcomes: [
           { condition: "If the opener flips heads", who: "Opener", kind: "give", amount: "the pot" },
           { condition: "If the opener flips tails", who: "Opener", kind: "drink", amount: "the pot" },
@@ -1441,7 +1419,7 @@ export const gameData = {
       },
       {
         name: "Skip the Line",
-        setup: "The next player skips their turn and gives 16 as compensation.",
+        setup: "The next player in the regular turn order misses one turn. That player gets to give 16 drinks.",
         outcomes: [
           { who: "Skipped player", kind: "give", amount: 16 }
         ],
@@ -1978,18 +1956,6 @@ export const gameData = {
           { condition: "If you win", who: "Opponent", kind: "drink", amount: 4 },
           { condition: "If you lose", who: "You", kind: "drink", amount: 2 }
         ]
-      },
-      {
-        name: "The Bank",
-        setup: "Until your next turn, the Bank gains 1 each time another player drinks (max 10). On your next turn, call heads or tails and flip.",
-        duration: "Until your next turn",
-        tool: "coin-flip",
-        outcomes: [
-          { condition: "If you call it right", who: "You", kind: "give", amount: "the Bank total" },
-          { condition: "If you call it wrong", who: "You", kind: "drink", amount: "the Bank total" }
-        ],
-        effect: { type: EFFECT_TYPES.BANK, untilNextTurn: true },
-        statusOnly: true
       },
       {
         name: "High Roller",

@@ -29,6 +29,7 @@ let returnFocusEl = null;
 let isFlipping = false;
 let flipToken = 0;
 let restingResult = 'heads';
+let pendingSingleFlip = null;
 
 function refs() {
   const modal = document.getElementById(IDS.modal);
@@ -236,6 +237,8 @@ function closeModal(restoreFocus = true) {
   if (!modal || !isModalOpen(modal)) return;
 
   flipToken += 1;
+  // Closing during the animation must not cancel an already drawn result.
+  pendingSingleFlip?.();
   const { coin } = refs();
   if (coin) delete coin.dataset.flipping;
   setFlipping(false);
@@ -250,13 +253,25 @@ function closeModal(restoreFocus = true) {
   returnFocusEl = null;
 }
 
-async function flip(state) {
+export function openSingleCoinFlip(state, onResult) {
+  if (!initialized || isModalOpen(refs().modal)) return;
+  openModal();
+  flip(state, onResult);
+}
+
+async function flip(state, onResult) {
   const { modal } = refs();
   if (!isModalOpen(modal) || isFlipping) return;
 
   const localToken = ++flipToken;
   const resultKey = pickResult();
   const label = RESULTS[resultKey].label;
+  if (onResult) {
+    pendingSingleFlip = () => {
+      pendingSingleFlip = null;
+      setResult(`${label} · ${onResult(resultKey)}`);
+    };
+  }
 
   setFlipping(true);
   setResult('Flipping...');
@@ -264,6 +279,11 @@ async function flip(state) {
   const completed = await animateCoin(resultKey, state, localToken);
   if (!completed || localToken !== flipToken || !isModalOpen(refs().modal)) return;
 
+  if (pendingSingleFlip) {
+    // Keep the flip button locked until the single-use dialog closes.
+    pendingSingleFlip();
+    return;
+  }
   setFlipping(false);
   setResult(label);
   addHistoryEntry(state, `Coin Flip: ${currentPlayerName(state)} flipped ${label}`);

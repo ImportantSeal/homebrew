@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { gameData } from '../js/gameData.js';
-import { BANK_MAX, adjustBankTotal, createEffect, getBankTotal } from '../js/logic/effects.js';
+import { createEffect, tickEffects } from '../js/logic/effects.js';
+import { createEffectsPanelController } from '../js/game/controller/effectsPanel.js';
+import { initCoinFlipModal } from '../js/ui/coinFlipModal.js';
 import { renderStatusEffects } from '../js/ui/statusEffects.js';
 import { getCardInstruction } from '../js/utils/cardDisplay.js';
 import { installDom } from './domHarness.js';
@@ -22,16 +24,16 @@ test('active cards display their descriptions and keep manual removal available'
     panel.id = 'status-effects';
     dom.document.body.appendChild(panel);
     const leftHand = createEffect('LEFT_HAND', 3);
-    const bank = createEffect('BANK', undefined, { sourceIndex: 0, untilNextTurn: true });
+    const pot = createEffect('PRESSURE_COOKER', 7);
     const removals = [];
 
-    renderStatusEffects({ players: [{ name: 'Alice', shield: true }], effects: [bank, leftHand] }, {
+    renderStatusEffects({ players: [{ name: 'Alice', shield: true }], effects: [pot, leftHand] }, {
       onRemoveEffect: (data) => removals.push(data)
     });
 
     const cards = panel.querySelectorAll('.effect-card');
     assert.deepEqual(Array.from(cards, (card) => card.querySelector('.effect-title').textContent), [
-      'The Bank', 'Left Hand Rule'
+      'Pressure Cooker', 'Left Hand Rule'
     ]);
     assert.equal(panel.querySelector('dialog'), null);
     assert.match(cards[1].querySelector('.effect-desc').textContent, /LEFT hand/);
@@ -127,82 +129,56 @@ test('active effects show the same numbered drink and give amounts as their card
         assert.equal(panel.querySelector('.effect-applies').textContent, 'Applies to: Everyone');
         assert.equal(panel.querySelector('.effect-remaining').textContent, '4 turns left');
       }
-      if (untilNextTurn) {
-        assert.equal(panel.querySelector('.effect-remaining').textContent, '2 turns left');
-        assert.equal(panel.querySelector('.effect-applies').textContent, 'Bank owner: Alice');
-        assert.equal(panel.querySelector('.effect-bar'), null);
-      }
     }
   } finally {
     dom.cleanup();
   }
 });
 
-test('The Bank displays the remaining turns as the turn order changes', () => {
+test('Pressure Cooker grows once per turn and settles once even if closed mid-flip', async (t) => {
   const dom = installDom();
-
-  try {
-    const panel = dom.document.createElement('div');
-    panel.id = 'status-effects';
-    dom.document.body.appendChild(panel);
-    const effect = createEffect('BANK', undefined, { sourceIndex: 0, untilNextTurn: true });
-    const state = {
-      players: [{ name: 'Alice' }, { name: 'Bob' }, { name: 'Cara' }],
-      currentPlayerIndex: 1,
-      effects: [effect]
-    };
-
-    renderStatusEffects(state, { onRemoveEffect: () => assert.fail('Unexpected remove action') });
-    assert.equal(panel.querySelector('.effect-remaining').textContent, '2 turns left');
-    assert.equal(panel.querySelector('.effect-remove'), null);
-    state.currentPlayerIndex = 2;
-    renderStatusEffects(state);
-    assert.equal(panel.querySelector('.effect-remaining').textContent, '1 turn left');
-    state.players[0].skipNextTurn = true;
-    renderStatusEffects(state);
-    assert.equal(panel.querySelector('.effect-remaining').textContent, '3 turns left');
-  } finally {
-    dom.cleanup();
-  }
-});
-
-test('The Bank counter adds and removes drinks within 0 and the maximum', () => {
-  const dom = installDom();
-
-  try {
-    const panel = dom.document.createElement('div');
-    panel.id = 'status-effects';
-    dom.document.body.appendChild(panel);
-    const effect = createEffect('BANK', undefined, { sourceIndex: 0, untilNextTurn: true });
-    const state = { players: [{ name: 'Alice' }, { name: 'Bob' }], currentPlayerIndex: 1, effects: [effect] };
-    const render = () => renderStatusEffects(state, {
-      onAdjustBank: ({ effect: bank, delta }) => {
-        adjustBankTotal(bank, delta);
-        render();
-      }
-    });
-    const button = (delta) => panel.querySelectorAll(".bank-counter__button")[delta < 0 ? 0 : 1];
-    const total = () => panel.querySelector('.bank-counter__total').textContent;
-
-    render();
-    assert.equal(total(), '0');
-    assert.equal(button(-1).disabled, true);
-
-    dom.click(button(1));
-    dom.click(button(1));
-    assert.equal(total(), '2');
-    assert.equal(getBankTotal(effect), 2);
-
-    dom.click(button(-1));
-    assert.equal(total(), '1');
-
-    for (let i = 0; i < BANK_MAX + 3; i++) {
-      if (!button(1).disabled) dom.click(button(1));
+  t.after(dom.cleanup);
+  const add = id => {
+    const node = document.createElement('div');
+    node.id = id;
+    document.body.appendChild(node);
+    return node;
+  };
+  const panel = add('status-effects');
+  const modal = add('coin-flip-modal');
+  add('coin-flip-toggle');
+  const flip = add('coin-flip-button');
+  const result = add('coin-flip-result');
+  const logs = [];
+  const state = { players: [{ name: 'Alice' }], currentPlayerIndex: 0, effects: [] };
+  const { renderEffectsPanel } = createEffectsPanelController({
+    state, playerName: () => 'Alice', log: line => logs.push(line)
+  });
+  initCoinFlipModal({ state });
+  const button = () => panel.querySelector('.pressure-pot').querySelector('button');
+  for (const heads of [true, false]) {
+    window.crypto = { getRandomValues: values => values.fill(heads ? 0 : 0xffffffff) };
+    state.effects.push(createEffect('PRESSURE_COOKER', 7));
+    renderEffectsPanel();
+    assert.equal(button().disabled, true);
+    for (let amount = 1; amount <= 4; amount++) {
+      tickEffects(state);
+      renderEffectsPanel();
+      assert.equal(button().disabled, false);
+      assert.match(panel.querySelector('.pressure-pot').textContent, new RegExp('Pot: ' + amount));
     }
-    assert.equal(total(), String(BANK_MAX));
-    assert.equal(button(1).disabled, true);
-    assert.equal(adjustBankTotal(effect, 1), false);
-  } finally {
-    dom.cleanup();
+    dom.click(button());
+    if (heads) {
+      await dom.flush();
+      assert.match(result.textContent, /Heads.*Alice: Give 4/);
+      dom.click(flip);
+      await dom.flush();
+    }
+    dom.keydown(document, 'Escape');
+    await dom.flush();
+    assert.equal(modal.getAttribute('aria-hidden'), 'true');
+    assert.equal(state.effects.length, 0);
+    assert.equal(panel.querySelector('.pressure-pot'), null);
   }
+  assert.deepEqual(logs, ['Alice: Give 4 (Pressure Cooker, Heads)', 'Alice: Drink 4 (Pressure Cooker, Tails)']);
 });

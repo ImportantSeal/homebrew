@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 
 import { createObjectCardFlow } from '../js/game/controller/cardHandlers/objectCardFlow.js';
 import { gameData } from '../js/gameData.js';
-import { addEffect, createEffect, expireEffectsAtTurnStart, tickEffects } from '../js/logic/effects.js';
-import { advanceTurnOrder } from '../js/logic/turnOrder.js';
+import { addEffect, createEffect, tickEffects } from '../js/logic/effects.js';
 import { getCardInstruction } from '../js/utils/cardDisplay.js';
 
 function createHarness(event, overrides = {}) {
@@ -89,8 +88,8 @@ test('table cards show instructions without a choice menu or countdown', () => {
   const decks = [...gameData.socialCards, gameData.crowdChallenge, gameData.special];
   const names = [
     'Mind Meld', 'Left or Right', 'Bartender', 'Speed Portrait', 'Mystery Price', 'Truth or Penalty',
-    'The Bill', 'Trickle Down', 'Hitman', 'Mutual Friend', 'Final Girl', 'Birth Order',
-    'Witching Hour', 'Weekly Lowlights', 'Dare Back', "Who's Who"
+    'The Bill', 'Trickle Down', 'Mutual Friend', 'Final Girl', 'Birth Order',
+    'Witching Hour', 'Weekly Lowlights', "Who's Who"
   ];
   for (const name of names) {
     const parentCard = decks.find((card) => card.subcategories.some((entry) => entry?.name === name));
@@ -217,35 +216,29 @@ test('Formal Dinner activates a table-wide effect for four full turns', () => {
   assert.ok(logs.includes('Effect ended: Formal Dinner'));
 });
 
-test('The Bank stays active until its owner actually starts their next turn', () => {
-  const parentCard = gameData.special;
-  const event = parentCard.subcategories.find(({ name }) => name === 'The Bank');
-  const { state, logs, actionScreens, flow } = createHarness(event);
-  const log = (line) => logs.push(line);
-  state.players.push({ name: 'B', inventory: [] });
-  state.players[0].skipNextTurn = true;
+test('Skip the Line passes the regular player name to the popup during an extra turn', () => {
+  const parent = gameData.special;
+  const event = parent.subcategories.find(card => card.name === 'Skip the Line');
+  let popup;
+  const { state, flow } = createHarness(event, {
+    startChoiceSelection(choice, title, message, meta) {
+      popup = meta.card;
+      return true;
+    }
+  });
+  state.players.push({ name: 'Bob' }, { name: 'Cid' });
+  state.resumeTurnIndex = 2;
+  flow.handleObjectCardDraw({}, parent);
+  assert.equal(popup.outcomes[0].who, 'Cid');
+  assert.match(popup.setup, /Cid skips/);
+});
 
-  assert.equal(flow.handleObjectCardDraw({}, parentCard), true);
-  assert.deepEqual(actionScreens, []);
-  assert.deepEqual(logs, []);
-  const [effect] = state.effects;
-  assert.equal(effect.sourceIndex, 0);
-  assert.equal(effect.remainingTurns, undefined);
-  assert.equal(effect.untilNextTurn, true);
-
-  for (let turn = 0; turn < 2; turn++) {
-    tickEffects(state, log);
-    advanceTurnOrder(state, log);
-    expireEffectsAtTurnStart(state, log);
-    assert.equal(state.currentPlayerIndex, 1);
-    assert.deepEqual(state.effects, [effect]);
+test('removed cards are absent from all table decks', () => {
+  const decks = [...gameData.socialCards, gameData.crowdChallenge, gameData.special];
+  const names = decks.flatMap(deck => deck.subcategories.map(card => card.name));
+  for (const name of ['The Bank', 'Hitman', 'Tempo Tap', 'Dare Back']) {
+    assert.ok(!names.includes(name), name);
   }
-
-  advanceTurnOrder(state, log);
-  expireEffectsAtTurnStart(state, log);
-  assert.equal(state.currentPlayerIndex, 0);
-  assert.deepEqual(state.effects, []);
-  assert.match(logs.at(-1), /The Bank: collected 0\. A, pick heads or tails/);
 });
 
 test('object card flow prefers explicit leaderboard topic metadata', () => {
