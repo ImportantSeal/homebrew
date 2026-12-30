@@ -77,6 +77,32 @@
           <label><input class="settings-switch" type="checkbox" role="switch" data-theme-toggle="christmas"> Christmas theme</label>
           <label><input class="settings-switch" type="checkbox" role="switch" data-theme-toggle="chromatic-preview"> Chromatic Preview</label>
         </div>
+        <details class="legacy-mode">
+          <summary>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 11a9 9 0 1 1 2.4 7.2M3 5v6h6M12 7v5l3 2"/>
+            </svg>
+            Legacy Mode
+          </summary>
+          <div id="legacy-controls" hidden>
+            <div class="legacy-tabs" role="group" aria-label="Version list">
+              <button type="button" id="legacy-stable" aria-pressed="true" aria-controls="legacy-list">Stable <span></span></button>
+              <button type="button" id="legacy-expanded" aria-pressed="false" aria-controls="legacy-list">Expanded <span></span></button>
+            </div>
+            <p id="legacy-hint"></p>
+            <div class="legacy-tools">
+              <input type="search" id="legacy-search" aria-label="Search versions by feature, date or commit" placeholder="Search versions…" autocomplete="off">
+              <select id="legacy-order" aria-label="Version order">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+              </select>
+            </div>
+            <p id="legacy-results" role="status"></p>
+          </div>
+          <nav id="legacy-list" aria-label="Legacy versions">
+            <small id="legacy-status" role="status">Loading versions…</small>
+          </nav>
+        </details>
       </div>
     </details>
   </div>

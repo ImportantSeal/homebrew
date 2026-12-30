@@ -1,0 +1,370 @@
+[
+  {
+    "id": "pressure-cooker",
+    "name": "Pressure Cooker",
+    "date": "2026-12-30",
+    "stable": true,
+    "description": "Automatic Pressure Cooker and the last deck before Deck Editor.",
+    "commit": "53e64934d137f41beaa23b6cf933c2a543421fca"
+  },
+  {
+    "id": "bombur-wheel",
+    "name": "Wheel of Bombur",
+    "date": "2026-12-30",
+    "stable": false,
+    "description": "Spin for a penalty based on the corner where Bombur lands.",
+    "commit": "6ce8634d58a662eb7ec0e84b3c91f811c435b314"
+  },
+  {
+    "id": "group-penalties",
+    "name": "Group Penalties",
+    "date": "2026-12-21",
+    "stable": true,
+    "description": "Confirm penalties one player at a time with the new physics dice.",
+    "commit": "c455e7b1ed8a847fd64f90cbb476634cff290112"
+  },
+  {
+    "id": "dice-physics",
+    "name": "Dice Physics",
+    "date": "2026-12-20",
+    "stable": false,
+    "description": "Shape-based collisions, spinning dice and natural settling.",
+    "commit": "9640ae1e764e996e5ad935ef0ed8ee1332f109c4"
+  },
+  {
+    "id": "dice-skins",
+    "name": "Dice Skins",
+    "date": "2026-12-20",
+    "stable": false,
+    "description": "Try the first local 3D dice with a choice of skins.",
+    "commit": "f284fc0ec415bdc5109db61c21323eb898568174"
+  },
+  {
+    "id": "redesigned-cards",
+    "name": "Redesigned Cards",
+    "date": "2026-12-20",
+    "stable": true,
+    "description": "The new card layout with corrected turns, effects and stats.",
+    "commit": "5ed449fcf6710ef95cfe29cd837983529899f3c8"
+  },
+  {
+    "id": "small-tables",
+    "name": "Table Limits",
+    "date": "2026-12-20",
+    "stable": false,
+    "description": "Longer group challenges adapt to the number of players.",
+    "commit": "2edb7d20b6446252eb6fb26df5b0fe3b35b94c60"
+  },
+  {
+    "id": "card-redesign",
+    "name": "Card Redesign Debut",
+    "date": "2026-12-14",
+    "stable": false,
+    "description": "The first release of the redesigned card and choice screens.",
+    "commit": "5d1cf511dd47d6b0daf9819df968dff49cf43346"
+  },
+  {
+    "id": "chromatic",
+    "name": "Chromatic Preview",
+    "date": "2026-12-11",
+    "stable": true,
+    "description": "A colourful theme and a simpler turn header with the original cards.",
+    "commit": "f8bb7bb026ae0eaf53b77062f0ec1c942e8bf756"
+  },
+  {
+    "id": "winter",
+    "name": "Winter Games",
+    "date": "2026-12-09",
+    "stable": true,
+    "description": "Duck Race, Christmas hats and Undo Turn with the old card layout.",
+    "commit": "21f51fa78fb05b756fff6d2bc703c539494aa049"
+  },
+  {
+    "id": "duck-hats",
+    "name": "Duck Hats",
+    "date": "2026-12-04",
+    "stable": false,
+    "description": "The ducks put on Santa hats for the first time.",
+    "commit": "bb870616686d95d792388fbb429d515af89ba0a4"
+  },
+  {
+    "id": "custom-race",
+    "name": "Custom Duck Race",
+    "date": "2026-12-03",
+    "stable": false,
+    "description": "Set up your own race with custom lanes.",
+    "commit": "474316721c285194858955117e1649d7ef05ac4b"
+  },
+  {
+    "id": "wheel-sectors",
+    "name": "Wheel Makeover",
+    "date": "2026-12-02",
+    "stable": false,
+    "description": "Updated wheel sectors, colours and centre design.",
+    "commit": "938e94b604706f748a73574e702c24a4fbf71755"
+  },
+  {
+    "id": "race-timer",
+    "name": "Race Timer",
+    "date": "2026-11-30",
+    "stable": false,
+    "description": "Timed duck races and the cards that use them.",
+    "commit": "c1b145b37b75bd0fccffb1a995c990706360bc8a"
+  },
+  {
+    "id": "roulette",
+    "name": "Russian Roulette",
+    "date": "2026-11-30",
+    "stable": false,
+    "description": "The first roulette game alongside Duck Race.",
+    "commit": "3cfa635a56b3d8b02ce64606aaaf23fed3bf7c99"
+  },
+  {
+    "id": "duck-race",
+    "name": "Duck Race",
+    "date": "2026-11-30",
+    "stable": false,
+    "description": "The original race before timers, hats and custom lanes.",
+    "commit": "bf0a160e61fff64a9e5dc7693212d419d849599b"
+  },
+  {
+    "id": "christmas",
+    "name": "First Christmas",
+    "date": "2026-11-29",
+    "stable": true,
+    "description": "The first festive theme, before Duck Race and roulette.",
+    "commit": "95142243a6639d5f163224848284902fa2298132"
+  },
+  {
+    "id": "late-joiners",
+    "name": "Late Joiners",
+    "date": "2026-11-29",
+    "stable": false,
+    "description": "Add players after the game has started.",
+    "commit": "74771c9285bf53b929006e1c3f5fb990ed0dd44c"
+  },
+  {
+    "id": "ball-storm",
+    "name": "Ball Storm",
+    "date": "2026-11-29",
+    "stable": false,
+    "description": "Player colours and labels for multi-ball Plinko results.",
+    "commit": "4da4328be7b1f53a5aa33c69f7023b5bee5ad3b6"
+  },
+  {
+    "id": "ditto-options",
+    "name": "Ditto Options",
+    "date": "2026-11-27",
+    "stable": false,
+    "description": "More Ditto outcomes and new cards after the autumn break.",
+    "commit": "4dd6752b3b8fe807fb14cece70e3bab8b5e2f6b1"
+  },
+  {
+    "id": "plinko",
+    "name": "Plinko",
+    "date": "2026-09-04",
+    "stable": true,
+    "description": "Play the Plinko board with turn progression fixed.",
+    "commit": "3e06a9abca876c38b12b9ac3853a906ade64afb6"
+  },
+  {
+    "id": "toolbox",
+    "name": "Summer Toolbox",
+    "date": "2026-07-17",
+    "stable": true,
+    "description": "Coin flips, a timer and a wheel before Plinko arrived.",
+    "commit": "d7bf069396a04c73ef0b5baab0dff1fc18f0b6e6"
+  },
+  {
+    "id": "card-pack",
+    "name": "Summer Card Pack",
+    "date": "2026-07-16",
+    "stable": false,
+    "description": "The July expansion added 51 cards.",
+    "commit": "fbd6a0b5f197b15afa008e5223cd3c74b72619fb"
+  },
+  {
+    "id": "wheel-timer",
+    "name": "Wheel & Timer",
+    "date": "2026-07-06",
+    "stable": true,
+    "description": "The first wheel and timer with a scrolling mobile layout.",
+    "commit": "49a4fa9c122bd2bd27fa7801e8e8825b25572f24"
+  },
+  {
+    "id": "wheel",
+    "name": "First Wheel",
+    "date": "2026-07-04",
+    "stable": false,
+    "description": "The original spinning wheel before the timer.",
+    "commit": "887cffd137ceb5a54caee4db97db7216c6c52cff"
+  },
+  {
+    "id": "sound-effects",
+    "name": "Sound Effects",
+    "date": "2026-07-03",
+    "stable": false,
+    "description": "The first sound pack with corrected audio files.",
+    "commit": "a01d1c11a97eb2481156ccc740f400bbdd5257d2"
+  },
+  {
+    "id": "dvd",
+    "name": "Bouncing Logo",
+    "date": "2026-07-03",
+    "stable": false,
+    "description": "The DVD screensaver makes its first appearance.",
+    "commit": "5825a8a0900554f4398475f1ff074fd2a66e2eb1"
+  },
+  {
+    "id": "items",
+    "name": "Item Upgrade",
+    "date": "2026-07-03",
+    "stable": false,
+    "description": "The July item changes before sound effects and the toolbox.",
+    "commit": "25ca04a4680d7efe88f624dd1589d4dd4dadc3ce"
+  },
+  {
+    "id": "classic",
+    "name": "Classic",
+    "date": "2026-06-17",
+    "stable": true,
+    "description": "Player stats and Ditto traps before the minigames arrived.",
+    "commit": "1dba11e2e121362dddcd402f0ea6d85821c71cf2"
+  },
+  {
+    "id": "traps",
+    "name": "Ditto Traps",
+    "date": "2026-05-12",
+    "stable": false,
+    "description": "New traps and a compact active effects panel.",
+    "commit": "a7063150042b94182ea90a8e65f34680631ec8e0"
+  },
+  {
+    "id": "card-effects",
+    "name": "Card Effects",
+    "date": "2026-03-18",
+    "stable": true,
+    "description": "Animated cards, turn indicators and mid-game player removal.",
+    "commit": "0e19c8607bbaae24af0f441aa10ea4aeba33055e"
+  },
+  {
+    "id": "tilt",
+    "name": "Card Tilt",
+    "date": "2026-03-02",
+    "stable": false,
+    "description": "Early experiments with 3D tilt and shine.",
+    "commit": "586d3fe86465eb8b182ada0a91fd5a4dfdcb0d80"
+  },
+  {
+    "id": "player-removal",
+    "name": "Player Removal",
+    "date": "2026-03-01",
+    "stable": false,
+    "description": "Remove players mid-game with the new turn indicator.",
+    "commit": "8cb3bbae858ef6b04da5107e18a49843202e5cb8"
+  },
+  {
+    "id": "choices",
+    "name": "Multiple Choice",
+    "date": "2026-02-27",
+    "stable": false,
+    "description": "The first cards with several outcomes to choose from.",
+    "commit": "2c6ede12b2411a55f5d4920610d91607705221a1"
+  },
+  {
+    "id": "stats",
+    "name": "Player Stats",
+    "date": "2026-02-24",
+    "stable": true,
+    "description": "The first stats screen with distinct player colours.",
+    "commit": "9036b715a6383a8130d9165a899b2d1ba37c4266"
+  },
+  {
+    "id": "mobile",
+    "name": "Touch Controls",
+    "date": "2026-02-22",
+    "stable": false,
+    "description": "Mobile touch targets and automatic history scrolling.",
+    "commit": "61de8dd1f869915148622ad5bf351172eaca3a8d"
+  },
+  {
+    "id": "card-info",
+    "name": "Card Info",
+    "date": "2026-02-17",
+    "stable": false,
+    "description": "Open a card to read its instructions in a separate panel.",
+    "commit": "d436dbc24d577a9f2df39113b0e3ce51bb46cc93"
+  },
+  {
+    "id": "ongoing-effects",
+    "name": "Ongoing Effects",
+    "date": "2026-01-31",
+    "stable": false,
+    "description": "Turn-based effects and the earliest 3D dice.",
+    "commit": "166e63ea0acf090aece960fbcb0cdabd32316223"
+  },
+  {
+    "id": "early-homebrew",
+    "name": "Early Homebrew",
+    "date": "2026-01-30",
+    "stable": true,
+    "description": "Colour-coded cards and the first shuffle bag before 3D dice.",
+    "commit": "47d3b6ed3412605f287fd928caab9d89644cdc77"
+  },
+  {
+    "id": "rules",
+    "name": "First Rulebook",
+    "date": "2026-01-26",
+    "stable": false,
+    "description": "The new Homebrew name and a pop-up rules window.",
+    "commit": "f2a76952d0defef07aad57c996f409199463cff7"
+  },
+  {
+    "id": "autumn",
+    "name": "Autumn Deck",
+    "date": "2025-10-19",
+    "stable": false,
+    "description": "The October card additions under the Smart Card Game name.",
+    "commit": "de67eff035e45ea378e3ae5f2f9fc0deac8a7ca6"
+  },
+  {
+    "id": "smart-card-game",
+    "name": "Smart Card Game",
+    "date": "2025-04-07",
+    "stable": true,
+    "description": "The blue table, item menus and the April card pack.",
+    "commit": "0f9d45db9efeff123924cb46e5bf216d7a6d43e3"
+  },
+  {
+    "id": "item-menus",
+    "name": "Item Menus",
+    "date": "2025-03-30",
+    "stable": false,
+    "description": "The first inventory dropdowns, before the April cards.",
+    "commit": "7ecc7ff456827821d9f134df56a34fb003302cd3"
+  },
+  {
+    "id": "ditto",
+    "name": "Early Ditto",
+    "date": "2025-03-27",
+    "stable": false,
+    "description": "Expanded Ditto options and centred card text.",
+    "commit": "7ca1dcbe0e30536f8af002fd03f4a459405bac08"
+  },
+  {
+    "id": "turn-order",
+    "name": "Turn Order",
+    "date": "2025-03-25",
+    "stable": false,
+    "description": "A visible player order and early item controls.",
+    "commit": "c31b27298789b08b0503ca0bffd98e3b7f28e253"
+  },
+  {
+    "id": "first-prototype",
+    "name": "First Prototype",
+    "date": "2025-03-25",
+    "stable": false,
+    "description": "The very first build, with six normal cards and a Roll Penalty button.",
+    "commit": "42b342b09356b4cb34ee73f5cea2807fda0f23e2"
+  }
+]

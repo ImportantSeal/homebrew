@@ -2,7 +2,10 @@
   "name": "homebrew",
   "private": true,
   "scripts": {
+    "build:legacy": "node build-legacy.mjs",
+    "predev": "node build-legacy.mjs",
     "dev": "vite",
+    "prebuild": "node build-legacy.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "node lint.mjs",
