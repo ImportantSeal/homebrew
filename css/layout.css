@@ -122,19 +122,33 @@
 }
 
 .legacy-tabs,
-.legacy-tools {
+.legacy-sort,
+.legacy-month-bar {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.4rem;
   margin-bottom: 0.55rem;
 }
 
-.legacy-tools {
-  grid-template-columns: minmax(0, 1fr) auto;
-  margin-top: 0.75rem;
+.legacy-sort {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
 }
 
-.legacy-mode :is(button, input, select) {
+#legacy-tools:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+}
+
+#legacy-search {
+  grid-column: 1 / -1;
+  font-size: 1rem;
+  width: 100%;
+}
+
+.legacy-mode :is(button, input[type="search"], select) {
   min-width: 0;
   min-height: 2.75rem;
   padding: 0.4rem 0.6rem;
@@ -145,18 +159,13 @@
   color: var(--text);
 }
 
-.legacy-mode input {
-  font-size: 1rem;
-}
-
-.legacy-mode button {
+.legacy-mode button[type="button"] {
   font-weight: 700;
   cursor: pointer;
 }
 
-.legacy-mode button span {
-  font-variant-numeric: tabular-nums;
-  margin-left: 0.2rem;
+.legacy-mode button:enabled:hover {
+  border-color: var(--accent);
 }
 
 .legacy-mode button[aria-pressed="true"] {
@@ -171,6 +180,71 @@
 
 #legacy-results {
   font-size: 0.83rem;
+  margin-top: 0.6rem;
+}
+
+#legacy-dates {
+  margin: 0.6rem auto;
+  padding: 0.6rem;
+  max-width: 24rem;
+  border-radius: 0.9rem;
+  border: 1px solid var(--panel-border);
+  background: rgb(0 0 0 / 14%);
+}
+
+.legacy-month-bar {
+  grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+}
+
+.legacy-month-bar select {
+  text-align: center;
+  font-weight: 700;
+}
+
+.legacy-mode .legacy-month-bar button {
+  font-size: 1.55rem;
+  line-height: 1;
+}
+
+.legacy-month-bar button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.legacy-week,
+#legacy-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.legacy-week {
+  font-size: 0.8rem;
+  margin-bottom: 0.35rem;
+}
+
+#legacy-days > * {
+  display: grid;
+  place-items: center;
+  min-height: 2.35rem;
+  padding: 0;
+}
+
+#legacy-days span {
+  opacity: 0.55;
+}
+
+#legacy-days button[aria-pressed="false"] {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 46%, transparent);
+}
+
+#legacy-whole-month {
+  margin-top: 0.5rem;
+  width: 100%;
+  min-height: 2.35rem;
 }
 
 .legacy-mode nav {
@@ -184,7 +258,7 @@
 }
 
 .legacy-version[hidden],
-#legacy-list:not(.is-expanded) .legacy-version small {
+#legacy-list:not(.show-badges) .legacy-version small {
   display: none;
 }
 
@@ -199,8 +273,14 @@
   vertical-align: middle;
 }
 
-@media (max-width: 400px) {
-  .legacy-mode :is(button, select) {
+@media (max-width: 480px) {
+  #legacy-tools:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .legacy-mode .legacy-tabs button,
+  .legacy-mode .legacy-sort button,
+  .legacy-mode .legacy-month-bar select {
     font-size: 0.85rem;
     padding-inline: 0.3rem;
   }

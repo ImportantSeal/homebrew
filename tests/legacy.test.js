@@ -6,61 +6,92 @@ import { installDom } from './domHarness.js';
 
 const original = '<title>Homebrew</title><div id="setup-container"><h1>Player Setup</h1></div>';
 
-test('archive lists unique commits newest first and keeps prototypes in Expanded', () => {
+test('archive lists unique releases newest first and only stable builds appear in Main', () => {
   assert.equal(new Set(versions.map(v => v.commit)).size, versions.length);
   const dates = versions.map(v => v.date);
   assert.deepEqual(dates, [...dates].sort().reverse());
-  assert.ok(versions.some(v => v.stable));
-  assert.equal(versions.find(v => v.id === 'first-prototype').stable, false);
+  assert.ok(versions.some(v => v.main));
+  assert.ok(versions.some(v => v.stable && !v.main));
+  assert.ok(versions.every(v => !v.main || v.stable));
   const live = versionLinks('legacy-games');
-  for (const { id, stable, commit, date } of versions) {
+  for (const { id, stable, main = false, commit, date } of versions) {
     assert.ok(live.includes(`href="legacy-games/${id}/index.html"`));
-    assert.ok(live.includes(`data-stable="${stable}" data-commit="${commit}" data-date="${date}"${stable ? '' : ' hidden'}>`));
+    assert.ok(live.includes(`data-main="${main}" data-stable="${stable}" data-commit="${commit}" data-date="${date}"${main ? '' : ' hidden'}>`));
   }
 });
 
-test('Stable is the default and switching list keeps the search and order', async t => {
+async function setupArchive(t) {
   const dom = installDom();
   t.after(dom.cleanup);
-  const add = (name, tag = 'div', parent = document.body) => {
-    const element = document.createElement(tag);
-    if (name) element.id = 'legacy-' + name;
-    parent.appendChild(element);
-    return element;
-  };
-  add('controls');
-  add('hint');
-  const results = add('results');
-  const stable = add('stable', 'button');
-  const expanded = add('expanded', 'button');
-  add('', 'span', stable);
-  add('', 'span', expanded);
-  const search = add('search', 'input');
-  const order = add('order', 'select');
-  const list = add('list', 'nav');
-  for (const version of versions) {
-    const link = add('', 'a', list);
+  const get = name => document.getElementById('legacy-' + name);
+  for (const id of ['controls', 'hint', 'results', 'main', 'archive', 'calendar', 'tools',
+    'dates', 'stable', 'oldest', 'newest', 'search', 'list', 'month', 'days', 'prev', 'next', 'whole-month']) {
+    const element = document.createElement('div');
+    element.id = 'legacy-' + id;
+    document.body.appendChild(element);
+  }
+  for (const { date, name, commit, stable, main = false } of versions) {
+    const link = document.createElement('a');
     link.className = 'legacy-version';
-    link.textContent = version.name;
-    Object.assign(link.dataset, { date: version.date, commit: version.commit, stable: String(version.stable) });
+    link.textContent = name;
+    Object.assign(link.dataset, { date, commit, stable: String(stable), main: String(main) });
+    get('list').appendChild(link);
   }
   await initLegacyMode();
-  const visible = () => [...list.children].filter(link => !link.hidden).map(link => link.textContent);
-  assert.deepEqual(visible(), versions.filter(v => v.stable).map(v => v.name));
-  order.value = 'oldest';
-  order.dispatchEvent(new CustomEvent('change'));
-  search.value = '42B342B';
-  search.dispatchEvent(new CustomEvent('input'));
-  assert.deepEqual(visible(), []);
-  assert.match(results.textContent, /No matches/);
-  dom.click(expanded);
-  assert.deepEqual(visible(), ['First Prototype']);
-  search.value = '';
-  search.dispatchEvent(new CustomEvent('input'));
+  const visible = () => [...get('list').children].filter(link => !link.hidden).map(link => link.textContent);
+  return { get, visible, click: name => dom.click(get(name)) };
+}
+
+test('Main opens first, and Archive remembers its own search, filter and direction', async t => {
+  const { get, visible, click } = await setupArchive(t);
+  const milestones = versions.filter(v => v.main).map(v => v.name);
+  assert.deepEqual(visible(), milestones);
+  click('archive');
+  assert.deepEqual(visible(), versions.map(v => v.name));
+  click('oldest');
   assert.deepEqual(visible(), versions.map(v => v.name).reverse());
-  dom.click(stable);
-  assert.equal(stable.getAttribute('aria-pressed'), 'true');
-  assert.ok(!visible().includes('First Prototype'));
+  get('stable').checked = true;
+  get('stable').dispatchEvent(new CustomEvent('change'));
+  assert.deepEqual(visible(), versions.filter(v => v.stable).map(v => v.name).reverse());
+  get('search').value = '42B342B';
+  get('search').dispatchEvent(new CustomEvent('input'));
+  assert.match(get('results').textContent, /No matches/);
+  click('main');
+  assert.deepEqual(visible(), milestones);
+  click('archive');
+  assert.deepEqual(visible(), []);
+  get('stable').checked = false;
+  get('stable').dispatchEvent(new CustomEvent('change'));
+  assert.deepEqual(visible(), ['First Prototype']);
+});
+
+test('Calendar skips empty months and offers every version on the selected day', async t => {
+  const { get, visible, click } = await setupArchive(t);
+  click('calendar');
+  assert.ok(get('next').disabled);
+  const month = get('month');
+  month.value = '2025-03';
+  month.dispatchEvent(new CustomEvent('change'));
+  assert.ok(get('prev').disabled);
+  assert.equal(get('days').children.length, 31);
+  assert.equal(get('days').firstElementChild.style.gridColumnStart, '6');
+  const buttons = [...get('days').querySelectorAll('button')];
+  assert.deepEqual(buttons.map(b => b.dataset.date), ['2025-03-25', '2025-03-27']);
+  buttons[0].click();
+  assert.deepEqual(visible(), ['First Prototype']);
+  click('whole-month');
+  assert.equal(visible().length, 2);
+  click('next');
+  assert.equal(month.value, '2025-04');
+  click('next');
+  assert.equal(month.value, '2025-10');
+  click('prev');
+  assert.deepEqual(visible(), ['Smart Card Game']);
+  month.value = '2026-11';
+  month.dispatchEvent(new CustomEvent('change'));
+  const raceDay = [...get('days').querySelectorAll('button')].find(b => b.dataset.date === '2026-11-30');
+  raceDay.click();
+  assert.deepEqual(visible(), ['Russian Roulette', 'Duck Race']);
 });
 
 test('every archive link and its return link resolve under the Pages project path', () => {

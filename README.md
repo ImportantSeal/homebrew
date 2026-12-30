@@ -77,11 +77,16 @@ Open **Player Setup → Settings → Legacy Mode**. Each link opens an independe
 copy with its own player list and original deck. **Back to latest** on its setup
 screen returns to the current game. Switching versions starts a fresh setup.
 
-**Stable** opens by default and highlights selected milestones checked for
-game start and card selection. **Expanded** includes those milestones plus
-prototypes and intermediate builds. Original bugs may remain in either list.
-Search by title, feature, date (including YYYY-MM-DD) or commit prefix. Select
-**Oldest first** in Expanded to find the first playable prototype.
+- **Main** opens by default and highlights stable milestones with major gameplay changes.
+- **Archive** includes the first prototype, major gameplay changes and substantial
+  deck expansions. Choose **Oldest first** for the first prototype
+  or **Newest first** for the most recent snapshot. Search by title, feature,
+  date (including YYYY-MM-DD) or commit prefix, or filter by **Stable only**.
+- **Calendar** shows months with releases. Pick a highlighted day to see all
+  versions from that date. **Full month** clears the day filter.
+
+The archive keeps its search and order when you switch views. Stable versions
+have been checked for game start and card selection. Original bugs may remain.
 
 Use a full Git checkout with Git, tar and Node 22.12+ available. For shallow
 clones run `git fetch --unshallow` first. Both `npm run dev` and `npm run build`
@@ -91,11 +96,15 @@ For VS Code Live Server, run `npm run build:legacy` once before opening the
 project's `index.html`. Repeat after changing the manifest.
 Vite serves them locally and includes them in `dist/legacy/` for Pages.
 
+Choose a snapshot when it introduces a major mechanic, a new minigame or a
+substantial deck expansion. Group smaller changes into the next milestone.
+Individual cards, cosmetic changes and bug fixes do not need separate entries.
+
 To add a version, insert a unique URL slug, display name, date, description,
 full commit SHA and `"stable": false` in [legacy-versions.json](legacy-versions.json).
 Keep the list newest first, including entries on the same day. Set `stable` to
-`true` for selected milestones after testing setup, dealing and a card action.
-Pick a trusted
+`true` after testing setup, dealing and a card action. Add `"main": true` only
+to stable versions that mark major changes in gameplay. Pick a trusted
 commit from this repository with an HTML setup screen and local CSS and JS
 modules. The builder uses the current Vite installation and exports only the
 game files. It adds a return link, isolates the historical settings keys and

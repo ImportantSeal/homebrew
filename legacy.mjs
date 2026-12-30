@@ -1,10 +1,12 @@
 import versions from './legacy-versions.json' with { type: 'json' };
 
 const ids = new Set();
-for (const { id, commit, date, name, description, stable } of versions) {
+for (const { id, commit, date, name, description, stable, main = false } of versions) {
   if (typeof id !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) || ids.has(id) ||
       !/^[0-9a-f]{40}$/.test(commit) || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
-      typeof stable !== 'boolean' || !name?.trim() || !description?.trim()) {
+      !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date ||
+      typeof stable !== 'boolean' || typeof main !== 'boolean' || (main && !stable) ||
+      !name?.trim() || !description?.trim()) {
     throw new Error(`Invalid or duplicate legacy version: ${id}`);
   }
   ids.add(id);
@@ -20,10 +22,10 @@ const formatDate = new Intl.DateTimeFormat('en-GB', {
 });
 
 export function versionLinks(folder = 'legacy') {
-  return versions.map(({ id, name, description, date, stable, commit }) => `
+  return versions.map(({ id, name, description, date, stable, main = false, commit }) => `
     <a class="legacy-version" href="${folder}/${id}/index.html"
-       data-stable="${stable}" data-commit="${commit}" data-date="${date}"${stable ? '' : ' hidden'}>
-      <span><strong>${escapeText(name)}${stable ? ' <small>Stable</small>' : ''}</strong>
+       data-main="${main}" data-stable="${stable}" data-commit="${commit}" data-date="${date}"${main ? '' : ' hidden'}>
+      <span><strong>${escapeText(name)}${stable ? ` <small>${main ? 'Main' : 'Stable'}</small>` : ''}</strong>
         <time datetime="${date}">${formatDate.format(new Date(date))}</time>
       </span>
       <span>${escapeText(description)}</span>
