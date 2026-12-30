@@ -32,6 +32,16 @@ const WHEEL_RESULTS = [
   { label: 'Drink 6', backgroundColor: '#7F1D1D', labelColor: '#FFF6F6' }
 ];
 
+const BOMBUR_RESULTS = [
+  { label: 'Shot', backgroundColor: '#aa1022', labelColor: '#fff2d6' },
+  { label: 'Drink 6', backgroundColor: '#49091c', labelColor: '#ffcb91' },
+  { label: 'Safe', backgroundColor: '#123d36', labelColor: '#acffcf' },
+  { label: 'Shotgun', backgroundColor: '#aa1022', labelColor: '#fff2d6' },
+  { label: 'Drink 6', backgroundColor: '#49091c', labelColor: '#ffcb91' },
+  { label: 'Shot + Shotgun', backgroundColor: '#160810', labelColor: '#ff7853' }
+];
+
+let activeResults = WHEEL_RESULTS;
 let initialized = false;
 let returnFocusEl = null;
 let wheel = null;
@@ -43,6 +53,7 @@ function refs() {
   return {
     toggleBtn: document.getElementById(IDS.toggle),
     modal,
+    tabs: modal?.querySelectorAll('[data-wheel]') || [],
     panel: modal?.querySelector(IDS.panel) || null,
     backBtn: modal?.querySelector('[data-back-menu]') || null,
     box: document.getElementById(IDS.box),
@@ -62,7 +73,8 @@ function setResult(text) {
 
 function setSpinning(spinning) {
   isSpinning = Boolean(spinning);
-  const { spinBtn } = refs();
+  const { spinBtn, tabs } = refs();
+  for (const tab of tabs) tab.disabled = isSpinning;
   if (spinBtn) spinBtn.disabled = isSpinning;
 }
 
@@ -73,23 +85,30 @@ function randomIndex(length, rng) {
   return Math.floor(safeNext * length);
 }
 
-function getResultLabel(index) {
-  return WHEEL_RESULTS[index]?.label || 'Unknown';
-}
-
 function readWheelAppearance(box) {
+  if (activeResults === BOMBUR_RESULTS) {
+    return {
+      items: BOMBUR_RESULTS,
+      itemLabelFont: 'Impact, Arial Black, sans-serif',
+      itemLabelStrokeWidth: 0,
+      lineColor: '#ed5536',
+      borderColor: '#ff9255'
+    };
+  }
   const styles = window.getComputedStyle(box);
   const colors = styles.getPropertyValue('--wheel-segment-colors').trim().split(/\s*,\s*/);
   const ink = styles.getPropertyValue('--wheel-segment-ink').trim();
 
   return {
-    items: WHEEL_RESULTS.map((result, index) => colors[index] ? {
+    items: activeResults.map((result, index) => colors[index] ? {
       label: result.label,
       backgroundColor: colors[index],
       labelColor: ink || result.labelColor
     } : result),
     itemLabelFont: ink ? styles.getPropertyValue('--font-display').trim() : 'Montserrat, Plus Jakarta Sans, Arial, sans-serif',
-    itemLabelStrokeWidth: ink ? 0 : 1
+    itemLabelStrokeWidth: ink ? 0 : 1,
+    lineColor: 'rgba(7, 10, 20, 0.58)',
+    borderColor: 'rgba(255, 255, 255, 0.82)'
   };
 }
 
@@ -100,20 +119,20 @@ function createWheelProps(state, appearance) {
     itemLabelRadius: 0.84,
     itemLabelRadiusMax: 0.34,
     itemLabelStrokeColor: 'rgba(255, 255, 255, 0.55)',
-    lineColor: 'rgba(7, 10, 20, 0.58)',
     lineWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.82)',
     borderWidth: 2,
     radius: 0.94,
     isInteractive: false,
     pointerAngle: 0,
-    onRest: (event) => {
-      const resultIndex = Number.isInteger(pendingIndex) ? pendingIndex : event.currentIndex;
-      const label = getResultLabel(resultIndex) || getResultLabel(event.currentIndex);
+    onRest: () => {
+      if (pendingIndex === null) return;
+      const label = activeResults[pendingIndex].label;
+      const bombur = activeResults === BOMBUR_RESULTS;
+      const result = bombur ? `Everyone: ${label}` : label;
       pendingIndex = null;
       setSpinning(false);
-      setResult(label);
-      addHistoryEntry(state, `Spin Wheel: ${label}`);
+      setResult(result);
+      addHistoryEntry(state, `${bombur ? 'Wheel of Bombur' : 'Spin Wheel'}: ${result}`);
     }
   };
 }
@@ -130,7 +149,17 @@ function ensureWheel(state) {
   return wheel;
 }
 
-function openModal(state) {
+function selectWheel(state, mode) {
+  const { modal, box, tabs } = refs();
+  modal.dataset.wheelMode = mode;
+  activeResults = mode === 'bombur' ? BOMBUR_RESULTS : WHEEL_RESULTS;
+  for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.wheel === mode));
+  setResult(mode === 'bombur' ? 'One spin for everyone' : 'Ready');
+  if (wheel && box) Object.assign(wheel, readWheelAppearance(box));
+  ensureWheel(state);
+}
+
+function openModal(state, mode = 'classic') {
   const { modal, panel, toggleBtn } = refs();
   if (!modal || !toggleBtn || isModalOpen(modal)) return;
 
@@ -139,16 +168,8 @@ function openModal(state) {
   modal.setAttribute('aria-hidden', 'false');
   toggleBtn.setAttribute('aria-expanded', 'true');
   lockModalScroll();
-  setResult('Ready');
   setSpinning(false);
-  const { box } = refs();
-  if (wheel && box) {
-    const appearance = readWheelAppearance(box);
-    wheel.items = appearance.items;
-    wheel.itemLabelFont = appearance.itemLabelFont;
-    wheel.itemLabelStrokeWidth = appearance.itemLabelStrokeWidth;
-  }
-  ensureWheel(state);
+  selectWheel(state, mode);
   panel?.focus?.();
 }
 
@@ -174,7 +195,7 @@ function spin(state) {
   const activeWheel = ensureWheel(state);
   if (!activeWheel || isSpinning) return;
 
-  const index = randomIndex(WHEEL_RESULTS.length, state?.rng);
+  const index = randomIndex(activeResults.length, state?.rng);
   if (index < 0) return;
 
   pendingIndex = index;
@@ -187,8 +208,17 @@ export function initSpinWheelModal({ state } = {}) {
   if (!state || typeof state !== 'object') return;
   if (initialized) return;
 
-  const { modal, toggleBtn, backBtn, spinBtn } = refs();
+  const { modal, toggleBtn, backBtn, spinBtn, tabs } = refs();
   if (!modal || !toggleBtn) return;
+
+  for (const tab of tabs) {
+    bindTap(tab, () => {
+      if (isSpinning) return;
+      const mode = tab.dataset.wheel;
+      if (!isModalOpen(modal)) openModal(state, mode);
+      else if (tab.getAttribute('aria-pressed') !== 'true') selectWheel(state, mode);
+    });
+  }
 
   bindTap(toggleBtn, () => {
     if (isModalOpen(modal)) closeModal(true);

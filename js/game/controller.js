@@ -588,18 +588,25 @@ const dvdBouncer = createDvdBouncer({
     if (!Array.isArray(state.players) || state.players.length < 1) return;
 
     const cornerLabel = formatCornerLabel(corner);
-    log(`Bombur corner hit (${cornerLabel}): everyone takes 1 shot.`, { kind: 'shot' });
+    const spin = corner === 'top-left' || corner === 'top-right';
+    const kind = corner === 'bottom-left' ? 'shotgun' : 'shot';
+    const instruction = spin
+      ? 'Spin the Wheel of Bombur once for everyone.'
+      : kind === 'shotgun' ? 'Everyone does a shotgun.' : 'Everyone takes 1 shot.';
+    log(`Bombur corner hit (${cornerLabel}): ${instruction}`, { kind: spin ? 'special' : 'shot' });
     openActionScreen(
       'Corner Hit',
-      `Bombur landed perfectly on ${cornerLabel}. Everyone takes 1 shot.`,
+      `Bombur landed perfectly on ${cornerLabel}. ${instruction}`,
       {
         card: {
           setup: `Bombur landed perfectly on ${cornerLabel}.`,
-          outcomes: [{ who: 'Everyone', kind: 'shot' }]
+          ...(spin
+            ? { tool: 'bombur-wheel', note: instruction }
+            : { outcomes: [{ who: 'Everyone', kind }] })
         },
         variant: 'penalty',
         deferIfOpen: true,
-        closeLabel: 'Cheers'
+        closeLabel: spin ? 'Close' : 'Cheers'
       }
     );
   }
