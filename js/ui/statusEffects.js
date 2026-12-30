@@ -67,6 +67,7 @@ function effectTitle(type) {
 
 export function effectDescription(state, eff) {
   switch (eff.type) {
+    case EFFECT_TYPES.CUSTOM_RULE: return eff.instructions;
     case EFFECT_TYPES.TRADING_PLACES: {
       const source = state.players?.[eff.sourceIndex]?.name ?? "Someone";
       const target = state.players?.[eff.targetIndex]?.name ?? "Someone";
@@ -218,6 +219,8 @@ export function effectDescription(state, eff) {
 
 export function effectAppliesTo(state, eff) {
   switch (eff.type) {
+    case EFFECT_TYPES.CUSTOM_RULE:
+      return `Applies to: ${state.players[eff.targetIndex]?.name ?? 'Everyone'}`;
     case EFFECT_TYPES.NAMELESS:
     case EFFECT_TYPES.OPPOSITE_DAY:
     case EFFECT_TYPES.INFLATION:
@@ -342,7 +345,7 @@ function remainingEffectTurns(state, effect) {
 }
 
 function buildEffectCard(state, eff, onRemoveEffect, onOpenPot) {
-  const title = effectTitle(eff.type);
+  const title = eff.ruleName || effectTitle(eff.type);
   const remaining = remainingEffectTurns(state, eff);
   const card = el("li", "effect-card");
   if (!eff.untilNextTurn && remaining <= 2) card.classList.add("is-warning");

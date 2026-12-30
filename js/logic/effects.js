@@ -103,7 +103,7 @@ export function tickEffects(state, log) {
   if (expired.length > 0) {
     state.effects = state.effects.filter(e => !(typeof e.remainingTurns === 'number' && e.remainingTurns <= 0));
     expired.forEach(e => {
-      log?.(`Effect ended: ${getEffectTitle(e.type, e.type)}`);
+      log?.(`Effect ended: ${e.ruleName || getEffectTitle(e.type, e.type)}`);
     });
   }
   return expired;

@@ -346,7 +346,7 @@ function dittoChallenges(state) {
   const parents = [...state.socialCards, state.crowdChallenge, state.special];
   const cards = parents.flatMap(parent => parent.subcategories);
   return choices.flatMap(choice => cards
-    .filter(card => card.name === choice.name)
+    .filter(card => !card.custom && card.name === choice.name)
     .map(card => ({ ...choice, frequency: card.frequency })));
 }
 

@@ -13,6 +13,7 @@ import {
   rollsSavior
 } from '../../../logic/savior.js';
 import { getForcedDrawTwist } from '../../../dev/cardTestMode.js';
+import { showCustomCard } from './customCard.js';
 
 export function createPlainCardFlow({
   state,
@@ -97,9 +98,8 @@ export function createPlainCardFlow({
 
     // User instructions are displayed verbatim, never interpreted as an item or action code.
     if (cardData?.custom) {
-      log(`${p.name} selected ${txt} - ${cardData.setup}`);
       flashElement(cardEl, undefined, undefined, triggerEvent);
-      openActionScreen(txt, cardData.setup, { category: 'Custom', card: cardData });
+      showCustomCard(cardData, { state, log, openActionScreen, rng: activeRng });
       nextPlayer();
       unlockUI();
       renderEffectsPanel();

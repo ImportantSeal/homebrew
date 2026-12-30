@@ -8,7 +8,28 @@ export const DEFAULT_MIX = Object.freeze({ Normal: 40, Challenge: 30, Crowd: 10,
 export const TURN_GROUPS = Object.keys(DEFAULT_MIX);
 
 export function turnGroup(row) {
-  return row.card.custom ? 'Normal' : row.group;
+  return row.card.custom ? row.card.category : row.group;
+}
+
+export const GROUP_PARENTS = {
+  Challenge: gameData.socialCards[0], Crowd: gameData.crowdChallenge, Special: gameData.special
+};
+
+function customOptions(data) {
+  const choice = (key, values) => values.includes(data[key]) ? data[key] : values[0];
+  const number = (value, min, max, fallback) =>
+    Number.isInteger(value) && value >= min && value <= max ? value : fallback;
+  return {
+    category: choice('category', TURN_GROUPS),
+    tint: choice('tint', ['', 'mint', 'violet', 'sunset', 'blue']),
+    target: choice('target', ['', 'self', 'random', 'everyone']),
+    behavior: choice('behavior', ['', 'rule', 'bonus']),
+    turns: number(data.turns, 1, 20, 3),
+    countdownSeconds: number(data.countdownSeconds, 0, 300, 0),
+    minPlayers: number(data.minPlayers, 2, 50, 2),
+    maxPlayers: number(data.maxPlayers, 2, 50, null),
+    tool: choice('tool', ['', ...CUSTOM_TOOLS])
+  };
 }
 
 // Round cumulative shares so the displayed percentages always total exactly 100.
@@ -57,7 +78,7 @@ const catalog = [
 export function newCustomCard(id) {
   return {
     key: id, group: 'Custom', ...defaults,
-    card: { id, type: 'plain', custom: true, name: '', setup: '', tool: '' }
+    card: { id, type: 'plain', custom: true, name: '', setup: '', ...customOptions({}) }
   };
 }
 
@@ -73,6 +94,7 @@ function readOptions(value) {
 export function customCardError(card) {
   const title = card.name.trim().replace(/\s+/g, ' ');
   if (!title || !card.setup.trim()) return 'Enter a card name and instructions.';
+  if (card.maxPlayers && card.maxPlayers < card.minPlayers) return 'Maximum players must be at least the minimum.';
   if (title === '???' || gameData.itemCards.some(item => item.name.toLowerCase() === title.toLowerCase())) {
     return 'Choose a name other than an item name or ???.';
   }
@@ -89,8 +111,8 @@ export function deckRows(settings) {
     const row = newCustomCard(data.id);
     row.card.name = data.name.trim().slice(0, 40);
     row.card.setup = data.setup.trim().slice(0, 500);
+    Object.assign(row.card, customOptions(data));
     if (customCardError(row.card)) continue;
-    if (CUSTOM_TOOLS.includes(data.tool)) row.card.tool = data.tool;
     ids.add(data.id);
     rows.push({ ...row, ...readOptions(data) });
   }
@@ -104,7 +126,7 @@ export function deckSettings(rows, mix = DEFAULT_MIX) {
     const { card, enabled, copies, frequency } = row;
     if (card.custom) {
       custom.push({
-        id: card.id, name: card.name.trim(), setup: card.setup.trim(), tool: card.tool,
+        id: card.id, name: card.name.trim(), setup: card.setup.trim(), ...customOptions(card),
         enabled, copies, frequency
       });
     } else if (!enabled || copies !== 1 || frequency !== 1) {
@@ -121,8 +143,8 @@ export function deckError(rows, mix = DEFAULT_MIX) {
     return 'Enable at least one Penalty card for penalty draws.';
   }
   // Players can join or leave during a game, and items are optional.
-  if (!rows.some(({ enabled, group, needsItems, card }) =>
-    enabled && mix[card.custom ? 'Normal' : group] > 0 && !needsItems && !(card.minPlayers > 2) && !card.maxPlayers
+  if (!rows.some(row =>
+    row.enabled && mix[turnGroup(row)] > 0 && !row.needsItems && !(row.card.minPlayers > 2) && !row.card.maxPlayers
   )) {
     return 'Give at least one group a share with a card that works for any player count without items.';
   }
@@ -135,9 +157,11 @@ export function buildDeck(settings) {
   const mix = readMix(settings);
   if (deckError(rows, mix)) return gameData;
   const pools = new Map();
-  for (const { group, parent, enabled, copies, frequency, card } of rows) {
-    if (!enabled || mix[card.custom ? 'Normal' : group] === 0) continue;
-    const key = parent || (card.custom ? 'Normal' : group);
+  for (const row of rows) {
+    const { parent, enabled, copies, frequency, card } = row;
+    const group = turnGroup(row);
+    if (!enabled || mix[group] === 0) continue;
+    const key = parent || GROUP_PARENTS[group] || group;
     if (!pools.has(key)) pools.set(key, []);
     for (let copy = 0; copy < copies; copy++) {
       pools.get(key).push(copy || frequency !== 1 ? { ...card, copy, frequency } : card);

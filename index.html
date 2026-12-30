@@ -120,7 +120,7 @@
       <div id="deck-distribution" aria-hidden="true"></div>
       <div id="deck-sliders"></div>
       <p id="deck-extras"></p>
-      <p>Custom cards count as Normal. Player limits, repeat protection and available cards can affect actual deals.</p>
+      <p>Custom cards count toward their chosen group. Player limits, repeat protection and available cards can affect actual deals.</p>
     </section>
     <div class="deck-body" id="deck-cards">
       <section class="deck-browser" aria-label="Card library">
@@ -186,14 +186,54 @@
             <label>Instructions
               <textarea id="deck-setup" rows="3" maxlength="500" placeholder="What should players do?"></textarea>
             </label>
-            <label>Tool button (optional)
-              <select id="deck-tool"><option value="">No tool</option></select>
-            </label>
           </div>
-          <label class="deck-control">
-            <span>Enabled</span>
-            <input id="deck-enabled" type="checkbox" class="settings-switch" role="switch">
-          </label>
+          <details id="deck-advanced" open>
+            <summary id="deck-advanced-label">Advanced tools</summary>
+            <div id="deck-options" hidden>
+              <label>Card group<select id="deck-category-choice"></select></label>
+              <label id="deck-color-label">Card color
+                <select id="deck-tint">
+                  <option value="">Theme default</option>
+                  <option value="mint">Mint</option>
+                  <option value="violet">Violet</option>
+                  <option value="sunset">Sunset</option>
+                  <option value="blue">Ocean</option>
+                </select>
+              </label>
+              <small id="deck-group-hint">Players see the group card first. Your instructions appear when drawn.</small>
+              <label>When drawn
+                <select id="deck-behavior">
+                  <option value="">Show instructions</option>
+                  <option value="rule">Start a timed rule</option>
+                  <option value="bonus">Grant an extra turn</option>
+                </select>
+              </label>
+              <label>Who plays
+                <select id="deck-target">
+                  <option value="">As written</option>
+                  <option value="self">Current player</option>
+                  <option value="random">Random other player</option>
+                  <option value="everyone">Everyone</option>
+                </select>
+              </label>
+              <label id="deck-turns-label">Rule duration<select id="deck-turns"></select></label>
+              <small id="deck-rule-hint">The game tracks the remaining turns. Players follow the rule themselves.</small>
+              <label>Countdown<select id="deck-countdownSeconds"><option value="0">Off</option></select></label>
+              <label>Tool button<select id="deck-tool"><option value="">No tool</option></select></label>
+              <label>Min players
+                <select id="deck-minPlayers" aria-describedby="deck-min-help"></select>
+                <small id="deck-min-help">This card needs at least this many players. For example, 3 excludes two-player games.</small>
+              </label>
+              <label>Max players
+                <select id="deck-maxPlayers" aria-describedby="deck-max-help"><option value="">No limit</option></select>
+                <small id="deck-max-help">This card can appear with up to this many players. Choose No limit for any larger group.</small>
+              </label>
+            </div>
+            <label class="deck-control">
+              <span>Enabled</span>
+              <input id="deck-enabled" type="checkbox" class="settings-switch" role="switch">
+            </label>
+          </details>
           <div class="deck-control">
             <div><strong>Copies</strong><p>How many go in the deck.</p></div>
             <div class="deck-stepper">
@@ -211,7 +251,10 @@
               <option value="3">Frequent (3×)</option>
             </select>
           </label>
-          <button type="button" id="deck-delete" hidden>Delete card</button>
+          <div class="deck-copy-actions">
+            <button type="button" id="deck-duplicate">Use text in new card</button>
+            <button type="button" id="deck-delete" hidden>Delete card</button>
+          </div>
         </div>
       </section>
     </div>

@@ -2,7 +2,7 @@
 import { randomCard } from '../utils/random.js';
 import { resolveRng } from '../utils/rng.js';
 import { dealTestCards } from '../dev/cardTestMode.js';
-import { getAvailableObjectParentCards } from './objectCardCycle.js';
+import { fitsPlayerCount, getAvailableObjectParentCards } from './objectCardCycle.js';
 import { DEFAULT_MIX, readMix } from './deckSettings.js';
 
 // Helps reduce "this feels broken" moments:
@@ -32,11 +32,12 @@ export function drawTurnHand(state, rng = null) {
   const cards = [];
   const available = getAvailableObjectParentCards(state);
   const mix = readMix(state.deckSettings);
+  const normal = state.normalDeck.filter(card => fitsPlayerCount(card, state.players?.length));
   const pools = [
     { frequency: mix.Challenge, entries: available.filter(card => state.socialCards.includes(card)) },
     { frequency: mix.Crowd, entries: available.filter(card => card === state.crowdChallenge) },
     { frequency: mix.Special, entries: available.filter(card => card === state.special) },
-    { frequency: mix.Normal, entries: state.normalDeck }
+    { frequency: mix.Normal, entries: normal }
   ].filter(pool => pool.frequency && pool.entries.length);
 
   for (let i = 0; i < 3; i++) {
@@ -61,7 +62,7 @@ export function drawTurnHand(state, rng = null) {
       if (attempt === 9) {
         // A small edited deck can exhaust a category. Reuse a copy only
         // when there are no other regular cards left to fill the hand.
-        const remaining = [...state.normalDeck, ...available]
+        const remaining = [...normal, ...available]
           .filter(candidate => !cards.some(c => cardKey(c) === cardKey(candidate)));
         card = randomCard(remaining, activeRng) ?? card;
       }

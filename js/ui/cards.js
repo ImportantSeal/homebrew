@@ -318,6 +318,8 @@ export function computeKind(state, cardData) {
 export function setCardKind(state, cardEl, cardData, isHidden) {
   const kind = isHidden ? 'normal' : computeKind(state, cardData);
   cardEl.dataset.kind = kind;
+  if (!isHidden && cardData?.custom && cardData.tint) cardEl.dataset.tint = cardData.tint;
+  else delete cardEl.dataset.tint;
 }
 
 export function renderCards(state) {

@@ -17,7 +17,7 @@ export function buildEffectStartCard(state, effect) {
  * lastPlayerIndex is the player whose turn was the effect's last one.
  */
 export function buildEffectEndNotice(state, effect, lastPlayerIndex) {
-  const title = getEffectTitle(effect.type, effect.type);
+  const title = effect.ruleName || getEffectTitle(effect.type, effect.type);
 
   if (effect.type === EFFECT_TYPES.PRESSURE_COOKER) {
     const lastPlayer = state.players?.[lastPlayerIndex]?.name ?? 'Player on the last turn';

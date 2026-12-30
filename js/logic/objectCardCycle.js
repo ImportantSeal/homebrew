@@ -23,6 +23,7 @@ function isObjectCard(card) {
 }
 
 export function isItemRelatedSpecialSubcategory(entry) {
+  if (entry?.custom) return false;
   if (!entry || typeof entry !== 'object') return false;
   if (typeof entry.itemRelated === 'boolean') return entry.itemRelated;
   if (entry.action && ITEM_RELATED_SPECIAL_ACTIONS.has(String(entry.action))) return true;
@@ -32,15 +33,14 @@ export function isItemRelatedSpecialSubcategory(entry) {
   return ITEM_RELATED_TEXT.test(name) || ITEM_RELATED_TEXT.test(instruction);
 }
 
+export function fitsPlayerCount(entry, count) {
+  return count === undefined || ((entry?.minPlayers ?? 0) <= count && count <= (entry?.maxPlayers ?? Infinity));
+}
+
 export function getObjectCardPool(state, cardData) {
   const source = Array.isArray(cardData?.subcategories) ? cardData.subcategories : [];
   const playerCount = state?.players?.length;
-  const eligible = playerCount === undefined
-    ? source
-    : source.filter((entry) =>
-      (entry?.minPlayers ?? 0) <= playerCount
-      && playerCount <= (entry?.maxPlayers ?? Infinity)
-    );
+  const eligible = source.filter(entry => fitsPlayerCount(entry, playerCount));
   if (cardData === state?.special && !state?.includeItems) {
     return eligible.filter(entry => !isItemRelatedSpecialSubcategory(entry));
   }

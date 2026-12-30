@@ -1,10 +1,10 @@
 import {
   CUSTOM_TOOLS, MAX_COPIES, customCardError, deckError, deckRows, deckSettings, newCustomCard,
-  DEFAULT_MIX, TURN_GROUPS, balanceMix, readMix, turnGroup
+  DEFAULT_MIX, TURN_GROUPS, GROUP_PARENTS, balanceMix, readMix, turnGroup
 } from '../logic/deckSettings.js';
 import { getCardInstruction, getCardPopupToolLabel } from '../utils/cardDisplay.js';
 import { setFrontContent } from '../animations.js';
-import { computeKind } from './cards.js';
+import { setCardKind } from './cards.js';
 
 const STORAGE_KEY = 'homebrew.deck.v1';
 
@@ -189,6 +189,34 @@ export function initDeckEditor(state) {
   const groups = new Set(deckRows().map(row => row.group));
   for (const name of [...groups, 'Custom']) group.add(new Option(name, name));
   for (const tool of CUSTOM_TOOLS) get('tool').add(new Option(getCardPopupToolLabel(tool), tool));
+  for (const name of TURN_GROUPS) get('category-choice').add(new Option(name, name));
+  for (let i = 2; i <= 50; i++) {
+    get('minPlayers').add(new Option(String(i), String(i)));
+    get('maxPlayers').add(new Option(String(i), String(i)));
+  }
+  for (let i = 1; i <= 20; i++) get('turns').add(new Option(i === 1 ? '1 turn' : i + ' turns', String(i)));
+  for (const seconds of [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 300]) {
+    get('countdownSeconds').add(new Option(seconds + ' seconds', String(seconds)));
+  }
+
+  const numericFields = ['minPlayers', 'maxPlayers', 'turns', 'countdownSeconds'];
+  const customFields = ['name', 'setup', 'category', 'tint', 'target', 'behavior', 'tool', ...numericFields];
+  const customInput = field => get(field === 'category' ? 'category-choice' : field);
+
+  function showOptions(card) {
+    const rule = card.behavior === 'rule';
+    const bonus = card.behavior === 'bonus';
+    get('turns-label').hidden = get('rule-hint').hidden = !rule;
+    get('color-label').hidden = card.category !== 'Normal';
+    get('group-hint').hidden = card.category === 'Normal';
+    for (const option of get('target').options) {
+      option.disabled = (!option.value && Boolean(card.behavior)) || (bonus && option.value === 'everyone');
+    }
+    if (get('target').selectedOptions[0]?.disabled) {
+      card.target = rule ? 'everyone' : 'self';
+      get('target').value = card.target;
+    }
+  }
 
   function showError(message = '') {
     get('error').textContent = message;
@@ -220,17 +248,22 @@ export function initDeckEditor(state) {
   }
 
   function renderPreview() {
-    const { card, parent, group, needsItems } = selected;
+    const { card, group, needsItems } = selected;
+    const parent = selected.parent || GROUP_PARENTS[card.category];
     const title = card.name.trim() || 'New card';
     face.className = group === 'Penalty' ? 'penalty-deck show-front' : 'card show-front';
-    face.dataset.kind = computeKind(state, parent || card);
+    setCardKind(state, face, parent || card, false);
     setFrontContent(front, parent?.name || title);
-    get('category').textContent = group;
+    get('category').textContent = card.custom ? `Custom · ${card.category}` : group;
     get('title').textContent = title;
     get('instruction').textContent = getCardInstruction(card) || 'Your instructions will appear here.';
     const tool = getCardPopupToolLabel(card.tool);
     get('requirements').textContent = [
       needsItems && 'Requires “Include items”',
+      card.custom && card.target && get('target').selectedOptions[0].textContent,
+      card.behavior === 'rule' && `Rule · ${get('turns').selectedOptions[0].textContent}`,
+      card.behavior === 'bonus' && 'Extra turn',
+      card.custom && card.countdownSeconds > 0 && `${card.countdownSeconds}s timer`,
       card.minPlayers > 2 && `${card.minPlayers}+ players`,
       card.maxPlayers && `Up to ${card.maxPlayers} players`,
       tool && `Tool · ${tool}`
@@ -255,11 +288,12 @@ export function initDeckEditor(state) {
     if (!row) return;
     updateRow(row);
     const { card } = row;
-    get('custom').hidden = get('delete').hidden = !card.custom;
+    get('custom').hidden = get('delete').hidden = get('options').hidden = !card.custom;
+    get('advanced').open = get('advanced-label').hidden = !card.custom;
+    get('duplicate').textContent = card.custom ? 'Duplicate card' : 'Use text in new card';
     if (card.custom) {
-      get('name').value = card.name;
-      get('setup').value = card.setup;
-      get('tool').value = card.tool;
+      for (const field of customFields) customInput(field).value = card[field] ?? '';
+      showOptions(card);
     }
     updateControls();
     renderPreview();
@@ -377,15 +411,30 @@ export function initDeckEditor(state) {
   get('more').addEventListener('click', () => change(selected, { copies: selected.copies + 1 }));
   get('frequency').addEventListener('change', event => change(selected, { frequency: Number(event.target.value) }));
 
-  get('new').addEventListener('click', () => {
+  function addCustom(source) {
     const row = newCustomCard(`custom-${crypto.getRandomValues(new Uint32Array(4)).join('-')}`);
+    if (source) {
+      if (source.custom) {
+        for (const field of customFields) row.card[field] = source[field];
+        row.frequency = selected.frequency;
+        row.copies = selected.copies;
+      } else {
+        row.card.setup = getCardInstruction(source).slice(0, 500);
+      }
+      row.card.name = ('Copy of ' + source.name).slice(0, 40);
+    }
     rows.push(row);
     showError();
     showCustom(row);
-  });
-  for (const field of ['name', 'setup', 'tool']) {
-    get(field).addEventListener('input', event => {
-      selected.card[field] = event.target.value;
+    if (source) get('name').select();
+  }
+  get('new').addEventListener('click', () => addCustom());
+  get('duplicate').addEventListener('click', () => addCustom(selected.card));
+  for (const field of customFields) {
+    customInput(field).addEventListener('input', event => {
+      const value = event.target.value;
+      selected.card[field] = numericFields.includes(field) ? (value === '' ? null : Number(value)) : value;
+      showOptions(selected.card);
       showError();
       updateRow(selected);
       renderPreview();
@@ -407,6 +456,10 @@ export function initDeckEditor(state) {
     const invalid = rows.find(row => row.card.custom && customCardError(row.card));
     if (invalid) {
       showCustom(invalid);
+      if (invalid.card.maxPlayers && invalid.card.maxPlayers < invalid.card.minPlayers) {
+        get('advanced').open = true;
+        get('maxPlayers').focus();
+      }
       showError(customCardError(invalid.card));
       return;
     }
