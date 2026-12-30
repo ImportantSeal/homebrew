@@ -77,7 +77,6 @@ let sessionSummary = { total: 0, drinks: 0, gives: 0, shots: 0 };
 let returnFocusEl = null;
 let pendingCardRule = null;
 let activeCardRule = null;
-let sessionPlayerName = 'Someone';
 let dropsStarted = 0;
 let outcomes = [];
 let selectedOutcomeIndex = 0;
@@ -315,13 +314,8 @@ function recomputeSummary() {
 
 function logSummary(state) {
   if (sessionSummary.total < 1) return;
-  const card = activeCardRule?.name ? ` [${activeCardRule.name}]` : '';
-  const targetSelect = refs().cardRule?.querySelector('[data-plinko-target-select]');
-  const targetName = targetSelect?.selectedOptions?.[0]?.textContent || '';
-  const target = targetName
-    ? activeCardRule?.mode === 'shared' ? `, shared with ${targetName}` : `, performed by ${targetName}`
-    : '';
-  addHistoryEntry(state, `${sessionPlayerName} played Plinko${card}${target}: ${sessionSummary.total} drops, Drink ${sessionSummary.drinks}, Give ${sessionSummary.gives}, Give a shot ${sessionSummary.shots}`);
+  const { total, drinks, gives, shots } = sessionSummary;
+  addHistoryEntry(state, `Plinko: ${total} ${total === 1 ? 'drop' : 'drops'}, Drink ${drinks}, Give ${gives}, Give a shot ${shots}`);
 }
 
 function renderCardRule() {
@@ -485,9 +479,6 @@ function openModal(state) {
   lockModalScroll();
   activeCardRule = pendingCardRule;
   pendingCardRule = null;
-  sessionPlayerName = activeCardRule?.playerName
-    || state.players?.[state.currentPlayerIndex]?.name
-    || 'Someone';
   if (drop) drop.disabled = false;
   if (result) result.textContent = 'Ready';
   resetSummary();

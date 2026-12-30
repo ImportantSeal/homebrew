@@ -259,12 +259,14 @@ async function createHarness() {
   globalThis.Matter = matter.Matter;
 
   const { initPlinkoModal } = await importFresh('../js/ui/plinkoModal.js', import.meta.url);
-  await initPlinkoModal({ state: createState() });
+  const state = createState();
+  await initPlinkoModal({ state });
 
   return {
     dom,
     refs,
     matter,
+    state,
     cleanup() {
       if (previousMatter === undefined) delete globalThis.Matter;
       else globalThis.Matter = previousMatter;
@@ -322,6 +324,7 @@ test('resolved card Plinko completes its turn exactly once when closed', async (
 
     dom.click(refs.close);
     assert.equal(completionCount, 1);
+    assert.match(harness.state.cardHistory[0], /^Plinko: 1 drop, Drink \d+, Give \d+, Give a shot \d+$/);
 
     dom.click(refs.close);
     dom.keydown(dom.document, 'Escape');
