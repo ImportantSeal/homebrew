@@ -1,8 +1,9 @@
 // homebrew/js/logic/deck.js
-import { randomCard, randomFromArray } from '../utils/random.js';
+import { randomCard } from '../utils/random.js';
 import { resolveRng } from '../utils/rng.js';
 import { dealTestCards } from '../dev/cardTestMode.js';
 import { getAvailableObjectParentCards } from './objectCardCycle.js';
+import { DEFAULT_MIX, readMix } from './deckSettings.js';
 
 // Helps reduce "this feels broken" moments:
 // - Avoids dealing exact same "card" twice in the SAME 3-card turn (best-effort).
@@ -30,13 +31,23 @@ export function drawTurnHand(state, rng = null) {
   const activeRng = resolveRng(rng ?? state?.rng);
   const cards = [];
   const available = getAvailableObjectParentCards(state);
+  const mix = readMix(state.deckSettings);
+  const pools = [
+    { frequency: mix.Challenge, entries: available.filter(card => state.socialCards.includes(card)) },
+    { frequency: mix.Crowd, entries: available.filter(card => card === state.crowdChallenge) },
+    { frequency: mix.Special, entries: available.filter(card => card === state.special) },
+    { frequency: mix.Normal, entries: state.normalDeck }
+  ].filter(pool => pool.frequency && pool.entries.length);
 
   for (let i = 0; i < 3; i++) {
     let card = null;
 
     // Try a few times to avoid duplicates inside the same 3-card deal
     for (let attempt = 0; attempt < 10; attempt++) {
-      card = pickBaseCard(state, available, activeRng);
+      const { entries } = randomCard(pools, activeRng);
+      // With a custom mix, reroll within the chosen group to keep its share.
+      const unused = mix === DEFAULT_MIX ? entries : entries.filter(entry => !cards.includes(entry));
+      card = randomCard(unused.length ? unused : entries, activeRng);
 
       // Items have their own chance to replace a regular pick.
       const r = activeRng.nextFloat();
@@ -46,7 +57,7 @@ export function drawTurnHand(state, rng = null) {
 
       const k = cardKey(card);
       const already = cards.some(c => cardKey(c) === k);
-      if (!already) break;
+      if (!already || mix !== DEFAULT_MIX) break;
       if (attempt === 9) {
         // A small edited deck can exhaust a category. Reuse a copy only
         // when there are no other regular cards left to fill the hand.
@@ -77,15 +88,3 @@ export function pickHiddenIndexes(state, rng) {
   );
 }
 
-function pickBaseCard(state, available, rng) {
-  const cardTypeChance = rng.nextFloat();
-  if (!available.length || (cardTypeChance >= 0.6 && state.normalDeck.length)) {
-    return randomCard(state.normalDeck, rng);
-  }
-
-  const preferred = cardTypeChance < 0.3 ? state.socialCards
-    : cardTypeChance < 0.4 ? [state.crowdChallenge]
-    : cardTypeChance < 0.6 ? [state.special] : [];
-  const matches = available.filter(parent => preferred.includes(parent));
-  return randomFromArray(matches.length ? matches : available, rng);
-}

@@ -1,5 +1,6 @@
 import {
-  CUSTOM_TOOLS, MAX_COPIES, customCardError, deckError, deckRows, deckSettings, newCustomCard
+  CUSTOM_TOOLS, MAX_COPIES, customCardError, deckError, deckRows, deckSettings, newCustomCard,
+  DEFAULT_MIX, TURN_GROUPS, balanceMix, readMix, turnGroup
 } from '../logic/deckSettings.js';
 import { getCardInstruction, getCardPopupToolLabel } from '../utils/cardDisplay.js';
 import { setFrontContent } from '../animations.js';
@@ -12,7 +13,8 @@ function loadDeck() {
     const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY));
     if (!saved) return null;
     const rows = deckRows(saved);
-    return deckError(rows) ? null : deckSettings(rows);
+    const mix = readMix(saved);
+    return deckError(rows, mix) ? null : deckSettings(rows, mix);
   } catch {
     return null;
   }
@@ -22,6 +24,7 @@ function describeSettings(settings) {
   const count = Object.keys(settings?.changes ?? {}).length;
   const custom = settings?.custom.length || 0;
   return [
+    settings?.mix && 'Custom chances',
     count && `${count} edited`,
     custom && `${custom} custom`
   ].filter(Boolean).join(' · ');
@@ -40,6 +43,70 @@ export function initDeckEditor(state) {
   let rows;
   let matches;
   let selected;
+  let mix;
+
+  function showOverview(visible) {
+    get('overview').hidden = !visible;
+    get('cards').hidden = visible;
+    get('cards-tab').setAttribute('aria-pressed', String(!visible));
+    get('overview-tab').setAttribute('aria-pressed', String(visible));
+    if (visible) renderOverview();
+  }
+
+  const sliders = TURN_GROUPS.map(name => {
+    const label = document.createElement('label');
+    const caption = document.createElement('span');
+    const title = document.createElement('strong');
+    const stats = document.createElement('small');
+    const input = document.createElement('input');
+    const percent = document.createElement('output');
+    const segment = document.createElement('span');
+    title.textContent = name;
+    caption.append(title, stats);
+    input.type = 'range';
+    input.setAttribute('aria-label', name + ' deal chance');
+    let beforeDrag;
+    input.addEventListener('pointerdown', () => { beforeDrag = mix; });
+    input.addEventListener('pointerup', () => { beforeDrag = null; });
+    input.addEventListener('pointercancel', () => { beforeDrag = null; });
+    input.addEventListener('input', () => {
+      mix = balanceMix(rows, beforeDrag || mix, name, Number(input.value));
+      showError();
+      renderOverview();
+    });
+    label.append(caption, input, percent);
+    get('sliders').append(label);
+    get('distribution').append(segment);
+    return { name, input, stats, percent, segment };
+  });
+
+  function renderOverview() {
+    const shares = balanceMix(rows, mix);
+    const active = new Set(rows.filter(row => row.enabled).map(turnGroup));
+    const onlyOne = TURN_GROUPS.filter(name => active.has(name)).length < 2;
+    for (const { name, input, stats, percent, segment } of sliders) {
+      const all = rows.filter(row => turnGroup(row) === name);
+      const enabled = all.filter(row => row.enabled);
+      const copies = enabled.reduce((total, row) => total + row.copies, 0);
+      stats.textContent = `${enabled.length}/${all.length} enabled · ${copies} ${copies === 1 ? 'copy' : 'copies'}`;
+      input.disabled = onlyOne || !enabled.length;
+      input.value = shares[name];
+      input.setAttribute('aria-valuetext', shares[name] + '%');
+      percent.value = segment.style.width = shares[name] + '%';
+    }
+    const count = group => rows.filter(row => row.enabled && row.group === group).length;
+    const items = count('Items');
+    const chance = items && document.getElementById('include-items-checkbox').checked ? '3% replacement chance' : 'off';
+    get('extras').textContent = `Items · ${items} enabled (${chance})  /  Penalty · ${count('Penalty')} enabled (separate deck)`;
+  }
+
+  get('cards-tab').addEventListener('click', () => showOverview(false));
+  get('overview-tab').addEventListener('click', () => showOverview(true));
+  get('default-mix').addEventListener('click', () => {
+    mix = DEFAULT_MIX;
+    showError();
+    renderOverview();
+  });
 
   state.deckSettings = loadDeck();
   function showStatus(temporary = false) {
@@ -181,13 +248,16 @@ export function initDeckEditor(state) {
   }
 
   function showCustom(row) {
+    showOverview(false);
     group.value = 'Custom';
     search.value = '';
     renderList(row);
     get('name').focus();
   }
 
-  function open(rowsToEdit) {
+  function open(rowsToEdit, chances = DEFAULT_MIX) {
+    mix = chances;
+    showOverview(false);
     rows = rowsToEdit;
     group.value = search.value = '';
     showError();
@@ -195,7 +265,8 @@ export function initDeckEditor(state) {
     if (!dialog.open) dialog.showModal();
   }
 
-  document.getElementById('open-deck').addEventListener('click', () => open(deckRows(state.deckSettings)));
+  document.getElementById('open-deck').addEventListener('click', () =>
+    open(deckRows(state.deckSettings), readMix(state.deckSettings)));
   search.addEventListener('input', () => renderList());
   group.addEventListener('change', () => renderList());
   get('back').addEventListener('click', () => {
@@ -247,13 +318,14 @@ export function initDeckEditor(state) {
       showError(customCardError(invalid.card));
       return;
     }
-    const error = deckError(rows);
+    const chances = mix === DEFAULT_MIX ? mix : balanceMix(rows, mix);
+    const error = deckError(rows, chances);
     if (error) {
       showError(error);
       return;
     }
 
-    state.deckSettings = deckSettings(rows);
+    state.deckSettings = deckSettings(rows, chances);
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state.deckSettings));
       showStatus();

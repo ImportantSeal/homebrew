@@ -6,7 +6,8 @@ import { dealTurnCards } from '../js/logic/deck.js';
 import { drawObjectSubcard } from '../js/logic/objectCardCycle.js';
 import { getDittoEventPool, runDittoEffect } from '../js/logic/ditto.js';
 import {
-  buildDeck, customCardError, deckError, deckRows, deckSettings, newCustomCard
+  buildDeck, customCardError, deckError, deckRows, deckSettings, newCustomCard,
+  balanceMix, DEFAULT_MIX, readMix
 } from '../js/logic/deckSettings.js';
 import { randomCard } from '../js/utils/random.js';
 import { createSeededRng } from '../js/utils/rng.js';
@@ -16,6 +17,41 @@ function onlyCards(...keys) {
   for (const row of rows) row.enabled = keys.includes(row.key) || row.group === 'Penalty';
   return rows;
 }
+
+test('overview redistributes whole percentages and ignores empty groups', () => {
+  const rows = deckRows();
+  assert.deepEqual(balanceMix(rows), DEFAULT_MIX);
+  for (let share = 0; share <= 100; share++) {
+    const mix = balanceMix(rows, DEFAULT_MIX, 'Special', share);
+    assert.equal(mix.Special, share);
+    assert.equal(Object.values(mix).reduce((a, b) => a + b), 100);
+  }
+  const only = onlyCards('Normal:drink_1');
+  assert.deepEqual(balanceMix(only), { Normal: 100, Challenge: 0, Crowd: 0, Special: 0 });
+  assert.equal(readMix({ mix: { ...DEFAULT_MIX, Normal: -1 } }), DEFAULT_MIX);
+});
+
+test('saved chances drive deals and zero-share groups stay out across cycles', () => {
+  const rows = onlyCards('Normal:drink_1', 'Challenge:Dare', 'Special:Mini King');
+  const state = start(rows);
+  for (const chance of [100, 75, 0]) {
+    const mix = { Normal: 100 - chance, Challenge: chance, Crowd: 0, Special: 0 };
+    state.deckSettings = JSON.parse(JSON.stringify(deckSettings(rows, mix)));
+    resetStateForNewGame(state);
+    let challenges = 0;
+    for (let i = 0; i < 200; i++) {
+      dealTurnCards(state);
+      for (const card of state.currentCards) {
+        if (card === state.socialCards[0]) {
+          challenges++;
+          assert.equal(drawObjectSubcard(state, card).event.name, 'Dare');
+        } else assert.equal(card.id, 'drink_1');
+      }
+    }
+    if (chance === 75) assert.ok(Math.abs(challenges - 450) < 40);
+    else assert.equal(challenges, chance * 6);
+  }
+});
 
 function start(rows) {
   const state = createInitialState();

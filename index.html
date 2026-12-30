@@ -107,7 +107,22 @@
       </div>
       <button type="button" id="deck-new" class="deck-primary">+ New card</button>
     </header>
-    <div class="deck-body">
+    <nav class="deck-tabs" aria-label="Deck editor views">
+      <button type="button" id="deck-cards-tab" aria-pressed="true" aria-controls="deck-cards">Cards</button>
+      <button type="button" id="deck-overview-tab" aria-pressed="false" aria-controls="deck-overview">Deck Overview</button>
+    </nav>
+    <section id="deck-overview" aria-label="Deck overview" hidden>
+      <div class="deck-matches">
+        <h3>Deal chances</h3>
+        <button type="button" id="deck-default-mix">Reset chances</button>
+      </div>
+      <p>Adjust one group and the others balance automatically. Empty groups get 0%.</p>
+      <div id="deck-distribution" aria-hidden="true"></div>
+      <div id="deck-sliders"></div>
+      <p id="deck-extras"></p>
+      <p>Custom cards count as Normal. Player limits, repeat protection and available cards can affect actual deals.</p>
+    </section>
+    <div class="deck-body" id="deck-cards">
       <section class="deck-browser" aria-label="Card library">
         <div class="deck-filters">
           <input id="deck-search" type="search" placeholder="Search cards" aria-label="Search cards">

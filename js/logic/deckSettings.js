@@ -4,6 +4,38 @@ import { isItemRelatedSpecialSubcategory } from './objectCardCycle.js';
 export const MAX_COPIES = 10;
 export const CUSTOM_TOOLS = ['dice', 'coin-flip', 'spin-wheel', 'duck-race', 'roulette'];
 const defaults = { enabled: true, copies: 1, frequency: 1 };
+export const DEFAULT_MIX = Object.freeze({ Normal: 40, Challenge: 30, Crowd: 10, Special: 20 });
+export const TURN_GROUPS = Object.keys(DEFAULT_MIX);
+
+export function turnGroup(row) {
+  return row.card.custom ? 'Normal' : row.group;
+}
+
+// Round cumulative shares so the displayed percentages always total exactly 100.
+export function balanceMix(rows, mix = DEFAULT_MIX, fixed, value) {
+  const active = new Set(rows.filter(row => row.enabled).map(turnGroup));
+  const result = Object.fromEntries(TURN_GROUPS.map(group => [group, 0]));
+  const others = TURN_GROUPS.filter(group => active.has(group) && group !== fixed);
+  if (fixed && active.has(fixed)) result[fixed] = others.length ? value : 100;
+  const remaining = 100 - (result[fixed] || 0);
+  const weights = others.some(group => mix[group]) ? mix : DEFAULT_MIX;
+  const total = others.reduce((sum, group) => sum + weights[group], 0);
+  let cumulative = 0;
+  let allocated = 0;
+  for (const group of others) {
+    cumulative += weights[group];
+    const end = Math.round(remaining * cumulative / total);
+    result[group] = end - allocated;
+    allocated = end;
+  }
+  return result;
+}
+
+export function readMix(settings) {
+  const mix = settings?.mix;
+  if (!TURN_GROUPS.every(group => Number.isInteger(mix?.[group]) && mix[group] >= 0)) return DEFAULT_MIX;
+  return TURN_GROUPS.reduce((sum, group) => sum + mix[group], 0) === 100 ? mix : DEFAULT_MIX;
+}
 
 function entries(group, cards, parent = null) {
   return cards.map(card => ({
@@ -65,7 +97,7 @@ export function deckRows(settings) {
   return rows;
 }
 
-export function deckSettings(rows) {
+export function deckSettings(rows, mix = DEFAULT_MIX) {
   const changes = {};
   const custom = [];
   for (const row of rows) {
@@ -79,18 +111,20 @@ export function deckSettings(rows) {
       changes[row.key] = { enabled, copies, frequency };
     }
   }
-  return { changes, custom };
+  const settings = { changes, custom };
+  if (TURN_GROUPS.some(group => mix[group] !== DEFAULT_MIX[group])) settings.mix = mix;
+  return settings;
 }
 
-export function deckError(rows) {
+export function deckError(rows, mix = DEFAULT_MIX) {
   if (!rows.some(row => row.enabled && row.group === 'Penalty')) {
     return 'Enable at least one Penalty card for penalty draws.';
   }
   // Players can join or leave during a game, and items are optional.
   if (!rows.some(({ enabled, group, needsItems, card }) =>
-    enabled && group !== 'Penalty' && !needsItems && !(card.minPlayers > 2) && !card.maxPlayers
+    enabled && mix[card.custom ? 'Normal' : group] > 0 && !needsItems && !(card.minPlayers > 2) && !card.maxPlayers
   )) {
-    return 'Enable a turn card that works for any group size without items, such as a Normal card.';
+    return 'Give at least one group a share with a card that works for any player count without items.';
   }
   return '';
 }
@@ -98,10 +132,11 @@ export function deckError(rows) {
 export function buildDeck(settings) {
   if (!settings) return gameData;
   const rows = deckRows(settings);
-  if (deckError(rows)) return gameData;
+  const mix = readMix(settings);
+  if (deckError(rows, mix)) return gameData;
   const pools = new Map();
   for (const { group, parent, enabled, copies, frequency, card } of rows) {
-    if (!enabled) continue;
+    if (!enabled || mix[card.custom ? 'Normal' : group] === 0) continue;
     const key = parent || (card.custom ? 'Normal' : group);
     if (!pools.has(key)) pools.set(key, []);
     for (let copy = 0; copy < copies; copy++) {
