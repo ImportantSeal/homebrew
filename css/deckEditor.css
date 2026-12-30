@@ -320,6 +320,74 @@ footer.deck-bar {
   padding: 1.45rem;
 }
 
+#deck-editor #deck-multi {
+  padding: 0.3rem 0.55rem;
+  min-height: 2rem;
+  color: var(--accent);
+}
+
+#deck-multi[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+#deck-editor.selecting #deck-list button::after {
+  content: "";
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1.4rem;
+  height: 1.4rem;
+  text-align: center;
+  border: 1px solid var(--muted);
+  border-radius: 0.35rem;
+}
+
+#deck-editor.selecting #deck-list button[aria-pressed="true"]::after {
+  content: "✓";
+  background: var(--accent);
+  color: var(--bg0);
+}
+
+#deck-selection h3 {
+  color: var(--text);
+  font-size: 1.1rem;
+}
+
+#deck-selection p {
+  color: var(--muted);
+  margin-block: 0.8rem;
+}
+
+#deck-selection-fields {
+  border: 0;
+  min-width: 0;
+}
+
+#deck-selection-fields select {
+  width: 9.5rem;
+}
+
+#deck-selection-fields:disabled {
+  opacity: 0.55;
+}
+
+#deck-edit-selection {
+  display: none;
+}
+
+@media (max-width: 740px) {
+  #deck-edit-selection {
+    display: block;
+    flex-shrink: 0;
+    margin-block: 0.5rem;
+  }
+
+  #deck-editor.selecting #deck-list {
+    flex: 1;
+  }
+}
+
 .deck-preview {
   display: grid;
   grid-template-columns: minmax(6.5rem, 31%) minmax(0, 1fr);

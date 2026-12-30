@@ -44,6 +44,74 @@ export function initDeckEditor(state) {
   let matches;
   let selected;
   let mix;
+  let selecting = false;
+  const selection = new Set();
+  const fields = ['enabled', 'copies', 'frequency'];
+  for (let i = 1; i <= MAX_COPIES; i++) get('many-copies').add(new Option(String(i), String(i)));
+  for (const option of get('frequency').options) get('many-frequency').add(option.cloneNode(true));
+
+  function setSelecting(active) {
+    selecting = active;
+    selection.clear();
+    dialog.classList.toggle('selecting', active);
+    get('multi').setAttribute('aria-pressed', String(active));
+    get('multi').textContent = active ? 'Done' : 'Bulk edit';
+    get('selection').hidden = get('edit-selection').hidden = !active;
+    get('selection-feedback').textContent = '';
+  }
+
+  function updateSelection() {
+    const count = selection.size;
+    const hidden = count - matches.filter(row => selection.has(row)).length;
+    const first = selection.values().next().value;
+    get('selected-count').textContent = count + ' selected';
+    get('edit-selection').textContent = `Edit selected (${count})`;
+    get('edit-selection').disabled = get('clear').disabled = get('selection-fields').disabled = !count;
+    get('selection-hint').textContent = !count
+      ? 'Pick individual cards or filter the list and choose Select shown.'
+      : (hidden ? `${hidden} outside the current filter. ` : '') +
+        'Each change applies to all selected cards. Save deck to keep your changes.';
+    get('bulk').textContent = matches.every(row => selection.has(row)) ? 'Deselect shown' : 'Select shown';
+    for (const field of fields) {
+      const same = first && [...selection].every(row => row[field] === first[field]);
+      get('many-' + field).value = same ? String(first[field]) : '';
+    }
+  }
+
+  function changeSelection(values) {
+    for (const row of selection) Object.assign(row, values);
+    showError();
+    const editing = dialog.classList.contains('editing');
+    const scroll = list.scrollTop;
+    renderList();
+    list.scrollTop = scroll;
+    dialog.classList.toggle('editing', editing);
+    get('selection-feedback').textContent = `Updated ${selection.size} ${selection.size === 1 ? 'card' : 'cards'}.`;
+  }
+
+  for (const field of fields) {
+    get('many-' + field).addEventListener('change', event => {
+      const value = event.target.value;
+      changeSelection({ [field]: field === 'enabled' ? value === 'true' : Number(value) });
+    });
+  }
+  get('restore-selection').addEventListener('click', () =>
+    changeSelection({ enabled: true, copies: 1, frequency: 1 }));
+  get('multi').addEventListener('click', () => {
+    setSelecting(!selecting);
+    renderList();
+  });
+  get('edit-selection').addEventListener('click', () => {
+    dialog.classList.add('editing');
+    detail.scrollTop = 0;
+    get('back').focus();
+  });
+  get('clear').addEventListener('click', () => {
+    selection.clear();
+    get('selection-feedback').textContent = '';
+    renderList();
+    search.focus();
+  });
 
   function showOverview(visible) {
     get('overview').hidden = !visible;
@@ -134,12 +202,13 @@ export function initDeckEditor(state) {
       ? `${matches.length} ${matches.length === 1 ? 'card' : 'cards'}` : 'No matching cards';
     get('bulk').hidden = !matches.length;
     get('bulk').textContent = matches.every(row => row.enabled) ? 'Disable shown' : 'Enable shown';
+    if (selecting) updateSelection();
   }
 
   function updateRow(row) {
     const refs = rowsByKey.get(row.key);
     if (!refs) return;
-    refs.button.setAttribute('aria-pressed', String(row === selected));
+    refs.button.setAttribute('aria-pressed', String(selecting ? selection.has(row) : row === selected));
     refs.name.textContent = row.card.name.trim() || 'New card';
     refs.info.textContent = [
       row.group, !row.enabled && 'Off',
@@ -180,7 +249,7 @@ export function initDeckEditor(state) {
     const previous = selected;
     selected = row;
     if (previous) updateRow(previous);
-    get('empty').hidden = Boolean(row);
+    get('empty').hidden = selecting || Boolean(row);
     get('fields').hidden = !row;
     dialog.classList.toggle('editing', Boolean(row && openDetail));
     if (!row) return;
@@ -225,11 +294,20 @@ export function initDeckEditor(state) {
     button.type = 'button';
     button.append(name, info);
     button.addEventListener('click', event => {
+      if (selecting) {
+        if (selection.has(row)) selection.delete(row);
+        else selection.add(row);
+        get('selection-feedback').textContent = '';
+        updateRow(row);
+        updateSelection();
+        return;
+      }
       select(row, true);
       if (!event.detail && !get('back').offsetWidth) get(row.card.custom ? 'name' : 'enabled').focus();
     });
     toggle.addEventListener('change', () => change(row, { enabled: toggle.checked }));
-    li.append(button, toggle);
+    li.append(button);
+    if (!selecting) li.append(toggle);
     rowsByKey.set(row.key, { button, name, info, toggle });
     updateRow(row);
     return li;
@@ -243,11 +321,12 @@ export function initDeckEditor(state) {
     list.replaceChildren(...matches.map(listItem));
     list.scrollTop = 0;
     updateCounts();
-    select(target || matches[0], Boolean(target));
+    select(selecting ? null : target || matches[0], Boolean(target));
     if (target) rowsByKey.get(target.key)?.button.scrollIntoView({ block: 'nearest' });
   }
 
   function showCustom(row) {
+    setSelecting(false);
     showOverview(false);
     group.value = 'Custom';
     search.value = '';
@@ -256,6 +335,7 @@ export function initDeckEditor(state) {
   }
 
   function open(rowsToEdit, chances = DEFAULT_MIX) {
+    setSelecting(false);
     mix = chances;
     showOverview(false);
     rows = rowsToEdit;
@@ -271,10 +351,22 @@ export function initDeckEditor(state) {
   group.addEventListener('change', () => renderList());
   get('back').addEventListener('click', () => {
     dialog.classList.remove('editing');
+    if (selecting) return get('edit-selection').focus();
     if (!matchesGroup(selected)) return renderList();
     rowsByKey.get(selected.key)?.button.focus();
   });
   get('bulk').addEventListener('click', () => {
+    if (selecting) {
+      const remove = matches.every(row => selection.has(row));
+      for (const row of matches) {
+        if (remove) selection.delete(row);
+        else selection.add(row);
+        updateRow(row);
+      }
+      get('selection-feedback').textContent = '';
+      updateSelection();
+      return;
+    }
     const enabled = !matches.every(row => row.enabled);
     for (const row of matches) row.enabled = enabled;
     showError();

@@ -135,11 +135,37 @@
         <div class="deck-matches">
           <span id="deck-results" role="status"></span>
           <button type="button" id="deck-bulk"></button>
+          <button type="button" id="deck-multi" aria-pressed="false">Bulk edit</button>
         </div>
         <ul id="deck-list"></ul>
+        <button type="button" id="deck-edit-selection" class="deck-primary" hidden></button>
       </section>
       <section class="deck-detail" aria-label="Card preview and settings">
         <button type="button" id="deck-back">&larr; Card list</button>
+        <div id="deck-selection" hidden>
+          <div class="deck-matches">
+            <h3 id="deck-selected-count" role="status"></h3>
+            <button type="button" id="deck-clear">Clear selection</button>
+          </div>
+          <p id="deck-selection-hint"></p>
+          <fieldset id="deck-selection-fields">
+            <label class="deck-control">Status
+              <select id="deck-many-enabled">
+                <option value="" disabled>Mixed</option>
+                <option value="true">Enabled</option>
+                <option value="false">Disabled</option>
+              </select>
+            </label>
+            <label class="deck-control">Copies per card
+              <select id="deck-many-copies"><option value="" disabled>Mixed</option></select>
+            </label>
+            <label class="deck-control">Frequency
+              <select id="deck-many-frequency"><option value="" disabled>Mixed</option></select>
+            </label>
+            <button type="button" id="deck-restore-selection">Reset selected cards</button>
+          </fieldset>
+          <p id="deck-selection-feedback" role="status"></p>
+        </div>
         <p id="deck-empty" hidden>No matching cards. Try another name or group.</p>
         <div id="deck-fields" hidden>
           <div class="deck-preview">
