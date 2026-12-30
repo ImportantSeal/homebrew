@@ -1,4 +1,5 @@
 import { gameData } from './gameData.js';
+import { buildDeck } from './logic/deckSettings.js';
 import { createMirrorState } from './logic/mirror.js';
 import { createFlowState } from './logic/flowMachine.js';
 import { createObjectCardCycleState } from './logic/objectCardCycle.js';
@@ -133,6 +134,7 @@ export function resetStateForNewGame(stateObj, options = {}) {
   const reducedEffects = hasOwn('reducedEffects') ? options.reducedEffects : stateObj.reducedEffects;
   const lightsOut = hasOwn('lightsOut') ? options.lightsOut : stateObj.lightsOut;
   const rng = hasOwn('rng') ? options.rng : stateObj.rng;
+  const deckSettings = stateObj.deckSettings;
 
   const players = Array.isArray(sourcePlayers)
     ? sourcePlayers.map((player, index) => createPlayerState(player, index))
@@ -151,6 +153,10 @@ export function resetStateForNewGame(stateObj, options = {}) {
 
   if (rng !== undefined) {
     stateObj.rng = rng;
+  }
+
+  if (deckSettings) {
+    Object.assign(stateObj, buildDeck(deckSettings), { deckSettings });
   }
 
   return stateObj;

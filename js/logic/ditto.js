@@ -1,6 +1,6 @@
 // js/ditto/effects.js
 
-import { randomFromArray } from '../utils/random.js';
+import { randomCard, randomFromArray } from '../utils/random.js';
 import { resolveRng } from '../utils/rng.js';
 import { getPlainCardSpec } from './cardSchema.js';
 import { getPenaltyDisplayValue, getPenaltySpec } from './penaltySchema.js';
@@ -335,6 +335,21 @@ function runDittoLink(state, log, applyDrinkEvent, rng) {
   };
 }
 
+function dittoChallenges(state) {
+  const choices = [
+    truthOrPenalty,
+    { name: 'Dare', setup: 'Dare someone.' },
+    miniKing,
+    { name: 'Categories', setup: 'Pick a category and go clockwise naming items; first repeat, pause, or miss drinks.' }
+  ];
+  if (!state?.deckSettings) return choices;
+  const parents = [...state.socialCards, state.crowdChallenge, state.special];
+  const cards = parents.flatMap(parent => parent.subcategories);
+  return choices.flatMap(choice => cards
+    .filter(card => !card.custom && card.name === choice.name)
+    .map(card => ({ ...choice, frequency: card.frequency })));
+}
+
 export function getDittoEventPool(state) {
   const pool = [
     { type: 'LOSE_ONE_ITEM_ALL' },
@@ -351,8 +366,10 @@ export function getDittoEventPool(state) {
     { type: LINK_DITTO_TYPE }
   ];
 
-  if (state?.includeItems) return pool;
-  return pool.filter(ev => !ITEM_DITTO_TYPES.has(ev.type));
+  return pool.filter(ev => {
+    if (ev.type === 'RANDOM_CHALLENGE') return dittoChallenges(state).length > 0;
+    return state?.includeItems || !ITEM_DITTO_TYPES.has(ev.type);
+  });
 }
 
 export function activateDitto(state, cardElement, cardIndex, log, sourceCard = null) {
@@ -461,19 +478,8 @@ export function runDittoEffect(state, cardIndex, log, updateTurnOrder, renderIte
     }
 
     case 'RANDOM_CHALLENGE': {
-      const challenges = [
-        truthOrPenalty,
-        {
-          name: "Dare",
-          setup: "Dare someone."
-        },
-        miniKing,
-        {
-          name: "Categories",
-          setup: "Pick a category and go clockwise naming items; first repeat, pause, or miss drinks."
-        }
-      ];
-      const selected = randomFromArray(challenges, rng) || challenges[0];
+      const selected = randomCard(dittoChallenges(state), rng);
+      if (!selected) return dittoResult({ message: 'No Ditto challenges enabled.' });
       const instruction = getCardInstruction(selected);
       const challengeText = `Challenge: ${selected.name} - ${instruction}`;
       logDitto(log, `Ditto challenge: ${selected.name}. ${instruction}`);
@@ -487,7 +493,7 @@ export function runDittoEffect(state, cardIndex, log, updateTurnOrder, renderIte
     }
 
     case 'PENALTY_ALL': {
-      const penalty = randomFromArray(state.penaltyDeck, rng) || 'Drink 1';
+      const penalty = randomCard(state.penaltyDeck, rng) || 'Drink 1';
       const penaltyLabel = getPenaltyDisplayValue(penalty);
       const outcomes = [];
       const affectedNames = [];

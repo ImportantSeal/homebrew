@@ -1,0 +1,21 @@
+{
+  "format": "homebrew-deck",
+  "version": 1,
+  "name": "Mökkipeli",
+  "settings": {
+    "changes": {
+      "Normal:shot": { "enabled": false },
+      "Challenge:Dare": { "copies": 2 }
+    },
+    "custom": [
+      {
+        "id": "custom-yksi-sana",
+        "name": "Yksi sana",
+        "setup": "Keksikää yhdessä tarina. Jokainen lisää vuorollaan yhden sanan.",
+        "category": "Crowd",
+        "countdownSeconds": 30
+      }
+    ],
+    "mix": { "Normal": 30, "Challenge": 30, "Crowd": 20, "Special": 20 }
+  }
+}

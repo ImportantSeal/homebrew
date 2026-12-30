@@ -4,6 +4,7 @@ import { resolveStatsLeaderboardTopic } from '../../../statsLeaderboard.js';
 import { runSpecialAction } from '../specialActions.js';
 import { EFFECT_TYPES } from '../../../logic/actionEffectRegistry.js';
 import { drawObjectSubcard } from '../../../logic/objectCardCycle.js';
+import { showCustomCard } from './customCard.js';
 import { buildEffectStartCard } from '../effectNotices.js';
 import {
   shouldTriggerPenaltyPreview,
@@ -103,6 +104,11 @@ export function createObjectCardFlow({
 
     if (event === undefined) {
       log("No valid cards available in this deck.");
+      return true;
+    }
+
+    if (event?.custom) {
+      showCustomCard(event, { state, log, openActionScreen });
       return true;
     }
 

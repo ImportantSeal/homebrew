@@ -328,7 +328,7 @@ body::before {
 /* ===== Base: Shared States ===== */
 .github-footer-link:focus-visible,
 .btn:focus-visible,
-#setup-container .setup-arrow-button:focus-visible,
+#include-items-menu-toggle:focus-visible,
 .rules-button:focus-visible,
 .modal__back:focus-visible,
 .settings-tool-button:focus-visible,
@@ -346,7 +346,7 @@ body::before {
 }
 
 #player-list:empty,
-.setup-items-menu[hidden],
+#items-info-menu[hidden],
 .status-effects:empty,
 .card-action__actions[hidden] {
   display: none;

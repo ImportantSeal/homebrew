@@ -21,6 +21,18 @@ export function randomFromArray(arr, rng = systemRng) {
   return arr[idx];
 }
 
+// Each physical copy receives its own draw weight.
+export function randomCard(cards, rng = systemRng) {
+  if (!cards?.length) return undefined;
+  const total = cards.reduce((sum, card) => sum + (card.frequency ?? 1), 0);
+  let roll = normalizeNextFloat(resolveRng(rng).nextFloat()) * total;
+  for (const card of cards) {
+    roll -= card.frequency ?? 1;
+    if (roll < 0) return card;
+  }
+  return cards.at(-1);
+}
+
 // Fisher–Yates shuffle (returns a NEW shuffled copy)
 export function shuffle(arr, rng = systemRng) {
   const activeRng = resolveRng(rng);

@@ -13,6 +13,7 @@ import {
   rollsSavior
 } from '../../../logic/savior.js';
 import { getForcedDrawTwist } from '../../../dev/cardTestMode.js';
+import { showCustomCard } from './customCard.js';
 
 export function createPlainCardFlow({
   state,
@@ -94,6 +95,16 @@ export function createPlainCardFlow({
     const spec = getPlainCardSpec(cardData);
     const requiresActionScreen = spec.requiresActionScreen;
     const activeRng = resolveRng(rng ?? state?.rng);
+
+    // User instructions are displayed verbatim, never interpreted as an item or action code.
+    if (cardData?.custom) {
+      flashElement(cardEl, undefined, undefined, triggerEvent);
+      showCustomCard(cardData, { state, log, openActionScreen, rng: activeRng });
+      nextPlayer();
+      unlockUI();
+      renderEffectsPanel();
+      return;
+    }
 
     // Penalty card (must confirm via penalty deck click).
     if (spec.penaltyCall === "single") {

@@ -64,6 +64,17 @@ function createHarness() {
   return { state, logs, counts, screens, flow };
 }
 
+test('a custom card displays its instructions once and advances without executing its title', () => {
+  const { state, counts, screens, flow } = createHarness();
+  const card = { type: 'plain', custom: true, name: 'Drink 3', setup: 'Tell a story.', tool: 'dice' };
+  state.rng = { nextFloat: () => assert.fail('Unexpected draw twist') };
+  flow.handlePlainCard({}, card, 'normal');
+  assert.deepEqual(screens, [{ title: 'Drink 3', options: { category: 'Custom', card } }]);
+  assert.equal(counts.nextPlayer, 1);
+  assert.equal(counts.unlockUI, 1);
+  assert.deepEqual(state.players[0].inventory, []);
+});
+
 test('plain card flow handles item acquisition', () => {
   const { state, logs, counts, flow } = createHarness();
 

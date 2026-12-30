@@ -28,66 +28,265 @@
 <body>
   <div class="christmas-snow" aria-hidden="true" hidden></div>
 
-  <!-- Pelaajien asetukset -->
-  <div id="setup-container" class="container">
+  <div id="setup-container" class="container" lang="en">
     <h1>Player Setup</h1>
     <div class="setup-input-row">
-      <input type="text" id="player-input" placeholder="Enter player name" />
+      <input type="text" id="player-input" aria-label="Player name" placeholder="Enter player name" autocomplete="off" enterkeyhint="done" />
       <button id="add-player-button" class="btn btn--primary" type="button">Add Player</button>
     </div>
     <ul id="player-list"></ul>
-    <div class="setup-actions-row">
+    <small id="setup-player-error" role="status" hidden></small>
+    <div class="setup-actions">
+      <button id="open-deck" class="btn btn--primary" type="button" aria-haspopup="dialog" aria-controls="deck-editor">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <rect x="8" y="6" width="13" height="16" rx="2"/><path d="M5 18 2 5q0-2 2-2l10-2q2 0 2 2M11 11h7m-7 4h5"/>
+        </svg>
+        Deck Editor
+      </button>
       <button id="start-game-button" class="btn btn--primary" type="button" disabled>Start Game</button>
-
-      <div class="setup-items-control">
-        <label class="setup-checkbox" for="include-items-checkbox">
-          <input type="checkbox" id="include-items-checkbox" />
-          <span>Include items</span>
-        </label>
-
-        <button
-          id="include-items-menu-toggle"
-          class="setup-arrow-button"
-          type="button"
-          aria-haspopup="menu"
-          aria-controls="items-info-menu"
-          aria-expanded="false"
-          aria-label="Show item info"
-        ></button>
-
-        <div id="items-info-menu" class="setup-items-menu" role="menu" hidden>
-          <p class="setup-items-menu__title">Items</p>
+    </div>
+    <small id="deck-status" role="status" hidden></small>
+    <details class="setup-settings">
+      <summary>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+        </svg>
+        Settings
+      </summary>
+      <div class="setup-settings__body">
+        <h2 class="setup-settings__heading">Game</h2>
+        <div class="setup-items-control">
+          <label><input id="include-items-checkbox" type="checkbox"> Include items</label>
+          <button id="include-items-menu-toggle" type="button" aria-label="How items work" aria-controls="items-info-menu" aria-expanded="false"></button>
+        </div>
+        <div id="items-info-menu" hidden>
+          <p>Use items on your turn. You can use Immunity at any time.</p>
           <ul>
-            <li>Item cards can appear during turns.</li>
-            <li>Use items on your own turn. <strong>Immunity</strong> can be used anytime.</li>
-            <li><strong>Shield</strong>: blocks your next penalty.</li>
-            <li><strong>Immunity</strong>: consumes the item with no automatic game logic (manual resolution only).</li>
-            <li><strong>Reveal Free</strong>: reveals all hidden Mystery cards.</li>
-            <li><strong>Mirror</strong>: consumes the item and logs Mirror use (no automatic target/effect).</li>
-            <li><strong>Skip Turn</strong>: use it on your own turn to pass immediately.</li>
+            <li><strong>Shield</strong> blocks your next penalty.</li>
+            <li><strong>Immunity</strong> is resolved manually.</li>
+            <li><strong>Reveal Free</strong> reveals all hidden cards.</li>
+            <li><strong>Mirror</strong> records its use. Resolve it manually.</li>
+            <li><strong>Skip Turn</strong> ends your turn immediately.</li>
           </ul>
         </div>
-      </div>
-
-      <div class="setup-items-control">
         <label class="setup-checkbox">
-          <input type="checkbox" data-lights-out-toggle />
-          <span>Lights Out (1&ndash;3 hidden cards)</span>
+          <input type="checkbox" data-lights-out-toggle> Lights Out (1–3 hidden cards)
         </label>
+        <h2 class="setup-settings__heading">Themes</h2>
+        <div class="setup-themes">
+          <label><input class="settings-switch" type="checkbox" role="switch" data-theme-toggle="christmas"> Christmas theme</label>
+          <label><input class="settings-switch" type="checkbox" role="switch" data-theme-toggle="chromatic-preview"> Chromatic Preview</label>
+        </div>
       </div>
-
-      <div class="setup-themes">
-        <label class="setup-checkbox">
-          <input class="settings-switch" type="checkbox" role="switch" data-theme-toggle="christmas">
-          <span>Christmas theme</span>
-        </label>
-        <label class="setup-checkbox">
-          <input class="settings-switch" type="checkbox" role="switch" data-theme-toggle="chromatic-preview">
-          <span>Chromatic Preview</span>
-        </label>
-      </div>
-    </div>
+    </details>
   </div>
+
+  <dialog id="deck-editor" aria-labelledby="deck-heading" lang="en" autofocus>
+    <header class="deck-bar">
+      <div>
+        <h2 id="deck-heading">Deck Editor</h2>
+        <p id="deck-count"></p>
+      </div>
+      <button type="button" id="deck-new" class="deck-primary">+ New card</button>
+    </header>
+    <nav class="deck-tabs" aria-label="Deck editor views">
+      <button type="button" id="deck-cards-tab" aria-pressed="true" aria-controls="deck-cards">Cards</button>
+      <button type="button" id="deck-overview-tab" aria-pressed="false" aria-controls="deck-overview">Deck Overview</button>
+      <button type="button" id="deck-library-tab" aria-pressed="false" aria-controls="deck-library">My Decks</button>
+    </nav>
+    <section id="deck-library" aria-label="My Decks" hidden>
+      <div class="library-tools">
+        <button type="button" id="deck-create" class="deck-primary">+ New deck</button>
+        <button type="button" id="deck-import">Import JSON</button>
+        <input id="deck-file" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p>Select a deck, then press Save deck to use it in your game. Your choice and edits are saved in this browser.</p>
+      <div id="deck-library-list" aria-label="Choose a deck" role="group"></div>
+      <section class="library-current" aria-labelledby="deck-current">
+        <h3 id="deck-current"></h3>
+        <div class="library-tools">
+          <button type="button" id="deck-edit-current">Edit cards</button>
+          <button type="button" id="deck-rename">Rename</button>
+          <button type="button" id="deck-copy">Duplicate</button>
+          <button type="button" id="deck-export">Export JSON</button>
+          <button type="button" id="deck-remove">Delete</button>
+        </div>
+      </section>
+      <p id="deck-library-message" role="status"></p>
+      <details>
+        <summary>How do I share a deck?</summary>
+        <p>Export JSON downloads the selected deck, including your custom card text and current edits. Send the file to a friend or keep it as a backup.</p>
+        <p>On the other device, choose Import JSON, open the file and press Save deck. It adds a new deck and keeps existing decks. Players and game history stay on the original device.</p>
+      </details>
+    </section>
+    <section id="deck-overview" aria-label="Deck overview" hidden>
+      <div class="deck-matches">
+        <h3>Deal chances</h3>
+        <button type="button" id="deck-default-mix">Reset chances</button>
+      </div>
+      <p>Adjust one group and the others balance automatically. Empty groups get 0%.</p>
+      <div id="deck-distribution" aria-hidden="true"></div>
+      <div id="deck-sliders"></div>
+      <p id="deck-extras"></p>
+      <p>Custom cards count toward their chosen group. Player limits, repeat protection and available cards can affect actual deals.</p>
+    </section>
+    <div class="deck-body" id="deck-cards">
+      <section class="deck-browser" aria-label="Card library">
+        <div class="deck-filters">
+          <input id="deck-search" type="search" placeholder="Search cards" aria-label="Search cards">
+          <select id="deck-group" aria-label="Filter by group">
+            <option value="">All cards</option>
+            <option value="disabled">Disabled</option>
+            <option value="edited">Edited</option>
+          </select>
+        </div>
+        <div class="deck-matches">
+          <span id="deck-results" role="status"></span>
+          <button type="button" id="deck-bulk"></button>
+          <button type="button" id="deck-multi" aria-pressed="false">Bulk edit</button>
+        </div>
+        <ul id="deck-list"></ul>
+        <button type="button" id="deck-edit-selection" class="deck-primary" hidden></button>
+      </section>
+      <section class="deck-detail" aria-label="Card preview and settings">
+        <button type="button" id="deck-back">&larr; Card list</button>
+        <div id="deck-selection" hidden>
+          <div class="deck-matches">
+            <h3 id="deck-selected-count" role="status"></h3>
+            <button type="button" id="deck-clear">Clear selection</button>
+          </div>
+          <p id="deck-selection-hint"></p>
+          <fieldset id="deck-selection-fields">
+            <label class="deck-control">Status
+              <select id="deck-many-enabled">
+                <option value="" disabled>Mixed</option>
+                <option value="true">Enabled</option>
+                <option value="false">Disabled</option>
+              </select>
+            </label>
+            <label class="deck-control">Copies per card
+              <select id="deck-many-copies"><option value="" disabled>Mixed</option></select>
+            </label>
+            <label class="deck-control">Frequency
+              <select id="deck-many-frequency"><option value="" disabled>Mixed</option></select>
+            </label>
+            <button type="button" id="deck-restore-selection">Reset selected cards</button>
+          </fieldset>
+          <p id="deck-selection-feedback" role="status"></p>
+        </div>
+        <p id="deck-empty" hidden>No matching cards. Try another name or group.</p>
+        <div id="deck-fields" hidden>
+          <div class="deck-preview">
+            <div id="deck-face" aria-hidden="true">
+              <div class="card__inner"><div class="card__face card__front"></div></div>
+            </div>
+            <div>
+              <span id="deck-category"></span>
+              <h3 id="deck-title"></h3>
+              <p id="deck-instruction"></p>
+              <p id="deck-requirements"></p>
+            </div>
+          </div>
+          <div id="deck-custom" hidden>
+            <label>Card name
+              <input id="deck-name" type="text" maxlength="40" placeholder="e.g. One-word story">
+            </label>
+            <label>Instructions
+              <textarea id="deck-setup" rows="3" maxlength="500" placeholder="What should players do?"></textarea>
+            </label>
+          </div>
+          <details id="deck-advanced" open>
+            <summary id="deck-advanced-label">Advanced tools</summary>
+            <div id="deck-options" hidden>
+              <label>Card group<select id="deck-category-choice"></select></label>
+              <label id="deck-color-label">Card color
+                <select id="deck-tint">
+                  <option value="">Theme default</option>
+                  <option value="mint">Mint</option>
+                  <option value="violet">Violet</option>
+                  <option value="sunset">Sunset</option>
+                  <option value="blue">Ocean</option>
+                </select>
+              </label>
+              <small id="deck-group-hint">Players see the group card first. Your instructions appear when drawn.</small>
+              <label>When drawn
+                <select id="deck-behavior">
+                  <option value="">Show instructions</option>
+                  <option value="rule">Start a timed rule</option>
+                  <option value="bonus">Grant an extra turn</option>
+                </select>
+              </label>
+              <label>Who plays
+                <select id="deck-target">
+                  <option value="">As written</option>
+                  <option value="self">Current player</option>
+                  <option value="random">Random other player</option>
+                  <option value="everyone">Everyone</option>
+                </select>
+              </label>
+              <label id="deck-turns-label">Rule duration<select id="deck-turns"></select></label>
+              <small id="deck-rule-hint">The game tracks the remaining turns. Players follow the rule themselves.</small>
+              <label>Countdown<select id="deck-countdownSeconds"><option value="0">Off</option></select></label>
+              <label>Tool button<select id="deck-tool"><option value="">No tool</option></select></label>
+              <label>Min players
+                <select id="deck-minPlayers" aria-describedby="deck-min-help"></select>
+                <small id="deck-min-help">This card needs at least this many players. For example, 3 excludes two-player games.</small>
+              </label>
+              <label>Max players
+                <select id="deck-maxPlayers" aria-describedby="deck-max-help"><option value="">No limit</option></select>
+                <small id="deck-max-help">This card can appear with up to this many players. Choose No limit for any larger group.</small>
+              </label>
+            </div>
+            <label class="deck-control">
+              <span>Enabled</span>
+              <input id="deck-enabled" type="checkbox" class="settings-switch" role="switch">
+            </label>
+          </details>
+          <div class="deck-control">
+            <div><strong>Copies</strong><p>How many go in the deck.</p></div>
+            <div class="deck-stepper">
+              <button type="button" id="deck-less" aria-label="Remove one copy">&minus;</button>
+              <output id="deck-copies" aria-label="Number of copies"></output>
+              <button type="button" id="deck-more" aria-label="Add one copy">+</button>
+            </div>
+          </div>
+          <label class="deck-control">
+            <span>Frequency<small>How often each copy appears in its group.</small></span>
+            <select id="deck-frequency">
+              <option value="0.5">Rare (½×)</option>
+              <option value="1">Normal (1×)</option>
+              <option value="2">Often (2×)</option>
+              <option value="3">Frequent (3×)</option>
+            </select>
+          </label>
+          <div class="deck-copy-actions">
+            <button type="button" id="deck-duplicate">Use text in new card</button>
+            <button type="button" id="deck-delete" hidden>Delete card</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <p id="deck-error" role="alert" hidden></p>
+    <footer class="deck-bar">
+      <button type="button" id="deck-reset">Reset deck</button>
+      <button type="button" id="deck-cancel">Cancel</button>
+      <button type="button" id="deck-save" class="deck-primary">Save deck</button>
+    </footer>
+  </dialog>
+
+  <dialog id="deck-naming" aria-labelledby="deck-naming-title" lang="en">
+    <form id="deck-naming-form">
+      <h3 id="deck-naming-title"></h3>
+      <label>Deck name
+        <input type="text" id="deck-naming-input" required maxlength="40" autocomplete="off" autofocus>
+      </label>
+      <p id="deck-naming-error" role="alert"></p>
+      <div class="library-tools">
+        <button type="button" id="deck-naming-cancel">Cancel</button>
+        <button type="submit" class="deck-primary" id="deck-naming-submit">Create</button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog class="theme-start-warning" data-theme-start-warning="chromatic-preview" role="alertdialog"
     aria-labelledby="chromatic-preview-warning-title" aria-describedby="chromatic-preview-warning-message">
