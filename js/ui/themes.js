@@ -34,17 +34,17 @@ export function initThemes() {
     });
   }
 
-  toggles.forEach((toggle) => {
-    toggle.addEventListener('change', () => {
-      const theme = toggle.checked ? toggle.dataset.themeToggle : BASE_THEME;
-      applyTheme(theme);
+  function selectTheme(theme) {
+    applyTheme(theme);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, theme);
+    } catch {
+      // Keep the current selection for this page.
+    }
+  }
 
-      try {
-        window.localStorage.setItem(STORAGE_KEY, theme);
-      } catch {
-        // Keep the current selection for this page.
-      }
-    });
+  toggles.forEach((toggle) => {
+    toggle.addEventListener('change', () => selectTheme(toggle.checked ? toggle.dataset.themeToggle : BASE_THEME));
   });
 
   applyTheme(readTheme(defaultTheme, availableThemes));

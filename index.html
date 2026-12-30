@@ -28,75 +28,57 @@
 <body>
   <div class="christmas-snow" aria-hidden="true" hidden></div>
 
-  <!-- Pelaajien asetukset -->
-  <div id="setup-container" class="container">
+  <div id="setup-container" class="container" lang="en">
     <h1>Player Setup</h1>
     <div class="setup-input-row">
-      <input type="text" id="player-input" placeholder="Enter player name" />
+      <input type="text" id="player-input" aria-label="Player name" placeholder="Enter player name" autocomplete="off" enterkeyhint="done" />
       <button id="add-player-button" class="btn btn--primary" type="button">Add Player</button>
     </div>
     <ul id="player-list"></ul>
-    <div class="setup-actions-row">
-      <div class="setup-deck-actions">
-        <button id="open-deck" class="btn btn--primary" type="button" aria-haspopup="dialog" aria-controls="deck-editor">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <rect x="9" y="5" width="12" height="16" rx="2"/>
-            <path d="M6 17 2 5a2 2 0 0 1 1.5-2.5L12 1M12 11h6m-6 4h6"/>
-          </svg>
-          Deck Editor
-        </button>
-        <button id="start-game-button" class="btn btn--primary" type="button" disabled>Start Game</button>
-      </div>
-      <small id="deck-status" role="status" hidden></small>
-
-      <div class="setup-items-control">
-        <label class="setup-checkbox" for="include-items-checkbox">
-          <input type="checkbox" id="include-items-checkbox" />
-          <span>Include items</span>
-        </label>
-
-        <button
-          id="include-items-menu-toggle"
-          class="setup-arrow-button"
-          type="button"
-          aria-haspopup="menu"
-          aria-controls="items-info-menu"
-          aria-expanded="false"
-          aria-label="Show item info"
-        ></button>
-
-        <div id="items-info-menu" class="setup-items-menu" role="menu" hidden>
-          <p class="setup-items-menu__title">Items</p>
+    <small id="setup-player-error" role="status" hidden></small>
+    <div class="setup-actions">
+      <button id="open-deck" class="btn btn--primary" type="button" aria-haspopup="dialog" aria-controls="deck-editor">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <rect x="8" y="6" width="13" height="16" rx="2"/><path d="M5 18 2 5q0-2 2-2l10-2q2 0 2 2M11 11h7m-7 4h5"/>
+        </svg>
+        Deck Editor
+      </button>
+      <button id="start-game-button" class="btn btn--primary" type="button" disabled>Start Game</button>
+    </div>
+    <small id="deck-status" role="status" hidden></small>
+    <details class="setup-settings">
+      <summary>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+        </svg>
+        Settings
+      </summary>
+      <div class="setup-settings__body">
+        <h2 class="setup-settings__heading">Game</h2>
+        <div class="setup-items-control">
+          <label><input id="include-items-checkbox" type="checkbox"> Include items</label>
+          <button id="include-items-menu-toggle" type="button" aria-label="How items work" aria-controls="items-info-menu" aria-expanded="false"></button>
+        </div>
+        <div id="items-info-menu" hidden>
+          <p>Use items on your turn. You can use Immunity at any time.</p>
           <ul>
-            <li>Item cards can appear during turns.</li>
-            <li>Use items on your own turn. <strong>Immunity</strong> can be used anytime.</li>
-            <li><strong>Shield</strong>: blocks your next penalty.</li>
-            <li><strong>Immunity</strong>: consumes the item with no automatic game logic (manual resolution only).</li>
-            <li><strong>Reveal Free</strong>: reveals all hidden Mystery cards.</li>
-            <li><strong>Mirror</strong>: consumes the item and logs Mirror use (no automatic target/effect).</li>
-            <li><strong>Skip Turn</strong>: use it on your own turn to pass immediately.</li>
+            <li><strong>Shield</strong> blocks your next penalty.</li>
+            <li><strong>Immunity</strong> is resolved manually.</li>
+            <li><strong>Reveal Free</strong> reveals all hidden cards.</li>
+            <li><strong>Mirror</strong> records its use. Resolve it manually.</li>
+            <li><strong>Skip Turn</strong> ends your turn immediately.</li>
           </ul>
         </div>
-      </div>
-
-      <div class="setup-items-control">
         <label class="setup-checkbox">
-          <input type="checkbox" data-lights-out-toggle />
-          <span>Lights Out (1&ndash;3 hidden cards)</span>
+          <input type="checkbox" data-lights-out-toggle> Lights Out (1–3 hidden cards)
         </label>
+        <h2 class="setup-settings__heading">Themes</h2>
+        <div class="setup-themes">
+          <label><input class="settings-switch" type="checkbox" role="switch" data-theme-toggle="christmas"> Christmas theme</label>
+          <label><input class="settings-switch" type="checkbox" role="switch" data-theme-toggle="chromatic-preview"> Chromatic Preview</label>
+        </div>
       </div>
-
-      <div class="setup-themes">
-        <label class="setup-checkbox">
-          <input class="settings-switch" type="checkbox" role="switch" data-theme-toggle="christmas">
-          <span>Christmas theme</span>
-        </label>
-        <label class="setup-checkbox">
-          <input class="settings-switch" type="checkbox" role="switch" data-theme-toggle="chromatic-preview">
-          <span>Chromatic Preview</span>
-        </label>
-      </div>
-    </div>
+    </details>
   </div>
 
   <dialog id="deck-editor" aria-labelledby="deck-heading" lang="en" autofocus>
@@ -110,7 +92,33 @@
     <nav class="deck-tabs" aria-label="Deck editor views">
       <button type="button" id="deck-cards-tab" aria-pressed="true" aria-controls="deck-cards">Cards</button>
       <button type="button" id="deck-overview-tab" aria-pressed="false" aria-controls="deck-overview">Deck Overview</button>
+      <button type="button" id="deck-library-tab" aria-pressed="false" aria-controls="deck-library">My Decks</button>
     </nav>
+    <section id="deck-library" aria-label="My Decks" hidden>
+      <div class="library-tools">
+        <button type="button" id="deck-create" class="deck-primary">+ New deck</button>
+        <button type="button" id="deck-import">Import JSON</button>
+        <input id="deck-file" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p>Select a deck, then press Save deck to use it in your game. Your choice and edits are saved in this browser.</p>
+      <div id="deck-library-list" aria-label="Choose a deck" role="group"></div>
+      <section class="library-current" aria-labelledby="deck-current">
+        <h3 id="deck-current"></h3>
+        <div class="library-tools">
+          <button type="button" id="deck-edit-current">Edit cards</button>
+          <button type="button" id="deck-rename">Rename</button>
+          <button type="button" id="deck-copy">Duplicate</button>
+          <button type="button" id="deck-export">Export JSON</button>
+          <button type="button" id="deck-remove">Delete</button>
+        </div>
+      </section>
+      <p id="deck-library-message" role="status"></p>
+      <details>
+        <summary>How do I share a deck?</summary>
+        <p>Export JSON downloads the selected deck, including your custom card text and current edits. Send the file to a friend or keep it as a backup.</p>
+        <p>On the other device, choose Import JSON, open the file and press Save deck. It adds a new deck and keeps existing decks. Players and game history stay on the original device.</p>
+      </details>
+    </section>
     <section id="deck-overview" aria-label="Deck overview" hidden>
       <div class="deck-matches">
         <h3>Deal chances</h3>
@@ -264,6 +272,20 @@
       <button type="button" id="deck-cancel">Cancel</button>
       <button type="button" id="deck-save" class="deck-primary">Save deck</button>
     </footer>
+  </dialog>
+
+  <dialog id="deck-naming" aria-labelledby="deck-naming-title" lang="en">
+    <form id="deck-naming-form">
+      <h3 id="deck-naming-title"></h3>
+      <label>Deck name
+        <input type="text" id="deck-naming-input" required maxlength="40" autocomplete="off" autofocus>
+      </label>
+      <p id="deck-naming-error" role="alert"></p>
+      <div class="library-tools">
+        <button type="button" id="deck-naming-cancel">Cancel</button>
+        <button type="submit" class="deck-primary" id="deck-naming-submit">Create</button>
+      </div>
+    </form>
   </dialog>
 
   <dialog class="theme-start-warning" data-theme-start-warning="chromatic-preview" role="alertdialog"

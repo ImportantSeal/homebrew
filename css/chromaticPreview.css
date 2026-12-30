@@ -59,7 +59,6 @@ html[data-theme="chromatic-preview"] {
 
 [data-theme="chromatic-preview"] #setup-container h1 {
   color: var(--accent);
-  font-size: clamp(2.4rem, 5vw, 4.25rem);
   font-weight: 900;
   line-height: 1;
   letter-spacing: -0.055em;

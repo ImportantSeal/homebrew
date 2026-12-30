@@ -105,33 +105,8 @@
     overflow: visible;
   }
 
-  #setup-container {
-    min-height: 0;
-    gap: 0.7rem;
-  }
-
-  .setup-input-row {
-    width: 100%;
-    grid-template-columns: 1fr;
-  }
-
-  .setup-input-row #add-player-button,
-  #player-list,
   .status-effects {
     width: 100%;
-  }
-
-  .setup-actions-row {
-    width: fit-content;
-    max-width: 100%;
-  }
-
-  .setup-items-menu {
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
-    width: min(20rem, calc(100vw - 1rem));
-    max-width: calc(100vw - 1rem);
   }
 
   .game-main {
@@ -540,9 +515,6 @@
     min-height: 44px;
   }
 
-  #setup-container .setup-arrow-button {
-    min-width: 44px;
-  }
 
   .modal__close {
     min-width: 44px;

@@ -4,17 +4,18 @@
 }
 
 body.setup-banner-visible {
-  padding-bottom: calc(var(--commit-banner-total-height) + 3.55rem);
+  height: auto;
+  padding-top: max(1rem, env(safe-area-inset-top));
+  padding-bottom: calc(var(--commit-banner-total-height) + 3.75rem);
 }
 
 body.setup-banner-visible .site-footer {
   position: fixed;
   left: 50%;
-  right: auto;
   bottom: calc(var(--commit-banner-total-height) + 0.62rem);
   width: auto;
-  margin-top: 0;
-  padding-bottom: 0;
+  margin: 0;
+  padding: 0;
   transform: translateX(-50%);
   z-index: 34;
 }
@@ -125,11 +126,15 @@ body.setup-banner-visible .site-footer {
   }
 
   body.setup-banner-visible {
-    padding-bottom: calc(var(--commit-banner-total-height) + 4.4rem);
+    padding-bottom: calc(var(--commit-banner-total-height) + 0.75rem);
   }
 
   body.setup-banner-visible .site-footer {
-    bottom: calc(var(--commit-banner-total-height) + 0.55rem);
+    position: static;
+    z-index: auto;
+    align-self: center;
+    margin-top: 1rem;
+    transform: none;
   }
 
   .commit-banner__item {

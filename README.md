@@ -77,6 +77,12 @@ npm run build
 5. Card clicks route through `cardHandlers.js`.
 6. Plain cards, object cards, penalties, choices, effects, and items each continue in their own small flow module.
 
+## My Decks
+
+Open **Deck Editor → My Decks** to choose, create, duplicate, rename or delete a deck. Press **Save deck** to use the selected deck in the game and remember your choice and edits in this browser.
+
+Use **Export JSON** to share or back up the selected deck, including custom cards and deal chances. To add a copy, choose **Import JSON**, select the file and click **Save deck**. Try the [example deck](examples/mokkipeli.json).
+
 ## Card Data
 
 Main card locations:

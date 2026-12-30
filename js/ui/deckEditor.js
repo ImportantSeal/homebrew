@@ -5,30 +5,7 @@ import {
 import { getCardInstruction, getCardPopupToolLabel } from '../utils/cardDisplay.js';
 import { setFrontContent } from '../animations.js';
 import { setCardKind } from './cards.js';
-
-const STORAGE_KEY = 'homebrew.deck.v1';
-
-function loadDeck() {
-  try {
-    const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY));
-    if (!saved) return null;
-    const rows = deckRows(saved);
-    const mix = readMix(saved);
-    return deckError(rows, mix) ? null : deckSettings(rows, mix);
-  } catch {
-    return null;
-  }
-}
-
-function describeSettings(settings) {
-  const count = Object.keys(settings?.changes ?? {}).length;
-  const custom = settings?.custom.length || 0;
-  return [
-    settings?.mix && 'Custom chances',
-    count && `${count} edited`,
-    custom && `${custom} custom`
-  ].filter(Boolean).join(' · ');
-}
+import { initDeckLibrary } from './deckLibrary.js';
 
 export function initDeckEditor(state) {
   const get = name => document.getElementById(`deck-${name}`);
@@ -113,12 +90,16 @@ export function initDeckEditor(state) {
     search.focus();
   });
 
-  function showOverview(visible) {
-    get('overview').hidden = !visible;
-    get('cards').hidden = visible;
-    get('cards-tab').setAttribute('aria-pressed', String(!visible));
-    get('overview-tab').setAttribute('aria-pressed', String(visible));
-    if (visible) renderOverview();
+  function showView(view) {
+    for (const name of ['cards', 'overview', 'library']) {
+      get(name).hidden = view !== name;
+      get(name + '-tab').setAttribute('aria-pressed', String(view === name));
+    }
+    get('new').hidden = get('reset').hidden = view === 'library';
+    showError();
+    updateCounts();
+    if (view === 'overview') renderOverview();
+    if (view === 'library') library.render();
   }
 
   const sliders = TURN_GROUPS.map(name => {
@@ -168,23 +149,19 @@ export function initDeckEditor(state) {
     get('extras').textContent = `Items · ${items} enabled (${chance})  /  Penalty · ${count('Penalty')} enabled (separate deck)`;
   }
 
-  get('cards-tab').addEventListener('click', () => showOverview(false));
-  get('overview-tab').addEventListener('click', () => showOverview(true));
+  for (const view of ['cards', 'overview', 'library']) {
+    get(view + '-tab').addEventListener('click', () => showView(view));
+  }
   get('default-mix').addEventListener('click', () => {
     mix = DEFAULT_MIX;
     showError();
     renderOverview();
   });
 
-  state.deckSettings = loadDeck();
-  function showStatus(temporary = false) {
-    const status = get('status');
-    const summary = describeSettings(state.deckSettings);
-    status.textContent = [summary, temporary && 'Storage unavailable. Changes apply to this page only.']
-      .filter(Boolean).join(' · ');
-    status.hidden = !status.textContent;
-  }
-  showStatus();
+  const library = initDeckLibrary({
+    state, readDraft, showView, showError,
+    openDraft: ({ settings }) => open(deckRows(settings), readMix(settings))
+  });
 
   const groups = new Set(deckRows().map(row => row.group));
   for (const name of [...groups, 'Custom']) group.add(new Option(name, name));
@@ -204,6 +181,9 @@ export function initDeckEditor(state) {
   const customInput = field => get(field === 'category' ? 'category-choice' : field);
 
   function showOptions(card) {
+    if (![...get('countdownSeconds').options].some(option => option.value === String(card.countdownSeconds))) {
+      get('countdownSeconds').add(new Option(card.countdownSeconds + ' seconds', String(card.countdownSeconds)));
+    }
     const rule = card.behavior === 'rule';
     const bonus = card.behavior === 'bonus';
     get('turns-label').hidden = get('rule-hint').hidden = !rule;
@@ -225,7 +205,7 @@ export function initDeckEditor(state) {
 
   function updateCounts() {
     const count = rows.filter(row => row.enabled).length;
-    get('count').textContent = `${count} of ${rows.length} enabled`;
+    get('count').textContent = `${library.current().name} · ${count} of ${rows.length} enabled`;
     get('results').textContent = matches.length
       ? `${matches.length} ${matches.length === 1 ? 'card' : 'cards'}` : 'No matching cards';
     get('bulk').hidden = !matches.length;
@@ -361,17 +341,15 @@ export function initDeckEditor(state) {
 
   function showCustom(row) {
     setSelecting(false);
-    showOverview(false);
+    showView('cards');
     group.value = 'Custom';
     search.value = '';
     renderList(row);
     get('name').focus();
   }
 
-  let savedDeck;
-
   function hasUnsavedChanges() {
-    return dialog.open && JSON.stringify(deckSettings(rows, mix)) !== savedDeck;
+    return dialog.open && library.changed();
   }
 
   function confirmDiscard() {
@@ -389,21 +367,18 @@ export function initDeckEditor(state) {
   function open(rowsToEdit, chances = DEFAULT_MIX) {
     setSelecting(false);
     mix = chances;
-    showOverview(false);
     rows = rowsToEdit;
     group.value = search.value = '';
     showError();
     renderList();
-    // Reset deck replaces the draft while the dialog is still open.
+    showView('cards');
     if (!dialog.open) {
-      savedDeck = JSON.stringify(deckSettings(rows, mix));
       dialog.showModal();
       window.addEventListener('beforeunload', warnBeforeLeaving);
     }
   }
 
-  document.getElementById('open-deck').addEventListener('click', () =>
-    open(deckRows(state.deckSettings), readMix(state.deckSettings)));
+  document.getElementById('open-deck').addEventListener('click', library.begin);
   search.addEventListener('input', () => renderList());
   group.addEventListener('change', () => renderList());
   get('back').addEventListener('click', () => {
@@ -494,7 +469,10 @@ export function initDeckEditor(state) {
     }
     if (!dialog.open) window.removeEventListener('beforeunload', warnBeforeLeaving);
   });
-  get('save').addEventListener('click', () => {
+  get('save').addEventListener('click', library.save);
+
+  function readDraft(validate) {
+    if (!validate) return deckSettings(rows, mix);
     const invalid = rows.find(row => row.card.custom && customCardError(row.card));
     if (invalid) {
       showCustom(invalid);
@@ -512,13 +490,6 @@ export function initDeckEditor(state) {
       return;
     }
 
-    state.deckSettings = deckSettings(rows, chances);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state.deckSettings));
-      showStatus();
-    } catch {
-      showStatus(true);
-    }
-    dialog.close();
-  });
+    return deckSettings(rows, chances);
+  }
 }

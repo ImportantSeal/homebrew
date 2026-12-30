@@ -9,6 +9,7 @@ export function initSetup({ state, startGame } = {}) {
   const MIN_PLAYERS = 2;
 
   const setupContainer = document.getElementById('setup-container');
+  const playerError = document.getElementById('setup-player-error');
   const playerInput = document.getElementById('player-input');
   const addPlayerButton = document.getElementById('add-player-button');
   const playerList = document.getElementById('player-list');
@@ -20,6 +21,7 @@ export function initSetup({ state, startGame } = {}) {
 
   if (includeItemsCheckbox) includeItemsCheckbox.checked = false;
   state.includeItems = false;
+
 
   function openItemsMenu() {
     if (!itemsInfoMenu) return;
@@ -54,6 +56,7 @@ export function initSetup({ state, startGame } = {}) {
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && itemsInfoMenu && !itemsInfoMenu.hidden) {
+      event.preventDefault?.();
       closeItemsMenu(true);
     }
   });
@@ -104,13 +107,21 @@ export function initSetup({ state, startGame } = {}) {
   });
 
   function addPlayer() {
-    const { player } = appendPlayer(state, playerInput.value);
-    if (!player) return;
+    const { player, error } = appendPlayer(state, playerInput.value);
+    if (playerError) {
+      playerError.textContent = error || '';
+      playerError.hidden = !error;
+    }
+    if (!player) {
+      playerInput.focus();
+      return;
+    }
 
     updatePlayerList(state.players.length - 1);
     playerInput.value = "";
     playerInput.focus();
     startGameButton.disabled = state.players.length < MIN_PLAYERS;
+    playerList.scrollTop = playerList.scrollHeight;
   }
 
   function updatePlayerList(addedIndex = -1) {
