@@ -1,5 +1,5 @@
 import { flipCardAnimation } from '../animations.js';
-import { randomFromArray } from '../utils/random.js';
+import { randomCard } from '../utils/random.js';
 import { resolveRng } from '../utils/rng.js';
 import { getPenaltyDeckEl } from '../ui/uiFacade.js';
 import { syncBackgroundScene, triggerPenaltyDangerFlash } from '../ui/backgroundScene.js';
@@ -89,7 +89,7 @@ export function rollPenaltyCard(state, log, source = PENALTY_SOURCES.DECK, apply
   }
 
   const rng = resolveRng(state?.rng);
-  const penalty = randomFromArray(state.penaltyDeck, rng);
+  const penalty = randomCard(state.penaltyDeck, rng);
   const penaltyLabel = getPenaltyDisplayValue(penalty);
 
   const showActionBySource = Object.freeze({
@@ -160,7 +160,7 @@ export function showPenaltyPreview(state, log, label = "Penalty") {
   }
 
   const rng = resolveRng(state?.rng);
-  const penalty = randomFromArray(state.penaltyDeck, rng);
+  const penalty = randomCard(state.penaltyDeck, rng);
   const penaltyLabel = getPenaltyDisplayValue(penalty);
 
   const transition = transitionFlow(state, FLOW_TRANSITIONS.SHOW_REDRAW_PENALTY, {

@@ -1,5 +1,5 @@
 // homebrew/js/logic/deck.js
-import { randomFromArray } from '../utils/random.js';
+import { randomCard, randomFromArray } from '../utils/random.js';
 import { resolveRng } from '../utils/rng.js';
 import { dealTestCards } from '../dev/cardTestMode.js';
 import { getAvailableObjectParentCards } from './objectCardCycle.js';
@@ -10,7 +10,7 @@ const ITEM_OVERRIDE_CHANCE = 0.03;
 
 function cardKey(card) {
   if (card && typeof card === 'object') {
-    return `obj:${card.id || card.name || card.label || 'unnamed'}`;
+    return `obj:${card.id || card.name || card.label || 'unnamed'}:${card.copy ?? 0}`;
   }
   return `str:${String(card)}`;
 }
@@ -29,25 +29,31 @@ export function dealTurnCards(state, rng = null, hand = null) {
 export function drawTurnHand(state, rng = null) {
   const activeRng = resolveRng(rng ?? state?.rng);
   const cards = [];
+  const available = getAvailableObjectParentCards(state);
 
   for (let i = 0; i < 3; i++) {
     let card = null;
 
     // Try a few times to avoid duplicates inside the same 3-card deal
     for (let attempt = 0; attempt < 10; attempt++) {
-      card = pickBaseCard(state, activeRng);
+      card = pickBaseCard(state, available, activeRng);
 
-      // Item override chance:
-      // - higher than before so items are seen in normal-length games
-      // - all items have equal probability (no Immunity bias)
+      // Items have their own chance to replace a regular pick.
       const r = activeRng.nextFloat();
-      if (state.includeItems && r < ITEM_OVERRIDE_CHANCE) {
-        card = randomFromArray(state.itemCards, activeRng);
+      if (state.includeItems && state.itemCards?.length && r < ITEM_OVERRIDE_CHANCE) {
+        card = randomCard(state.itemCards, activeRng);
       }
 
       const k = cardKey(card);
       const already = cards.some(c => cardKey(c) === k);
       if (!already) break;
+      if (attempt === 9) {
+        // A small edited deck can exhaust a category. Reuse a copy only
+        // when there are no other regular cards left to fill the hand.
+        const remaining = [...state.normalDeck, ...available]
+          .filter(candidate => !cards.some(c => cardKey(c) === cardKey(candidate)));
+        card = randomCard(remaining, activeRng) ?? card;
+      }
     }
 
     cards.push(card);
@@ -71,31 +77,15 @@ export function pickHiddenIndexes(state, rng) {
   );
 }
 
-function pickBaseCard(state, rng) {
+function pickBaseCard(state, available, rng) {
   const cardTypeChance = rng.nextFloat();
-  if (cardTypeChance < 0.3) {
-    return pickObjectParentCard(state, state.socialCards, rng);
-  } else if (cardTypeChance < 0.4) {
-    return pickObjectParentCard(state, [state.crowdChallenge], rng);
-  } else if (cardTypeChance < 0.6) {
-    return pickObjectParentCard(state, [state.special], rng);
-  } else {
-    return randomFromArray(state.normalDeck, rng);
-  }
-}
-
-function pickObjectParentCard(state, preferredCards, rng) {
-  const preferred = (Array.isArray(preferredCards) ? preferredCards : [preferredCards])
-    .filter(Boolean);
-  const availablePreferred = getAvailableObjectParentCards(state, preferred);
-  if (availablePreferred.length > 0) {
-    return randomFromArray(availablePreferred, rng);
+  if (!available.length || (cardTypeChance >= 0.6 && state.normalDeck.length)) {
+    return randomCard(state.normalDeck, rng);
   }
 
-  const availableAny = getAvailableObjectParentCards(state);
-  if (availableAny.length > 0) {
-    return randomFromArray(availableAny, rng);
-  }
-
-  return randomFromArray(preferred, rng);
+  const preferred = cardTypeChance < 0.3 ? state.socialCards
+    : cardTypeChance < 0.4 ? [state.crowdChallenge]
+    : cardTypeChance < 0.6 ? [state.special] : [];
+  const matches = available.filter(parent => preferred.includes(parent));
+  return randomFromArray(matches.length ? matches : available, rng);
 }

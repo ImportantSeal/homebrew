@@ -22,7 +22,7 @@ function isObjectCard(card) {
   return Boolean(card && typeof card === 'object' && Array.isArray(card.subcategories));
 }
 
-function isItemRelatedSpecialSubcategory(entry) {
+export function isItemRelatedSpecialSubcategory(entry) {
   if (!entry || typeof entry !== 'object') return false;
   if (typeof entry.itemRelated === 'boolean') return entry.itemRelated;
   if (entry.action && ITEM_RELATED_SPECIAL_ACTIONS.has(String(entry.action))) return true;
@@ -74,7 +74,8 @@ function makeSubcardIdentity(entry) {
 }
 
 function makeCycleKey(parent, entry) {
-  return `${parent.key}::${makeSubcardIdentity(entry)}`;
+  const key = `${parent.key}::${makeSubcardIdentity(entry)}`;
+  return entry?.copy || entry?.slot ? `${key}|copy:${entry.copy || 0}|slot:${entry.slot || 0}` : key;
 }
 
 function addParent(parents, key, card, state) {
@@ -95,6 +96,17 @@ export function getTrackedObjectCardParents(state) {
 
   addParent(parents, 'crowd', state?.crowdChallenge, state);
   addParent(parents, 'special', state?.special, state);
+
+  // All groups share a cycle without replacement. Give each copy proportional
+  // slots so a half-weight card appears once for every two standard draws.
+  const scale = parents.some(parent => parent.pool.some(entry => entry.frequency === 0.5)) ? 2 : 1;
+  for (const parent of parents) {
+    if (scale === 1 && !parent.pool.some(entry => entry.frequency > 1)) continue;
+    parent.pool = parent.pool.flatMap(entry => Array.from(
+      { length: (entry.frequency ?? 1) * scale },
+      (_, slot) => slot ? { ...entry, slot } : entry
+    ));
+  }
 
   return parents;
 }

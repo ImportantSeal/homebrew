@@ -22,7 +22,7 @@ function shouldUseCompactText(text) {
   return text.length >= CARD_COMPACT_TEXT_MIN_LENGTH;
 }
 
-function setFrontContent(frontEl, finalText) {
+export function setFrontContent(frontEl, finalText) {
   // safer & cleaner than innerHTML injections
   frontEl.replaceChildren();
   frontEl.style.removeProperty('--card-front-font-scale');

@@ -37,7 +37,17 @@
     </div>
     <ul id="player-list"></ul>
     <div class="setup-actions-row">
-      <button id="start-game-button" class="btn btn--primary" type="button" disabled>Start Game</button>
+      <div class="setup-deck-actions">
+        <button id="open-deck" class="btn btn--primary" type="button" aria-haspopup="dialog" aria-controls="deck-editor">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="9" y="5" width="12" height="16" rx="2"/>
+            <path d="M6 17 2 5a2 2 0 0 1 1.5-2.5L12 1M12 11h6m-6 4h6"/>
+          </svg>
+          Deck Editor
+        </button>
+        <button id="start-game-button" class="btn btn--primary" type="button" disabled>Start Game</button>
+      </div>
+      <small id="deck-status" role="status" hidden></small>
 
       <div class="setup-items-control">
         <label class="setup-checkbox" for="include-items-checkbox">
@@ -88,6 +98,89 @@
       </div>
     </div>
   </div>
+
+  <dialog id="deck-editor" aria-labelledby="deck-heading" lang="en" autofocus>
+    <header class="deck-bar">
+      <div>
+        <h2 id="deck-heading">Deck Editor</h2>
+        <p id="deck-count"></p>
+      </div>
+      <button type="button" id="deck-new" class="deck-primary">+ New card</button>
+    </header>
+    <div class="deck-body">
+      <section class="deck-browser" aria-label="Card library">
+        <div class="deck-filters">
+          <input id="deck-search" type="search" placeholder="Search cards" aria-label="Search cards">
+          <select id="deck-group" aria-label="Filter by group">
+            <option value="">All cards</option>
+            <option value="disabled">Disabled</option>
+            <option value="edited">Edited</option>
+          </select>
+        </div>
+        <div class="deck-matches">
+          <span id="deck-results" role="status"></span>
+          <button type="button" id="deck-bulk"></button>
+        </div>
+        <ul id="deck-list"></ul>
+      </section>
+      <section class="deck-detail" aria-label="Card preview and settings">
+        <button type="button" id="deck-back">&larr; Card list</button>
+        <p id="deck-empty" hidden>No matching cards. Try another name or group.</p>
+        <div id="deck-fields" hidden>
+          <div class="deck-preview">
+            <div id="deck-face" aria-hidden="true">
+              <div class="card__inner"><div class="card__face card__front"></div></div>
+            </div>
+            <div>
+              <span id="deck-category"></span>
+              <h3 id="deck-title"></h3>
+              <p id="deck-instruction"></p>
+              <p id="deck-requirements"></p>
+            </div>
+          </div>
+          <div id="deck-custom" hidden>
+            <label>Card name
+              <input id="deck-name" type="text" maxlength="40" placeholder="e.g. One-word story">
+            </label>
+            <label>Instructions
+              <textarea id="deck-setup" rows="3" maxlength="500" placeholder="What should players do?"></textarea>
+            </label>
+            <label>Tool button (optional)
+              <select id="deck-tool"><option value="">No tool</option></select>
+            </label>
+          </div>
+          <label class="deck-control">
+            <span>Enabled</span>
+            <input id="deck-enabled" type="checkbox" class="settings-switch" role="switch">
+          </label>
+          <div class="deck-control">
+            <div><strong>Copies</strong><p>How many go in the deck.</p></div>
+            <div class="deck-stepper">
+              <button type="button" id="deck-less" aria-label="Remove one copy">&minus;</button>
+              <output id="deck-copies" aria-label="Number of copies"></output>
+              <button type="button" id="deck-more" aria-label="Add one copy">+</button>
+            </div>
+          </div>
+          <label class="deck-control">
+            <span>Frequency<small>How often each copy appears in its group.</small></span>
+            <select id="deck-frequency">
+              <option value="0.5">Rare (½×)</option>
+              <option value="1">Normal (1×)</option>
+              <option value="2">Often (2×)</option>
+              <option value="3">Frequent (3×)</option>
+            </select>
+          </label>
+          <button type="button" id="deck-delete" hidden>Delete card</button>
+        </div>
+      </section>
+    </div>
+    <p id="deck-error" role="alert" hidden></p>
+    <footer class="deck-bar">
+      <button type="button" id="deck-reset">Reset deck</button>
+      <button type="button" id="deck-cancel">Cancel</button>
+      <button type="button" id="deck-save" class="deck-primary">Save deck</button>
+    </footer>
+  </dialog>
 
   <dialog class="theme-start-warning" data-theme-start-warning="chromatic-preview" role="alertdialog"
     aria-labelledby="chromatic-preview-warning-title" aria-describedby="chromatic-preview-warning-message">

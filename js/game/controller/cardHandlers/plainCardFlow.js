@@ -95,6 +95,17 @@ export function createPlainCardFlow({
     const requiresActionScreen = spec.requiresActionScreen;
     const activeRng = resolveRng(rng ?? state?.rng);
 
+    // User instructions are displayed verbatim, never interpreted as an item or action code.
+    if (cardData?.custom) {
+      log(`${p.name} selected ${txt} - ${cardData.setup}`);
+      flashElement(cardEl, undefined, undefined, triggerEvent);
+      openActionScreen(txt, cardData.setup, { category: 'Custom', card: cardData });
+      nextPlayer();
+      unlockUI();
+      renderEffectsPanel();
+      return;
+    }
+
     // Penalty card (must confirm via penalty deck click).
     if (spec.penaltyCall === "single") {
       flashElement(cardEl, undefined, undefined, triggerEvent);

@@ -1,0 +1,265 @@
+import {
+  CUSTOM_TOOLS, MAX_COPIES, customCardError, deckError, deckRows, deckSettings, newCustomCard
+} from '../logic/deckSettings.js';
+import { getCardInstruction, getCardPopupToolLabel } from '../utils/cardDisplay.js';
+import { setFrontContent } from '../animations.js';
+import { computeKind } from './cards.js';
+
+const STORAGE_KEY = 'homebrew.deck.v1';
+
+function loadDeck() {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY));
+    if (!saved) return null;
+    const rows = deckRows(saved);
+    return deckError(rows) ? null : deckSettings(rows);
+  } catch {
+    return null;
+  }
+}
+
+function describeSettings(settings) {
+  const count = Object.keys(settings?.changes ?? {}).length;
+  const custom = settings?.custom.length || 0;
+  return [
+    count && `${count} edited`,
+    custom && `${custom} custom`
+  ].filter(Boolean).join(' · ');
+}
+
+export function initDeckEditor(state) {
+  const get = name => document.getElementById(`deck-${name}`);
+  const dialog = get('editor');
+  const list = get('list');
+  const group = get('group');
+  const search = get('search');
+  const detail = dialog.querySelector('.deck-detail');
+  const face = get('face');
+  const front = face.querySelector('.card__front');
+  const rowsByKey = new Map();
+  let rows;
+  let matches;
+  let selected;
+
+  state.deckSettings = loadDeck();
+  function showStatus(temporary = false) {
+    const status = get('status');
+    const summary = describeSettings(state.deckSettings);
+    status.textContent = [summary, temporary && 'Storage unavailable. Changes apply to this page only.']
+      .filter(Boolean).join(' · ');
+    status.hidden = !status.textContent;
+  }
+  showStatus();
+
+  const groups = new Set(deckRows().map(row => row.group));
+  for (const name of [...groups, 'Custom']) group.add(new Option(name, name));
+  for (const tool of CUSTOM_TOOLS) get('tool').add(new Option(getCardPopupToolLabel(tool), tool));
+
+  function showError(message = '') {
+    get('error').textContent = message;
+    get('error').hidden = !message;
+  }
+
+  function updateCounts() {
+    const count = rows.filter(row => row.enabled).length;
+    get('count').textContent = `${count} of ${rows.length} enabled`;
+    get('results').textContent = matches.length
+      ? `${matches.length} ${matches.length === 1 ? 'card' : 'cards'}` : 'No matching cards';
+    get('bulk').hidden = !matches.length;
+    get('bulk').textContent = matches.every(row => row.enabled) ? 'Disable shown' : 'Enable shown';
+  }
+
+  function updateRow(row) {
+    const refs = rowsByKey.get(row.key);
+    if (!refs) return;
+    refs.button.setAttribute('aria-pressed', String(row === selected));
+    refs.name.textContent = row.card.name.trim() || 'New card';
+    refs.info.textContent = [
+      row.group, !row.enabled && 'Off',
+      row.copies > 1 && `${row.copies} copies`,
+      row.frequency !== 1 && `${row.frequency}×`
+    ].filter(Boolean).join(' · ');
+    refs.toggle.checked = row.enabled;
+    refs.toggle.setAttribute('aria-label', `Enable ${refs.name.textContent} (${row.group})`);
+  }
+
+  function renderPreview() {
+    const { card, parent, group, needsItems } = selected;
+    const title = card.name.trim() || 'New card';
+    face.className = group === 'Penalty' ? 'penalty-deck show-front' : 'card show-front';
+    face.dataset.kind = computeKind(state, parent || card);
+    setFrontContent(front, parent?.name || title);
+    get('category').textContent = group;
+    get('title').textContent = title;
+    get('instruction').textContent = getCardInstruction(card) || 'Your instructions will appear here.';
+    const tool = getCardPopupToolLabel(card.tool);
+    get('requirements').textContent = [
+      needsItems && 'Requires “Include items”',
+      card.minPlayers > 2 && `${card.minPlayers}+ players`,
+      card.maxPlayers && `Up to ${card.maxPlayers} players`,
+      tool && `Tool · ${tool}`
+    ].filter(Boolean).join(' · ');
+  }
+
+  function updateControls() {
+    get('enabled').checked = selected.enabled;
+    get('copies').value = selected.copies;
+    get('less').disabled = selected.copies === 1;
+    get('more').disabled = selected.copies === MAX_COPIES;
+    get('frequency').value = String(selected.frequency);
+  }
+
+  function select(row, openDetail = false) {
+    const previous = selected;
+    selected = row;
+    if (previous) updateRow(previous);
+    get('empty').hidden = Boolean(row);
+    get('fields').hidden = !row;
+    dialog.classList.toggle('editing', Boolean(row && openDetail));
+    if (!row) return;
+    updateRow(row);
+    const { card } = row;
+    get('custom').hidden = get('delete').hidden = !card.custom;
+    if (card.custom) {
+      get('name').value = card.name;
+      get('setup').value = card.setup;
+      get('tool').value = card.tool;
+    }
+    updateControls();
+    renderPreview();
+    detail.scrollTop = 0;
+    if (openDetail && get('back').offsetWidth) get('back').focus();
+  }
+
+  function matchesGroup(row) {
+    if (group.value === 'disabled') return !row.enabled;
+    if (group.value === 'edited') return row.card.custom || !row.enabled || row.copies !== 1 || row.frequency !== 1;
+    return !group.value || group.value === row.group;
+  }
+
+  function change(row, values) {
+    Object.assign(row, values);
+    showError();
+    if (!matchesGroup(row) && !get('back').offsetWidth) return renderList();
+    updateRow(row);
+    if (row === selected) updateControls();
+    updateCounts();
+  }
+
+  function listItem(row) {
+    const li = document.createElement('li');
+    const button = document.createElement('button');
+    const name = document.createElement('strong');
+    const info = document.createElement('small');
+    const toggle = document.createElement('input');
+    toggle.type = 'checkbox';
+    toggle.className = 'settings-switch';
+    toggle.setAttribute('role', 'switch');
+    button.type = 'button';
+    button.append(name, info);
+    button.addEventListener('click', event => {
+      select(row, true);
+      if (!event.detail && !get('back').offsetWidth) get(row.card.custom ? 'name' : 'enabled').focus();
+    });
+    toggle.addEventListener('change', () => change(row, { enabled: toggle.checked }));
+    li.append(button, toggle);
+    rowsByKey.set(row.key, { button, name, info, toggle });
+    updateRow(row);
+    return li;
+  }
+
+  function renderList(target = null) {
+    const term = search.value.trim().toLowerCase();
+    matches = rows.filter(row => matchesGroup(row)
+      && row.card.name.toLowerCase().includes(term));
+    rowsByKey.clear();
+    list.replaceChildren(...matches.map(listItem));
+    list.scrollTop = 0;
+    updateCounts();
+    select(target || matches[0], Boolean(target));
+    if (target) rowsByKey.get(target.key)?.button.scrollIntoView({ block: 'nearest' });
+  }
+
+  function showCustom(row) {
+    group.value = 'Custom';
+    search.value = '';
+    renderList(row);
+    get('name').focus();
+  }
+
+  function open(rowsToEdit) {
+    rows = rowsToEdit;
+    group.value = search.value = '';
+    showError();
+    renderList();
+    if (!dialog.open) dialog.showModal();
+  }
+
+  document.getElementById('open-deck').addEventListener('click', () => open(deckRows(state.deckSettings)));
+  search.addEventListener('input', () => renderList());
+  group.addEventListener('change', () => renderList());
+  get('back').addEventListener('click', () => {
+    dialog.classList.remove('editing');
+    if (!matchesGroup(selected)) return renderList();
+    rowsByKey.get(selected.key)?.button.focus();
+  });
+  get('bulk').addEventListener('click', () => {
+    const enabled = !matches.every(row => row.enabled);
+    for (const row of matches) row.enabled = enabled;
+    showError();
+    renderList();
+  });
+  get('enabled').addEventListener('change', event => change(selected, { enabled: event.target.checked }));
+  get('less').addEventListener('click', () => change(selected, { copies: selected.copies - 1 }));
+  get('more').addEventListener('click', () => change(selected, { copies: selected.copies + 1 }));
+  get('frequency').addEventListener('change', event => change(selected, { frequency: Number(event.target.value) }));
+
+  get('new').addEventListener('click', () => {
+    const row = newCustomCard(`custom-${crypto.getRandomValues(new Uint32Array(4)).join('-')}`);
+    rows.push(row);
+    showError();
+    showCustom(row);
+  });
+  for (const field of ['name', 'setup', 'tool']) {
+    get(field).addEventListener('input', event => {
+      selected.card[field] = event.target.value;
+      showError();
+      updateRow(selected);
+      renderPreview();
+    });
+  }
+  get('delete').addEventListener('click', () => {
+    rows.splice(rows.indexOf(selected), 1);
+    if (!rows.some(row => row.card.custom)) group.value = search.value = '';
+    showError();
+    renderList();
+  });
+  get('reset').addEventListener('click', () => {
+    if (window.confirm('Restore all original cards and remove custom cards? Save deck to keep this change.')) {
+      open(deckRows());
+    }
+  });
+  get('cancel').addEventListener('click', () => dialog.close());
+  get('save').addEventListener('click', () => {
+    const invalid = rows.find(row => row.card.custom && customCardError(row.card));
+    if (invalid) {
+      showCustom(invalid);
+      showError(customCardError(invalid.card));
+      return;
+    }
+    const error = deckError(rows);
+    if (error) {
+      showError(error);
+      return;
+    }
+
+    state.deckSettings = deckSettings(rows);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state.deckSettings));
+      showStatus();
+    } catch {
+      showStatus(true);
+    }
+    dialog.close();
+  });
+}
