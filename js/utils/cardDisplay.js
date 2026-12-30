@@ -9,6 +9,7 @@ const CARD_POPUP_TOOLS = {
   dice: 'Dice',
   'coin-flip': 'Coin Flip',
   'spin-wheel': 'Spin Wheel',
+  'bombur-wheel': 'Wheel of Bombur',
   plinko: 'Plinko',
   'duck-race': 'Duck Race',
   roulette: 'Russian Roulette'
