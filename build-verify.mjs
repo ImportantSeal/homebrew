@@ -1,12 +1,12 @@
 import { access, readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { versions } from './legacy.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const INDEX_HTML = path.join(ROOT, 'index.html');
 const JS_ROOT = path.join(ROOT, 'js');
 const DIST_ROOT = path.join(ROOT, 'dist');
-const DIST_INDEX_HTML = path.join(DIST_ROOT, 'index.html');
 const PAGES_BASE = '/homebrew/';
 
 async function fileExists(filePath) {
@@ -144,7 +144,7 @@ function normalizeDistReference(reference) {
   if (clean.startsWith('/')) {
     return clean.slice(1);
   }
-  return clean;
+  return clean.replace(/^\.\//, '');
 }
 
 function isHashedBuildAsset(reference, extension) {
@@ -158,71 +158,83 @@ function isInsideDir(parentDir, filePath) {
   return relative && !relative.startsWith('..') && !path.isAbsolute(relative);
 }
 
-async function verifyDistAsset(errors, reference, fromFile = DIST_INDEX_HTML) {
+async function verifyDistAsset(errors, reference, fromFile, root) {
   if (!isLocalAsset(reference)) return;
 
-  const normalized = normalizeDistReference(reference);
-  const baseDir = path.dirname(fromFile);
-  const assetPath =
-    normalized.startsWith('assets/') ||
-    normalized.startsWith('images/') ||
-    normalized.startsWith('sounds/')
-      ? path.resolve(DIST_ROOT, normalized)
-      : path.resolve(baseDir, normalized);
+  const assetPath = reference.startsWith(PAGES_BASE)
+    ? path.resolve(DIST_ROOT, normalizeDistReference(reference))
+    : path.resolve(path.dirname(fromFile), stripResourceVersion(reference));
 
-  if (!isInsideDir(DIST_ROOT, assetPath)) {
-    errors.push(`[dist] "${reference}" resolves outside dist`);
+  if (!isInsideDir(root, assetPath)) {
+    errors.push(`[${toRelative(fromFile)}] "${reference}" resolves outside ${toRelative(root)}`);
     return;
   }
 
   if (!(await fileExists(assetPath))) {
-    errors.push(`[dist] missing built asset "${reference}"`);
+    errors.push(`[${toRelative(fromFile)}] missing built asset "${reference}"`);
   }
 }
 
-async function verifyDist(errors) {
-  if (!(await fileExists(DIST_INDEX_HTML))) {
-    errors.push('[dist] dist/index.html is missing; run "npm run build" before build:verify');
+async function verifyDist(errors, version = null) {
+  const root = version ? path.join(DIST_ROOT, 'legacy', version.id) : DIST_ROOT;
+  const index = path.join(root, 'index.html');
+  const label = toRelative(index);
+  if (!(await fileExists(index))) {
+    errors.push(`[dist] ${label} is missing; run "npm run build" before build:verify`);
     return;
   }
 
-  const html = await readFile(DIST_INDEX_HTML, 'utf8');
+  const html = await readFile(index, 'utf8');
+  if (version) {
+    if (!html.includes(`name="legacy-commit" content="${version.commit}"`) ||
+        !html.includes('href="../../"')) {
+      errors.push(`[${label}] missing expected legacy commit or return link`);
+    }
+  } else {
+    for (const { id } of versions) {
+      if (!html.includes(`href="legacy/${id}/index.html"`)) {
+        errors.push(`[${label}] missing link to legacy/${id}`);
+      }
+    }
+  }
   const resources = collectHtmlResources(html);
   const cssRefs = resources.filter((ref) => normalizeDistReference(ref).endsWith('.css'));
   const jsRefs = resources.filter((ref) => normalizeDistReference(ref).endsWith('.js'));
 
   if (html.includes('?v=')) {
-    errors.push('[dist] dist/index.html contains manual query-string cache busting');
+    errors.push(`[${label}] contains manual query-string cache busting`);
   }
   if (html.includes('css/style.css') || html.includes('js/app.js')) {
-    errors.push('[dist] dist/index.html still references source CSS or JS files');
+    errors.push(`[${label}] still references source CSS or JS files`);
   }
   if (cssRefs.length === 0) {
-    errors.push('[dist] dist/index.html does not reference a built CSS asset');
+    errors.push(`[${label}] does not reference a built CSS asset`);
   }
   if (jsRefs.length === 0) {
-    errors.push('[dist] dist/index.html does not reference a built JS asset');
+    errors.push(`[${label}] does not reference a built JS asset`);
   }
 
   for (const ref of cssRefs) {
     if (!isHashedBuildAsset(ref, '.css')) {
-      errors.push(`[dist] CSS asset is not content-hashed: "${ref}"`);
+      errors.push(`[${label}] CSS asset is not content-hashed: "${ref}"`);
     }
   }
   for (const ref of jsRefs) {
     if (!isHashedBuildAsset(ref, '.js')) {
-      errors.push(`[dist] JS asset is not content-hashed: "${ref}"`);
+      errors.push(`[${label}] JS asset is not content-hashed: "${ref}"`);
     }
   }
   for (const ref of resources) {
-    await verifyDistAsset(errors, ref);
+    await verifyDistAsset(errors, ref, index, root);
   }
 
-  const cssFiles = await walkFiles(DIST_ROOT, (name) => name.endsWith('.css'));
+  const assetDir = path.join(root, 'assets');
+  if (!(await fileExists(assetDir))) return;
+  const cssFiles = await walkFiles(assetDir, (name) => name.endsWith('.css'));
   for (const file of cssFiles) {
     const css = await readFile(file, 'utf8');
     for (const ref of collectCssUrls(css)) {
-      await verifyDistAsset(errors, ref, file);
+      await verifyDistAsset(errors, ref, file, root);
     }
   }
 }
@@ -255,6 +267,7 @@ for (const ref of resources) {
 }
 
 await verifyDist(errors);
+for (const version of versions) await verifyDist(errors, version);
 
 if (errors.length > 0) {
   console.error('Build verification failed:');
@@ -264,4 +277,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log(`Build verification passed for ${jsFiles.length} source JS files and Vite dist assets.`);
+console.log(`Verified ${jsFiles.length} source JS files, Vite dist assets and ${versions.length} legacy versions.`);

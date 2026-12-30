@@ -77,6 +77,46 @@
           <label><input class="settings-switch" type="checkbox" role="switch" data-theme-toggle="christmas"> Christmas theme</label>
           <label><input class="settings-switch" type="checkbox" role="switch" data-theme-toggle="chromatic-preview"> Chromatic Preview</label>
         </div>
+        <details class="legacy-mode">
+          <summary>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 11a9 9 0 1 1 2.4 7.2M3 5v6h6M12 7v5l3 2"/>
+            </svg>
+            Legacy Mode
+          </summary>
+          <div id="legacy-controls" hidden>
+            <div class="legacy-tabs" role="group" aria-label="Version list">
+              <button type="button" id="legacy-main" aria-pressed="true" aria-controls="legacy-list">Main</button>
+              <button type="button" id="legacy-archive" aria-pressed="false" aria-controls="legacy-tools legacy-list">Archive</button>
+              <button type="button" id="legacy-calendar" aria-pressed="false" aria-controls="legacy-dates legacy-list">Calendar</button>
+            </div>
+            <p id="legacy-hint"></p>
+            <div id="legacy-tools" hidden>
+              <input type="search" id="legacy-search" aria-label="Search versions by feature, date or commit" placeholder="Search versions…" autocomplete="off">
+              <div class="legacy-sort" role="group" aria-label="Version order">
+                <button type="button" id="legacy-newest" aria-pressed="true">Newest first</button>
+                <button type="button" id="legacy-oldest" aria-pressed="false">Oldest first</button>
+              </div>
+              <label><input id="legacy-stable" type="checkbox"> Stable only</label>
+            </div>
+            <div id="legacy-dates" hidden>
+              <div class="legacy-month-bar">
+                <button type="button" id="legacy-prev" aria-label="Previous month with versions">‹</button>
+                <select id="legacy-month" aria-label="Month and year"></select>
+                <button type="button" id="legacy-next" aria-label="Next month with versions">›</button>
+              </div>
+              <div class="legacy-week" aria-hidden="true">
+                <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
+              </div>
+              <div id="legacy-days" role="group" aria-label="Days with versions"></div>
+              <button type="button" id="legacy-whole-month" aria-pressed="true">Full month</button>
+            </div>
+            <p id="legacy-results" role="status"></p>
+          </div>
+          <nav id="legacy-list" aria-label="Legacy versions">
+            <small id="legacy-status" role="status">Loading versions…</small>
+          </nav>
+        </details>
       </div>
     </details>
   </div>

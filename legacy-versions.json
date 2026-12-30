@@ -1,0 +1,154 @@
+[
+  {
+    "id": "group-penalties",
+    "name": "3D Dice & Group Penalties",
+    "date": "2026-12-21",
+    "stable": true,
+    "description": "Roll the new physics-based dice and resolve group penalties one player at a time.",
+    "commit": "c455e7b1ed8a847fd64f90cbb476634cff290112"
+  },
+  {
+    "id": "redesigned-cards",
+    "main": true,
+    "name": "Card Redesign",
+    "date": "2026-12-20",
+    "stable": true,
+    "description": "Cards now show who plays, what to do and how each choice changes the outcome.",
+    "commit": "5ed449fcf6710ef95cfe29cd837983529899f3c8"
+  },
+  {
+    "id": "winter",
+    "main": true,
+    "name": "December Deck Expansion",
+    "date": "2026-12-09",
+    "stable": true,
+    "description": "83 more challenges and special cards than the November 30 roulette deck. You can also undo a turn.",
+    "commit": "21f51fa78fb05b756fff6d2bc703c539494aa049"
+  },
+  {
+    "id": "roulette",
+    "name": "Russian Roulette",
+    "date": "2026-11-30",
+    "stable": false,
+    "description": "Take turns pulling the trigger in a new minigame alongside Duck Race.",
+    "commit": "3cfa635a56b3d8b02ce64606aaaf23fed3bf7c99"
+  },
+  {
+    "id": "duck-race",
+    "name": "Duck Race",
+    "date": "2026-11-30",
+    "stable": false,
+    "description": "Pick a duck, watch the race and see whose pick crosses the line first.",
+    "commit": "bf0a160e61fff64a9e5dc7693212d419d849599b"
+  },
+  {
+    "id": "late-joiners",
+    "name": "Join Mid-Game",
+    "date": "2026-11-29",
+    "stable": false,
+    "description": "Add new players to the turn order without restarting the game.",
+    "commit": "74771c9285bf53b929006e1c3f5fb990ed0dd44c"
+  },
+  {
+    "id": "plinko",
+    "main": true,
+    "name": "Plinko",
+    "date": "2026-09-04",
+    "stable": true,
+    "description": "Drop a ball on the board and follow the result in the slot where it lands.",
+    "commit": "3e06a9abca876c38b12b9ac3853a906ade64afb6"
+  },
+  {
+    "id": "toolbox",
+    "main": true,
+    "name": "July Deck Expansion",
+    "date": "2026-07-17",
+    "stable": true,
+    "description": "51 more challenges and special cards than Wheel & Timer. The toolbox now includes a coin flip.",
+    "commit": "d7bf069396a04c73ef0b5baab0dff1fc18f0b6e6"
+  },
+  {
+    "id": "wheel-timer",
+    "name": "Wheel & Timer",
+    "date": "2026-07-06",
+    "stable": true,
+    "description": "Spin the wheel, set a countdown or time a challenge with the stopwatch.",
+    "commit": "49a4fa9c122bd2bd27fa7801e8e8825b25572f24"
+  },
+  {
+    "id": "card-effects",
+    "main": true,
+    "name": "Expanded Choice Deck",
+    "date": "2026-03-18",
+    "stable": true,
+    "description": "Choose between outcomes in a larger deck with 43 group challenges and effects that last several turns.",
+    "commit": "0e19c8607bbaae24af0f441aa10ea4aeba33055e"
+  },
+  {
+    "id": "choices",
+    "name": "Multiple Choice",
+    "date": "2026-02-27",
+    "stable": false,
+    "description": "For the first time, some cards let you decide which outcome to play.",
+    "commit": "2c6ede12b2411a55f5d4920610d91607705221a1"
+  },
+  {
+    "id": "stats",
+    "main": true,
+    "name": "Player Stats",
+    "date": "2026-02-24",
+    "stable": true,
+    "description": "Compare how many cards each player picked and how many penalties they took.",
+    "commit": "9036b715a6383a8130d9165a899b2d1ba37c4266"
+  },
+  {
+    "id": "ongoing-effects",
+    "name": "Effects Across Turns",
+    "date": "2026-01-31",
+    "stable": false,
+    "description": "Some cards stay active for several turns. Check the board to see which effects still apply.",
+    "commit": "166e63ea0acf090aece960fbcb0cdabd32316223"
+  },
+  {
+    "id": "early-homebrew",
+    "main": true,
+    "name": "Colour-Coded Cards",
+    "date": "2026-01-30",
+    "stable": true,
+    "description": "Recognise card types by colour. Group challenges cycle through the full set before repeating.",
+    "commit": "47d3b6ed3412605f287fd928caab9d89644cdc77"
+  },
+  {
+    "id": "autumn",
+    "name": "Group Challenge Expansion",
+    "date": "2025-10-19",
+    "stable": false,
+    "description": "Crowd Challenge grows from 4 tasks to 15, with instructions for each one.",
+    "commit": "de67eff035e45ea378e3ae5f2f9fc0deac8a7ca6"
+  },
+  {
+    "id": "smart-card-game",
+    "main": true,
+    "name": "Smart Card Game",
+    "date": "2025-04-07",
+    "stable": true,
+    "description": "Play on the original blue board with item menus and hidden Ditto surprises.",
+    "commit": "0f9d45db9efeff123924cb46e5bf216d7a6d43e3"
+  },
+  {
+    "id": "ditto",
+    "name": "Ditto Surprises",
+    "date": "2025-03-27",
+    "stable": false,
+    "description": "Hidden Ditto cards can steal items, start a challenge or trigger a group penalty.",
+    "commit": "7ca1dcbe0e30536f8af002fd03f4a459405bac08"
+  },
+  {
+    "id": "first-prototype",
+    "name": "First Prototype",
+    "date": "2025-03-25",
+    "stable": false,
+    "description": "Try the original six-card deck and roll penalties with a separate button.",
+    "commit": "42b342b09356b4cb34ee73f5cea2807fda0f23e2"
+  }
+]

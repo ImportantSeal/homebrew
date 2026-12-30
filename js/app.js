@@ -17,6 +17,7 @@ import { initRouletteModal } from './ui/rouletteModal.js';
 import { initReducedEffects } from './ui/effectsProfile.js';
 import { initThemes } from './ui/themes.js';
 import { initCommitBanner } from './ui/commitBanner.js';
+import { initLegacyMode } from './ui/legacyMode.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   const { state, startGame } = gameController;
@@ -25,6 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initReducedEffects(state);
   validateGameDataActionEffectCodes(gameData);
   initSetup({ state, startGame });
+  initLegacyMode();
   initDeckEditor(state);
   initSettingsMenu();
   initRulesModal();
