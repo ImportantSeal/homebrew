@@ -368,6 +368,24 @@ export function initDeckEditor(state) {
     get('name').focus();
   }
 
+  let savedDeck;
+
+  function hasUnsavedChanges() {
+    return dialog.open && JSON.stringify(deckSettings(rows, mix)) !== savedDeck;
+  }
+
+  function confirmDiscard() {
+    if (!hasUnsavedChanges() || window.confirm('Discard unsaved deck changes? Choose Cancel to keep editing.')) {
+      dialog.close();
+    }
+  }
+
+  function warnBeforeLeaving(event) {
+    if (!hasUnsavedChanges()) return;
+    event.preventDefault();
+    event.returnValue = true;
+  }
+
   function open(rowsToEdit, chances = DEFAULT_MIX) {
     setSelecting(false);
     mix = chances;
@@ -376,7 +394,12 @@ export function initDeckEditor(state) {
     group.value = search.value = '';
     showError();
     renderList();
-    if (!dialog.open) dialog.showModal();
+    // Reset deck replaces the draft while the dialog is still open.
+    if (!dialog.open) {
+      savedDeck = JSON.stringify(deckSettings(rows, mix));
+      dialog.showModal();
+      window.addEventListener('beforeunload', warnBeforeLeaving);
+    }
   }
 
   document.getElementById('open-deck').addEventListener('click', () =>
@@ -451,7 +474,26 @@ export function initDeckEditor(state) {
       open(deckRows());
     }
   });
-  get('cancel').addEventListener('click', () => dialog.close());
+  get('cancel').addEventListener('click', confirmDiscard);
+  dialog.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+    event.preventDefault();
+    if (!event.repeat) confirmDiscard();
+  });
+  let resumeEditing = false;
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    confirmDiscard();
+    // Some system close requests cannot be prevented, even if the user declined.
+    resumeEditing = !event.cancelable && dialog.open;
+  });
+  dialog.addEventListener('close', () => {
+    if (resumeEditing) {
+      resumeEditing = false;
+      if (!dialog.open) dialog.showModal();
+    }
+    if (!dialog.open) window.removeEventListener('beforeunload', warnBeforeLeaving);
+  });
   get('save').addEventListener('click', () => {
     const invalid = rows.find(row => row.card.custom && customCardError(row.card));
     if (invalid) {
