@@ -1,5 +1,6 @@
 import {
-  BOSS_HP, BOSS_TURNS, FAIL_SHOTS, beginBossFight, playBossCard, endBossFight
+  BOSS_HP, BOSS_TURNS, FAIL_SHOTS, STRIKE_DRINKS,
+  beginBossFight, playBossCard, endBossFight
 } from '../../logic/bossFight.js';
 import { recordDrinkTaken, recordGiveDrinks } from '../../stats.js';
 import { showBossHit } from '../../ui/bossFight.js';
@@ -20,6 +21,8 @@ export function createBossController({ state, log, openActionScreen, finishTurn 
       setup: `Varkhos has ${BOSS_HP} HP. Kill it together in ${BOSS_TURNS} turns.`,
       outcomes: [
         { text: 'Drink or give. Every drink = 1 damage.' },
+        { text: 'Power Up: no damage now, but the next hit does ×2.' },
+        { text: `Every 3rd turn Varkhos hits back: one player or everyone drinks ${STRIKE_DRINKS}.` },
         { text: `Boss still alive after ${BOSS_TURNS} turns? Everyone drinks ${FAIL_SHOTS} shots.` }
       ]
     }, { deferIfOpen: true, closeLabel: 'Fight!' });
@@ -48,16 +51,29 @@ export function createBossController({ state, log, openActionScreen, finishTurn 
     finishTurn();
   }
 
+  function strikeBack(target, index) {
+    const hits = target === 'all' ? state.players.map((_, i) => i) : [index];
+    hits.forEach(i => recordDrinkTaken(state, i, STRIKE_DRINKS));
+    const who = target === 'all' ? 'Everyone' : state.players[index].name;
+    write(`Varkhos hits back! ${who} drinks ${STRIKE_DRINKS}.`);
+    show('Varkhos hits back!', {
+      setup: `${who} drinks ${STRIKE_DRINKS}.`,
+      outcomes: [{ who, kind: 'drink', amount: STRIKE_DRINKS }]
+    });
+  }
+
   function select(card) {
     const fight = state.boss.fight;
     const index = state.currentPlayerIndex;
     const player = state.players[index].name;
-    const { play, finished } = playBossCard(fight, card, player);
+    const { play, finished, strike } = playBossCard(fight, card, player);
     if (play.drink) recordDrinkTaken(state, index, play.drink);
     if (play.give) recordGiveDrinks(state, index, play.give);
-    write(`${play.drink ? `Drink ${play.drink}` : `Give ${play.give}`} — ${fight.lastPlay}`);
+    const action = play.powerUp ? 'Power Up' : play.drink ? `Drink ${play.drink}` : `Give ${play.give}`;
+    write(`${action} — ${fight.lastPlay}`);
     if (finished) return finishFight(fight);
     showBossHit(play.damage);
+    if (strike) strikeBack(strike, index);
     advance();
   }
 

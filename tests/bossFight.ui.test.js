@@ -125,10 +125,11 @@ test('boss turns deal damage, preserve the normal game and support undo through 
   click(penalty);
   assert.equal(state.penaltyShown, false);
 
+  assert.deepEqual(fight.strikes, ['all', 'all', 'all', 'all']);
   const give = state.currentCards[1].give.amount;
   click(cards[1]);
   assert.equal(fight.turn, 2);
-  assert.equal(fight.hp, 50 - give);
+  assert.equal(fight.hp, 45 - give);
   assert.equal(state.stats.players[1].drinksGiven, give);
   assert.equal(isCardActionModalOpen(), false);
 
@@ -137,7 +138,7 @@ test('boss turns deal damage, preserve the normal game and support undo through 
   const drink = state.currentCards[0].drink.amount;
   click(cards[0]);
   assert.equal(fight.turn, 3);
-  assert.equal(fight.hp, 50 - give - drink);
+  assert.equal(fight.hp, 45 - give - drink);
   assert.equal(state.stats.players[2].drinksTaken, drink);
   click(undo);
   assert.equal(state.boss.fight.turn, 2);
@@ -145,6 +146,23 @@ test('boss turns deal damage, preserve the normal game and support undo through 
   assert.deepEqual(state.stats, before);
   dom.document.activeElement?.blur();
   assert.equal(state.effects[0].remainingTurns, 3);
+
+  // Turn 2: Power Up. Turn 3: a doubled hit, then Varkhos hits everyone.
+  assert.equal(state.currentCards[2].powerUp, true);
+  assert.match(dom.document.getElementById('boss-move').textContent, /Next turn: Varkhos hits everyone – drink 2/);
+  click(cards[2]);
+  assert.equal(state.boss.fight.powered, true);
+  assert.equal(state.boss.fight.hp, 45 - give);
+  assert.equal(cards[0].getAttribute('aria-label'), `Drink ${state.currentCards[0].drink.amount}, ${state.currentCards[0].drink.amount * 2} damage (×2)`);
+  const taken = state.stats.players.map(p => p.drinksTaken);
+  const doubled = state.currentCards[0].drink.amount * 2;
+  click(cards[0]);
+  assert.equal(title.textContent, 'Varkhos hits back!');
+  assert.equal(state.boss.fight.hp, 45 - give - doubled);
+  assert.equal(state.boss.fight.turn, 4);
+  assert.deepEqual(state.stats.players.map(p => p.drinksTaken), taken.map((n, i) => n + 2 + (i === 0 ? doubled / 2 : 0)));
+  closeCardActionModal();
+  dom.document.activeElement?.blur();
 
   state.boss.fight.hp = 1;
   click(cards[0]);
@@ -159,6 +177,7 @@ test('boss turns deal damage, preserve the normal game and support undo through 
   closeCardActionModal();
   click(undo);
   assert.equal(state.boss.wins, 0);
+  assert.equal(state.boss.fight.turn, 4);
   assert.ok(game.classList.contains('boss-fight'));
   assert.ok(state.players[1].swappedHand);
 

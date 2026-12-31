@@ -359,7 +359,7 @@ export function renderCards(state) {
     const front = getCardFrontElement(cardEl);
     if (front) front.removeAttribute('style');
 
-    const preview = !isHidden && state.boss?.fight && bossCardDisplay(state.currentCards[i]);
+    const preview = !isHidden && state.boss?.fight && bossCardDisplay(state.boss.fight, state.currentCards[i]);
     if (preview) {
       if (front) front.dataset.bossAction = preview.hint;
       cardEl.setAttribute('aria-label', `${preview.label}, ${preview.hint}`);

@@ -1,4 +1,6 @@
-import { BOSS_HP, BOSS_TURNS, FAIL_SHOTS, SUMMON_TARGET, bossCardPlay } from '../logic/bossFight.js';
+import {
+  BOSS_HP, BOSS_TURNS, FAIL_SHOTS, STRIKE_DRINKS, SUMMON_TARGET, bossCardPlay, strikeOn
+} from '../logic/bossFight.js';
 import { restartClassAnimation } from '../utils/restartClassAnimation.js';
 
 export function showBossHit(damage) {
@@ -47,12 +49,32 @@ export function renderBoss(state) {
   name.textContent = 'Varkhos';
   turn.textContent = left === 1 ? 'Last turn!' : `${left} turns left`;
   value.textContent = `${fight.hp} HP`;
-  move.classList.toggle('is-due', left === 1);
-  move.textContent = 'Drink or give. Every drink = 1 damage.';
-  modifiers.textContent = `Boss alive at the end? Everyone drinks ${FAIL_SHOTS} shots.`;
+  const warning = strikeWarning(state);
+  move.classList.toggle('is-due', left === 1 || Boolean(warning?.now));
+  move.textContent = left === 1
+    ? `Last turn! Kill it or everyone drinks ${FAIL_SHOTS} shots.`
+    : warning?.text || 'Drink or give. Every drink = 1 damage.';
+  modifiers.textContent = fight.powered
+    ? 'Powered up! This hit does ×2.'
+    : `Boss alive at the end? Everyone drinks ${FAIL_SHOTS} shots.`;
 }
 
-export function bossCardDisplay(card) {
-  const { drink, give, damage } = bossCardPlay(card);
-  return { label: drink ? `Drink ${drink}` : `Give ${give}`, hint: `${damage} damage` };
+function strikeWarning(state) {
+  const { fight } = state.boss;
+  const { players, currentPlayerIndex } = state;
+  for (const [offset, when] of [[0, 'This turn'], [1, 'Next turn']]) {
+    const target = strikeOn(fight, fight.turn + offset);
+    if (!target) continue;
+    let who = 'everyone';
+    if (target === 'one') who = offset ? players[(currentPlayerIndex + 1) % players.length].name : 'you';
+    return { now: offset === 0, text: `${when}: Varkhos hits ${who} – drink ${STRIKE_DRINKS}` };
+  }
+  return null;
+}
+
+export function bossCardDisplay(fight, card) {
+  const play = bossCardPlay(fight, card);
+  if (play.powerUp) return { label: 'Power Up', hint: 'Next hit ×2' };
+  const label = play.drink ? `Drink ${play.drink}` : `Give ${play.give}`;
+  return { label, hint: `${play.damage} damage${play.doubled ? ' (×2)' : ''}` };
 }

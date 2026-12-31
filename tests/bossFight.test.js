@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createInitialState, resetStateForNewGame } from '../js/state.js';
 import {
   BOSS_HP, BOSS_TURNS, SUMMON_TARGET, beginBossFight, bossCardPlay,
-  chargeBoss, endBossFight, playBossCard
+  chargeBoss, endBossFight, playBossCard, strikeOn
 } from '../js/logic/bossFight.js';
 import { dealTurnCards } from '../js/logic/deck.js';
 import { createSeededRng } from '../js/utils/rng.js';
@@ -40,33 +40,69 @@ test('Boss Fight is opt-in, rolls 1–10 on picks and caps at 500 without anothe
   assert.equal(rolls.length, 0);
 });
 
-test('fight hands only hold visible Drink and Give cards, even with an edited deck', () => {
+test('fight hands offer Drink, Give and Power Up, even with an edited deck', () => {
   const state = encounter();
   state.lightsOut = true;
   state.normalDeck = [];
+  const fight = state.boss.fight;
   assert.equal(beginBossFight(state), false);
   for (let turn = 1; turn <= BOSS_TURNS; turn++) {
-    state.boss.fight.turn = turn;
+    fight.turn = turn;
+    fight.powered = turn % 2 === 0;
     dealTurnCards(state);
-    const [drink, give, any] = state.currentCards;
+    const [drink, give, third] = state.currentCards;
     assert.ok(drink.drink.amount >= 1 && drink.drink.amount <= 6 && !drink.give);
     assert.ok(give.give.amount >= 1 && give.give.amount <= 3 && !give.drink);
-    assert.ok(Boolean(any.drink) !== Boolean(any.give));
     assert.deepEqual(state.revealed, [true, true, true]);
+    // No Power Up while one is active or on the last turn.
+    if (fight.powered || turn === BOSS_TURNS) assert.ok(Boolean(third.drink) !== Boolean(third.give));
+    else assert.equal(third.powerUp, true);
   }
 });
 
-test('every drink taken or given is 1 damage', () => {
+test('every drink taken or given is 1 damage, and Power Up doubles only the next hit', () => {
   const state = encounter();
   const fight = state.boss.fight;
   const drink = state.normalDeck.find(c => c.id === 'drink_3');
   const give = state.normalDeck.find(c => c.id === 'give_2');
-  assert.deepEqual(bossCardPlay(drink), { drink: 3, give: 0, damage: 3 });
-  assert.deepEqual(bossCardPlay(give), { drink: 0, give: 2, damage: 2 });
-  assert.equal(playBossCard(fight, drink, 'A').finished, false);
-  playBossCard(fight, give, 'B');
-  assert.equal(fight.hp, BOSS_HP - 5);
-  assert.equal(fight.lastPlay, 'B hit Varkhos for 2!');
+  assert.equal(bossCardPlay(fight, drink).damage, 3);
+  assert.equal(bossCardPlay(fight, give).damage, 2);
+  playBossCard(fight, drink, 'A');
+  assert.equal(fight.hp, BOSS_HP - 3);
+
+  fight.turn = 2;
+  dealTurnCards(state);
+  const power = playBossCard(fight, state.currentCards[2], 'B');
+  assert.equal(power.play.damage, 0);
+  assert.equal(fight.hp, BOSS_HP - 3);
+  assert.equal(fight.lastPlay, 'B powered up! Next hit ×2.');
+
+  assert.equal(bossCardPlay(fight, give).damage, 4);
+  playBossCard(fight, give, 'C');
+  assert.equal(fight.hp, BOSS_HP - 7);
+  assert.equal(fight.lastPlay, 'C hit Varkhos for 4 (×2)!');
+  playBossCard(fight, give, 'A');
+  assert.equal(fight.hp, BOSS_HP - 9);
+});
+
+test('Varkhos strikes on every 3rd turn before the last, hitting one player or everyone', () => {
+  const rolls = [0.2, 0.7, 0.4, 0.9];
+  const state = encounter();
+  state.boss.fight = null;
+  state.rng = { nextFloat: () => rolls.shift() };
+  beginBossFight(state);
+  const fight = state.boss.fight;
+  assert.deepEqual(fight.strikes, ['one', 'all', 'one', 'all']);
+  const turns = Array.from({ length: BOSS_TURNS }, (_, i) => strikeOn(fight, i + 1));
+  assert.deepEqual(turns.map((s, i) => s && i + 1).filter(Boolean), [3, 6, 9, 12]);
+  const card = state.normalDeck.find(c => c.id === 'drink_1');
+  fight.turn = 3;
+  assert.equal(playBossCard(fight, card, 'A').strike, 'one');
+  fight.turn = 4;
+  assert.equal(playBossCard(fight, card, 'A').strike, null);
+  fight.turn = 6;
+  fight.hp = 1;
+  assert.equal(playBossCard(fight, card, 'A').strike, null);
 });
 
 test('a kill or the last turn ends the fight, and either result resets the meter', () => {
