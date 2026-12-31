@@ -226,6 +226,16 @@ If random cards appear, the string did not match any known id/name. Check spelli
 
 Always reset both exports to `null` before committing normal gameplay changes.
 
+### Test Boss Fight faster
+
+Normally the boss meter needs about 90 card picks to reach 500. To summon Krapula, the hangover boss, after about 5 picks, set the multiplier in `js/dev/testCard.js`:
+
+```js
+export const testBossCharge = 20;
+```
+
+Then turn on Boss Fight in the setup screen or in Tools. Set it back to `1` before committing.
+
 ## Manual Card Test Checklist
 
 1. Edit `js/dev/testCard.js`.

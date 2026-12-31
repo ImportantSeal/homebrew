@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 148" fill="none">
+  <defs>
+    <radialGradient id="skin" cx=".42" cy=".38" r=".7">
+      <stop stop-color="#e3f09a"/><stop offset=".55" stop-color="#9dbb4f"/><stop offset="1" stop-color="#4f6d2c"/>
+    </radialGradient>
+    <linearGradient id="ice" x2=".3" y2="1">
+      <stop stop-color="#e6f7ff"/><stop offset=".6" stop-color="#8fcff2"/><stop offset="1" stop-color="#4f8fc4"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="1">
+      <stop stop-color="#2f6b45"/><stop offset=".4" stop-color="#5fa874"/><stop offset="1" stop-color="#244f35"/>
+    </linearGradient>
+  </defs>
+
+  <!-- dizzy stars -->
+  <path d="M20 26L23 34L31 36L23 38L20 46L17 38L9 36L17 34Z" fill="#ffe27a" stroke="#1d1a24" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M141 20L143 26L149 28L143 30L141 36L139 30L133 28L139 26Z" fill="#ffe27a" stroke="#1d1a24" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M128 48q6-6 10 0t-4 7q-5 0-4-4" stroke="#ffe27a" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- body -->
+  <path d="M24 118Q13 96 26 74Q33 52 56 47Q80 39 104 47Q129 53 136 76Q148 100 134 121Q127 138 104 140Q80 145 56 140Q30 135 24 118Z" fill="url(#skin)" stroke="#1d1a24" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M34 112Q30 98 36 86" stroke="#f1f8c4" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+  <path d="M112 132Q126 126 130 112" stroke="#3d5524" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+
+  <!-- ice pack -->
+  <path d="M56 52Q50 24 78 16Q106 12 108 44Q84 38 56 52Z" fill="url(#ice)" stroke="#1d1a24" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M104 22L118 12L122 20L109 30Z" fill="#e2564f" stroke="#1d1a24" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="68" y="26" width="10" height="9" rx="2" fill="#ffffff" opacity=".75" transform="rotate(-14 73 30)"/>
+  <rect x="84" y="22" width="9" height="8" rx="2" fill="#ffffff" opacity=".7" transform="rotate(10 88 26)"/>
+
+  <!-- sweat -->
+  <path d="M130 64Q135 72 132 76Q127 78 126 73Q126 69 130 64Z" fill="#8fd3ff" stroke="#1d1a24" stroke-width="2"/>
+
+  <!-- eyes: bloodshot, heavy lids, bags -->
+  <g stroke="#1d1a24" stroke-width="3">
+    <circle cx="60" cy="84" r="15" fill="#fffbe6"/>
+    <circle cx="101" cy="84" r="15" fill="#fffbe6"/>
+  </g>
+  <g stroke="#e0404d" stroke-width="1.6" stroke-linecap="round">
+    <path d="M47 90l6 1l3 3M50 95l5-1M72 89l-5 2l-2 4"/>
+    <path d="M88 90l6 1l3 3M114 90l-5 2l-2 4M111 95l-4-1"/>
+  </g>
+  <circle cx="61" cy="91" r="4.5" fill="#1d1a24"/>
+  <circle cx="100" cy="91" r="4.5" fill="#1d1a24"/>
+  <g fill="#7f9c42" stroke="#1d1a24" stroke-width="3" stroke-linejoin="round">
+    <path d="M44 86A16 16 0 0 1 76 86Q60 80 44 86Z"/>
+    <path d="M85 86A16 16 0 0 1 117 86Q101 80 85 86Z"/>
+  </g>
+  <g stroke="#6b4a8a" stroke-width="3" stroke-linecap="round">
+    <path d="M48 104Q60 110 72 104"/>
+    <path d="M89 104Q101 110 113 104"/>
+  </g>
+
+  <!-- queasy mouth -->
+  <path d="M62 121Q70 114 80 118Q90 122 99 115" stroke="#1d1a24" stroke-width="4" stroke-linecap="round"/>
+  <path d="M98 117Q101 124 99 128Q95 130 95 126Q95 122 98 117Z" fill="#bfe6ff" stroke="#1d1a24" stroke-width="2"/>
+
+  <!-- empty bottle -->
+  <g transform="rotate(28 138 122)" stroke="#1d1a24" stroke-width="3" stroke-linejoin="round">
+    <rect x="133" y="98" width="9" height="12" rx="2" fill="url(#glass)"/>
+    <rect x="128" y="108" width="19" height="32" rx="6" fill="url(#glass)"/>
+    <rect x="131" y="118" width="13" height="10" rx="1" fill="#f3e3b5" stroke-width="2"/>
+  </g>
+</svg>

@@ -9,6 +9,8 @@ import { resolveRng } from '../utils/rng.js';
 import { ensurePlayerColors, getPlayerColorByIndex } from '../utils/playerColors.js';
 
 import { dealTurnCards } from '../logic/deck.js';
+import { chargeBoss, SUMMON_TARGET } from '../logic/bossFight.js';
+import { renderBoss } from '../ui/bossFight.js';
 import { advanceTurnOrder } from '../logic/turnOrder.js';
 import { hidePenaltyCard } from '../logic/penalty.js';
 import { tickEffects, expireEffectsAtTurnStart, cancelTargetedEffectSelection, applyDrinkEvent } from '../logic/effects.js';
@@ -52,7 +54,7 @@ import {
   bindAddPlayerForm,
   bindAudioMuteToggle,
   bindAudioVolumeChange,
-  initLightsOutToggles,
+  initModeToggles,
   bindBomburToggleChange,
   bindBomburMuteToggle,
   bindBomburVolumeChange,
@@ -74,6 +76,7 @@ import { createCardHandlers } from './controller/cardHandlers.js';
 import { createItemsController } from './controller/itemsController.js';
 import { createPlayerRemovalController } from './controller/playerRemoval.js';
 import { createTurnUndo } from './controller/turnUndo.js';
+import { createBossController } from './controller/bossFight.js';
 import { buildEffectEndNotice } from './controller/effectNotices.js';
 import { guardPendingDitto } from './controller/cardHandlers/guards.js';
 
@@ -408,6 +411,7 @@ function renderFlowStatus() {
 function renderTurnHeader() {
   renderFlowStatus();
   renderTurnOrder(state);
+  renderBoss(state);
 }
 
 function isPenaltyFlowActive() {
@@ -536,10 +540,17 @@ setBomburMuteState(savedBomburAudioPrefs.muted);
 setBomburVolumeValue(savedBomburAudioPrefs.volume * 100);
 state.lightsOut = loadLightsOut();
 // Applies from the next deal, so cards already on the table stay as they are.
-initLightsOutToggles(state.lightsOut, (enabled) => {
+initModeToggles('[data-lights-out-toggle]', state.lightsOut, (enabled) => {
   state.lightsOut = enabled;
   saveLightsOut(enabled);
 });
+initModeToggles('[data-boss-toggle]', state.bossEnabled, (enabled) => {
+  if (state.boss.charge === SUMMON_TARGET) return;
+  state.bossEnabled = enabled;
+  turnUndo.forgetPreviousTurn();
+  renderBoss(state);
+});
+const bossController = createBossController({ state, log, openActionScreen, finishTurn });
 let bomburEnabled = loadBomburEnabled();
 setBomburAvailability(isDvdBouncerAvailable());
 setBomburToggleState(bomburEnabled);
@@ -561,9 +572,14 @@ const { onRedrawClick, onPenaltyRefreshClick, onPenaltyDeckClick, onCardClick } 
   renderTurnOrder,
   resetCards,
   openActionScreen,
-  onCardSelected: () => {
+  onBossCard: bossController.select,
+  onCardSelected: ({ phase }) => {
     turnUndo.forgetPreviousTurn();
     uiSounds.playSelect();
+    if (state.bossEnabled && (phase === 'plain' || phase === 'object-draw')) {
+      chargeBoss(state);
+      renderBoss(state);
+    }
   },
   onPenaltyDeckAction: turnUndo.forgetPreviousTurn,
   onDittoTriggered: () => uiSounds.playDitto(),
@@ -647,7 +663,9 @@ function startGame() {
 function initGameView() {
   uiSounds.arm();
   showGameContainer();
-  initCards(onCardClick);
+  initCards((index, event) => {
+    if (!state.bossEnabled || !isCardActionModalOpen()) onCardClick(index, event);
+  });
   syncBackgroundScene(state);
   syncBomburBouncer();
   bindPenaltyDeckSizeSync();
@@ -657,9 +675,9 @@ function initGameView() {
 
 function setupEventListeners() {
   bindUndoTurnClick(undoTurn);
-  bindRedrawClick(onRedrawClick);
-  bindPenaltyRefreshClick(onPenaltyRefreshClick);
-  bindPenaltyDeckClick(onPenaltyDeckClick);
+  bindRedrawClick(() => !state.boss.fight && onRedrawClick());
+  bindPenaltyRefreshClick(() => !state.boss.fight && onPenaltyRefreshClick());
+  bindPenaltyDeckClick(() => !state.boss.fight && onPenaltyDeckClick());
   bindTurnOrderPlayerClick(onTurnOrderPlayerClick);
   bindTurnOrderRemoveClick(onTurnOrderPlayerRemoveClick);
   bindAddPlayerForm(addPlayerToGame);
@@ -719,6 +737,7 @@ function setupEventListeners() {
 }
 
 function addPlayerToGame(name) {
+  if (state.boss.fight && state.uiLocked) return 'Finish the boss move first.';
   const { player, error } = appendPlayer(state, name);
   if (error) return error;
 
@@ -732,6 +751,7 @@ function addPlayerToGame(name) {
 }
 
 function onTurnOrderPlayerClick(playerBtn) {
+  if (state.boss.fight) return;
   const rawIndex = Number(playerBtn?.dataset?.index);
   if (!Number.isInteger(rawIndex)) return;
 
@@ -830,20 +850,22 @@ function resetUndoAfterRosterChange() {
 }
 
 function updateTurn() {
-  expireEffectsAtTurnStart(state, log);
+  // The fight borrows the table for a separate rotation. Keep the next
+  // regular player's reserved hand and effect timers until the fight ends.
+  const fighting = state.boss.charge === SUMMON_TARGET;
+  if (!fighting) expireEffectsAtTurnStart(state, log);
   setBaseBackgroundScene(state, 'normal');
   renderTurnHeader();
   updateItemsPanelVisibility();
   renderItems();
   renderEffectsPanel();
   const player = currentPlayer();
-  const swapped = player?.swappedHand;
+  const swapped = !fighting && player?.swappedHand;
   if (swapped) {
     delete player.swappedHand;
     log(`${player.name} draws their reserved hand from Card Swap with ${swapped.from}.`);
   }
-  resetCards({ hand: swapped?.hand });
-  turnUndo.captureTurnStart();
+  resetCards({ hand: swapped?.hand, startTurn: true });
   schedulePenaltyDeckSizeSync();
 }
 
@@ -851,14 +873,19 @@ function updateItemsPanelVisibility() {
   setItemsPanelVisibility(state.includeItems);
 }
 
-function resetCards({ keepPenaltyOpen = false, hand = null } = {}) {
+function resetCards({ keepPenaltyOpen = false, hand = null, startTurn = false } = {}) {
   setBaseBackgroundScene(state, 'normal');
+  // Start only once the summoning card has finished, including any pending
+  // choices, Ditto confirmation or penalties. Draw-again cards also land here.
+  const summoned = bossController.summon();
+  if (summoned) renderBoss(state);
   dealTurnCards(state, rng, hand);
   renderCards(state);
   if (!keepPenaltyOpen) {
     hidePenaltyCard(state);
   }
   renderEffectsPanel();
+  if (startTurn || summoned) turnUndo.captureTurnStart();
   schedulePenaltyDeckSizeSync();
 }
 

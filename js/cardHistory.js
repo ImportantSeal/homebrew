@@ -17,7 +17,8 @@ const HISTORY_CARD_KINDS = new Set([
   'crowd',
   'special',
   'ditto',
-  'savior'
+  'savior',
+  'boss'
 ]);
 
 function normalizeMessage(message) {

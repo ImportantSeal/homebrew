@@ -2,6 +2,7 @@ import { gameData } from './gameData.js';
 import { buildDeck } from './logic/deckSettings.js';
 import { createMirrorState } from './logic/mirror.js';
 import { createFlowState } from './logic/flowMachine.js';
+import { createBossState } from './logic/bossFight.js';
 import { createObjectCardCycleState } from './logic/objectCardCycle.js';
 import { ensurePlayerColor } from './utils/playerColors.js';
 
@@ -69,6 +70,8 @@ export function createInitialState() {
 
     // Lights Out mode: 1-3 Mystery cards per deal instead of one
     lightsOut: false,
+    bossEnabled: false,
+    boss: createBossState(),
 
     // Penalty deck: 1st click reveals, 2nd click confirms (+ ends turn unless reset manually)
     penaltyConfirmArmed: false,
@@ -133,6 +136,7 @@ export function resetStateForNewGame(stateObj, options = {}) {
   const includeItems = hasOwn('includeItems') ? options.includeItems : stateObj.includeItems;
   const reducedEffects = hasOwn('reducedEffects') ? options.reducedEffects : stateObj.reducedEffects;
   const lightsOut = hasOwn('lightsOut') ? options.lightsOut : stateObj.lightsOut;
+  const bossEnabled = hasOwn('bossEnabled') ? options.bossEnabled : stateObj.bossEnabled;
   const rng = hasOwn('rng') ? options.rng : stateObj.rng;
   const deckSettings = stateObj.deckSettings;
 
@@ -148,7 +152,8 @@ export function resetStateForNewGame(stateObj, options = {}) {
     players,
     includeItems: Boolean(includeItems),
     reducedEffects: Boolean(reducedEffects),
-    lightsOut: Boolean(lightsOut)
+    lightsOut: Boolean(lightsOut),
+    bossEnabled: Boolean(bossEnabled)
   });
 
   if (rng !== undefined) {

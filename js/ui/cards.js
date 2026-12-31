@@ -4,6 +4,7 @@ import { bindTap } from '../utils/tap.js';
 import { cancelClassAnimationRestart } from '../utils/restartClassAnimation.js';
 import { getPlainCardKind } from '../logic/cardSchema.js';
 import { isReducedEffectsEnabled } from './effectsProfile.js';
+import { bossCardDisplay } from './bossFight.js';
 
 const CARD_TILT_MAX_DEG = 4;
 const CARD_DEAL_DURATION_MS = 360;
@@ -358,10 +359,14 @@ export function renderCards(state) {
     const front = getCardFrontElement(cardEl);
     if (front) front.removeAttribute('style');
 
-    if (isHidden) {
-      flipCardAnimation(cardEl, "???");
-    } else {
-      flipCardAnimation(cardEl, getCardDisplayValue(state.currentCards[i]));
+    const preview = !isHidden && state.boss?.fight && bossCardDisplay(state.boss.fight, state.currentCards[i]);
+    if (preview) {
+      if (front) front.dataset.bossAction = preview.hint;
+      cardEl.setAttribute('aria-label', `${preview.label}, ${preview.hint}`);
+    } else if (cardEl.hasAttribute('aria-label')) {
+      if (front) delete front.dataset.bossAction;
+      cardEl.removeAttribute('aria-label');
     }
+    flipCardAnimation(cardEl, isHidden ? '???' : preview?.label || getCardDisplayValue(state.currentCards[i]));
   }
 }
