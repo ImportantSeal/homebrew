@@ -72,6 +72,9 @@
         <label class="setup-checkbox">
           <input type="checkbox" data-lights-out-toggle> Lights Out (1–3 hidden cards)
         </label>
+        <label class="setup-checkbox" title="Fight a boss together. Drink or give to hit it.">
+          <input type="checkbox" data-boss-toggle> Boss Fight (team vs boss)
+        </label>
         <h2 class="setup-settings__heading">Themes</h2>
         <div class="setup-themes">
           <label><input class="settings-switch" type="checkbox" role="switch" data-theme-toggle="christmas"> Christmas theme</label>
@@ -409,6 +412,20 @@
           </div>
         </header>
 
+        <section id="boss-meter" class="boss-meter" aria-label="Boss Fight" role="status" hidden>
+          <div class="boss-portrait" aria-hidden="true"></div>
+          <div class="boss-info">
+            <div class="boss-heading">
+              <strong id="boss-name"></strong>
+              <span id="boss-turn"></span>
+              <span id="boss-value"></span>
+            </div>
+            <div class="boss-track" aria-hidden="true"><div id="boss-fill"></div></div>
+            <p id="boss-move"></p>
+            <p id="boss-modifiers"></p>
+          </div>
+        </section>
+
         <div
           class="next-action-notification"
           id="next-action-notification"
@@ -442,6 +459,8 @@
             </div>
           </div>
         </div>
+
+        <p id="boss-last-play" role="status" hidden></p>
 
         <div class="effects-panel" aria-label="Status effects section">
           <h2>Active effects</h2>
@@ -624,6 +643,16 @@
             </span>
             <input class="settings-switch" type="checkbox" role="switch" data-lights-out-toggle>
           </label>
+          <label class="settings-toggle-row">
+            <span class="settings-row-main">
+              <span class="settings-row-icon" aria-hidden="true">&#9876;</span>
+              <span class="settings-toggle-row__text">
+                Boss Fight
+                <span class="settings-toggle-row__hint">Every now and then a boss shows up. Drink or give to hit it.</span>
+              </span>
+            </span>
+            <input class="settings-switch" type="checkbox" role="switch" data-boss-toggle>
+          </label>
         </section>
 
         <section class="settings-section settings-section--bombur" aria-labelledby="settings-bombur-title">
@@ -729,6 +758,15 @@
           <li>Everybody takes a Penalty card: each player reveals and confirms their own card in turn. A Savior or Shield only skips that player.</li>
           <li>Default penalty rule: unless a card defines a different penalty (for example, a drink amount), refusing/passing means drawing a Penalty card.</li>
           <li>Refresh Penalty flips the shown penalty back down without ending your turn.</li>
+        </ul>
+
+        <h3>Boss Fight (optional)</h3>
+        <ul>
+          <li>Turn it on in Settings or Tools. The boss meter fills as you play. When it is full, the boss shows up.</li>
+          <li>The boss has 50 HP. Kill it together in 15 turns.</li>
+          <li>Pick a card: drink or give. Every drink = 1 damage to the boss.</li>
+          <li>Boss still alive after 15 turns? Everyone drinks 2 shots.</li>
+          <li>After the fight, the normal game goes on.</li>
         </ul>
 
         <h3>Redraw</h3>

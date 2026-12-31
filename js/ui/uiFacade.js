@@ -289,9 +289,9 @@ export function getAudioVolumeValue() {
   return Math.min(100, Math.max(0, raw));
 }
 
-// The setup screen and Tools each have a Lights Out toggle; keep them in step.
-export function initLightsOutToggles(enabled, onChange) {
-  const toggles = Array.from(document.querySelectorAll('[data-lights-out-toggle]'));
+// Keep each setup switch in sync with its counterpart in Tools.
+export function initModeToggles(selector, enabled, onChange) {
+  const toggles = Array.from(document.querySelectorAll(selector));
   const sync = (checked) => toggles.forEach((toggle) => {
     toggle.checked = checked;
   });

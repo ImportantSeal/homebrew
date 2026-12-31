@@ -59,6 +59,7 @@ export function createCardHandlers({
   renderTurnOrder,
   resetCards,
   openActionScreen,
+  onBossCard,
   onCardSelected = null,
   onPenaltyDeckAction = null,
   onDittoTriggered = null,
@@ -285,6 +286,12 @@ export function createCardHandlers({
         kind: selectedKind,
         mystery: state.hiddenIndexes.includes(index)
       });
+
+      if (state.boss?.fight) {
+        onCardSelected?.({ index, cardEl, phase: 'boss', triggerEvent });
+        onBossCard(cardData);
+        return;
+      }
 
       // 3) Object card (Special/Crowd/Social) draw.
       if (typeof cardData === "object" && cardData.subcategories) {

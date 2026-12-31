@@ -4,6 +4,7 @@ import { resolveRng } from '../utils/rng.js';
 import { dealTestCards } from '../dev/cardTestMode.js';
 import { fitsPlayerCount, getAvailableObjectParentCards } from './objectCardCycle.js';
 import { DEFAULT_MIX, readMix } from './deckSettings.js';
+import { drawBossHand } from './bossFight.js';
 
 // Helps reduce "this feels broken" moments:
 // - Avoids dealing exact same "card" twice in the SAME 3-card turn (best-effort).
@@ -17,7 +18,8 @@ function cardKey(card) {
 }
 
 export function dealTurnCards(state, rng = null, hand = null) {
-  if (dealTestCards(state)) return;
+  if (state.boss?.fight) hand = drawBossHand(state.boss.fight, rng ?? state.rng);
+  else if (dealTestCards(state)) return;
 
   const { cards, hiddenIndexes } = hand ?? drawTurnHand(state, rng);
   state.currentCards = cards;
