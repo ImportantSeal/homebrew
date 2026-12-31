@@ -1,5 +1,6 @@
 import { gameData } from '../gameData.js';
 import { randomFromArray } from '../utils/random.js';
+import { testBossCharge } from '../dev/testCard.js';
 
 export const SUMMON_TARGET = 500;
 export const BOSS_HP = 45;
@@ -18,10 +19,11 @@ export function createBossState() {
   return { charge: 0, gain: 0, fight: null, wins: 0, escapes: 0 };
 }
 
-export function chargeBoss(state) {
+export function chargeBoss(state, multiplier = testBossCharge) {
   const boss = state.boss;
   if (!state.bossEnabled || boss.fight || boss.charge >= SUMMON_TARGET) return;
-  boss.gain = 1 + Math.floor(state.rng.nextFloat() * 10);
+  const speed = Number.isFinite(multiplier) && multiplier > 1 ? multiplier : 1;
+  boss.gain = (1 + Math.floor(state.rng.nextFloat() * 10)) * speed;
   boss.charge = Math.min(SUMMON_TARGET, boss.charge + boss.gain);
 }
 

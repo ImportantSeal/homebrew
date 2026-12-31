@@ -40,6 +40,17 @@ test('Boss Fight is opt-in, rolls 1–10 on picks and caps at 500 without anothe
   assert.equal(rolls.length, 0);
 });
 
+test('the dev charge multiplier fills the meter faster and ignores invalid values', () => {
+  const state = createInitialState();
+  state.bossEnabled = true;
+  state.rng = { nextFloat: () => 0.5 };
+  chargeBoss(state, 20);
+  assert.equal(state.boss.gain, 120);
+  assert.equal(state.boss.charge, 120);
+  for (const bad of [0, -5, NaN, undefined]) chargeBoss(state, bad);
+  assert.equal(state.boss.charge, 120 + 6 * 3 + 6);
+});
+
 test('fight hands offer Drink, Give and Power Up, even with an edited deck', () => {
   const state = encounter();
   state.lightsOut = true;
