@@ -55,7 +55,7 @@ export const testSubcard = null;
 export const testDrawTwist = null;
 
 // Multiplies how fast the Boss Fight meter fills.
-export const testBossCharge = 100;
+export const testBossCharge = 1;
 
 export const testCardHelpers = Object.freeze({
   ACTION_CODES,
