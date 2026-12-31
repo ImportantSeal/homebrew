@@ -1,6 +1,12 @@
+:root {
+  --boss-art: url('../images/krapula.svg?no-inline') center/contain no-repeat;
+  --boss-accent: #d7ef8a;
+  --boss-bar: linear-gradient(90deg, #5f8a2e, #9fcb48 65%, #e3f28c);
+}
+
 /* Summon meter and the shared combat board */
 .boss-meter:not([hidden]) {
-  --boss-color: #b9d86a;
+  --boss-color: var(--boss-idle-accent, #b9d86a);
   display: flex;
   align-items: center;
   gap: 0.65rem;
@@ -10,8 +16,8 @@
   padding: 0.4rem 0.8rem;
   border: 1px solid color-mix(in srgb, var(--boss-color) 45%, transparent);
   border-radius: 0.9rem;
-  background: linear-gradient(110deg, #26331f, #141a1d 55%);
-  color: #fff3e5;
+  background: var(--boss-surface, linear-gradient(110deg, #26331f, #141a1d 55%));
+  color: var(--boss-text, #fff3e5);
   font-size: 0.86rem;
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
@@ -21,8 +27,16 @@
   flex: none;
   width: 2rem;
   aspect-ratio: 160/148;
-  background: url('../images/krapula.svg?no-inline') center/contain no-repeat;
-  filter: grayscale(1) brightness(1.3);
+  filter: var(--boss-idle-filter, grayscale(1) brightness(1.3));
+}
+
+.boss-portrait::before,
+.modal--card-action[data-variant="boss"] .modal__header::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--boss-art);
+  filter: var(--boss-art-filter, none);
 }
 
 .boss-info {
@@ -71,7 +85,7 @@
 
 #boss-fill {
   height: 100%;
-  background: linear-gradient(90deg, #5f8a2e, var(--boss-color));
+  background: var(--boss-idle-bar, linear-gradient(90deg, #5f8a2e, var(--boss-color)));
 }
 
 #boss-move:not(:empty), #boss-modifiers:not(:empty) {
@@ -80,7 +94,7 @@
 
 #boss-move.is-due {
   font-weight: 800;
-  color: #ffba88;
+  color: var(--boss-warning, #ffba88);
 }
 
 .boss-fight :is(.left-panel, .effects-panel, #items-title, #items-board) {
@@ -88,14 +102,14 @@
 }
 
 .boss-fight .boss-meter {
-  --boss-color: #d7ef8a;
+  --boss-color: var(--boss-accent);
   gap: 1rem;
   width: min(100%, 40rem);
   padding: 0.9rem 1rem;
-  background:
+  background: var(--boss-surface,
     radial-gradient(ellipse at 10% 70%, #8fb34a40, transparent 60%),
-    linear-gradient(125deg, #2c3a1f, #1a1726);
-  box-shadow: inset 0 0 2rem #b9d86a12, 0 0.7rem 2rem #0b120630;
+    linear-gradient(125deg, #2c3a1f, #1a1726));
+  box-shadow: inset 0 0 2rem color-mix(in srgb, var(--boss-accent) 7%, transparent), 0 0.7rem 2rem #0b120630;
   font-size: 0.95rem;
 }
 
@@ -106,7 +120,7 @@
 .boss-fight .boss-portrait {
   position: relative;
   width: clamp(4.5rem, 11vh, 7rem);
-  filter: drop-shadow(0 0 0.65rem #b9e25a55);
+  filter: drop-shadow(0 0 0.65rem color-mix(in srgb, var(--boss-glow, var(--boss-accent)) 33%, transparent));
 }
 
 .boss-fight .boss-track {
@@ -115,7 +129,7 @@
 }
 
 .boss-fight #boss-fill {
-  background: linear-gradient(90deg, #5f8a2e, #9fcb48 65%, #e3f28c);
+  background: var(--boss-bar);
 }
 
 .boss-fight .boss-meter--low {
@@ -132,8 +146,8 @@
 }
 
 .boss-fight .card-container .card[data-kind="normal"] {
-  --front-bg: linear-gradient(145deg, #e6fff6, #72dfcd);
-  --front-text: #103641;
+  --front-bg: var(--boss-team-bg, linear-gradient(145deg, #e6fff6, #72dfcd));
+  --front-text: var(--boss-team-text, #103641);
   --badge: "Team";
 }
 
@@ -143,8 +157,8 @@
 
 .boss-fight .card-container .card.show-front .card__front[data-boss-action]::after {
   content: attr(data-boss-action);
-  background: #151328;
-  color: #ffe5a7;
+  background: var(--boss-label-bg, #151328);
+  color: var(--boss-label-text, #ffe5a7);
   font: 800 clamp(0.65rem, 1.1vw, 0.9rem) var(--font-display);
   height: 1.8rem;
   display: grid;
@@ -152,23 +166,22 @@
 }
 
 .modal--card-action[data-variant="boss"] {
-  --action-accent: #d7ef8a;
+  --action-accent: var(--boss-accent);
 }
 
 .modal--card-action[data-variant="boss"] .modal__panel {
-  border-color: #a6c95caa;
-  background: radial-gradient(ellipse at top left, #34461f, #18172a 70%);
-  color: #fff6ec;
-  --text: #fff6ec;
-  --muted: #d6e2c4;
+  border-color: color-mix(in srgb, var(--boss-accent) 60%, transparent);
+  background: var(--boss-surface, radial-gradient(ellipse at top left, #34461f, #18172a 70%));
+  color: var(--text);
+  --text: var(--boss-text, #fff6ec);
+  --muted: var(--boss-muted, #d6e2c4);
 }
 
 .modal--card-action[data-variant="boss"] .modal__header::before {
-  content: "";
+  height: auto;
   width: 3.2rem;
   aspect-ratio: 1;
   flex: none;
-  background: url('../images/krapula.svg?no-inline') center/contain no-repeat;
 }
 
 .modal--card-action[data-variant="boss"] .card-action__heading {
@@ -180,9 +193,9 @@
 }
 
 .history-entry[data-kind="boss"] {
-  --history-active-strip: linear-gradient(90deg, #6f9a34, #d7ef8a);
-  --history-active-border: #b9d86a77;
-  --history-active-glow: #9fcb4833;
+  --history-active-strip: var(--boss-bar);
+  --history-active-border: color-mix(in srgb, var(--boss-accent) 47%, transparent);
+  --history-active-glow: color-mix(in srgb, var(--boss-accent) 20%, transparent);
 }
 
 @media (min-width: 901px) {
@@ -243,5 +256,5 @@
 /* A slow, queasy sway: Krapula can barely stay upright. */
 @keyframes krapula-sway {
   from { transform: rotate(-4deg) translateX(-2px); }
-  to { transform: rotate(4deg) translate(2px, 3px) scale(1.03, 0.97); filter: drop-shadow(0 0 1rem #b9e25a88); }
+  to { transform: rotate(4deg) translate(2px, 3px) scale(1.03, 0.97); filter: drop-shadow(0 0 1rem color-mix(in srgb, var(--boss-glow, var(--boss-accent)) 53%, transparent)); }
 }

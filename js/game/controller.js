@@ -399,6 +399,15 @@ function getNextActionNotification(penaltyDraw = null) {
     };
   }
 
+  const player = currentPlayer();
+  if (player?.dittoExtraTurn && !state.boss?.fight && !state.dittoActive.some(Boolean)) {
+    return {
+      meta: 'Ditto · Hijacked Turn',
+      message: `${player.name}, play one card. You get a bonus turn after this one.`,
+      variant: 'ditto'
+    };
+  }
+
   return null;
 }
 
@@ -809,7 +818,7 @@ function nextPlayer() {
   const repeat = p.dittoExtraTurn ? 'dittoExtraTurn' : p.extraLife ? 'extraLife' : null;
   if (repeat) {
     const message = repeat === 'dittoExtraTurn'
-      ? `${p.name} hijacked this turn with Ditto and draws again.`
+      ? `${p.name} takes their Ditto bonus turn.`
       : `${p.name} uses Extra Life to keep their turn.`;
     const nextExtraTurn = state.pendingExtraTurns[0];
     delete p[repeat];

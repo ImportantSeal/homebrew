@@ -523,7 +523,7 @@ export function renderStatusEffects(state, options = {}) {
     if (p.dittoExtraTurn) {
       addChip(
         row,
-        "\u{1F501} Hijacked Turn (draws twice)",
+        "\u{1F501} Hijacked Turn (+1 turn)",
         onRemoveStatus ? () => onRemoveStatus({ playerIndex: idx, key: "dittoExtraTurn", label: "Hijacked Turn" }) : null
       );
       hasForPlayer = true;

@@ -296,12 +296,18 @@ function runDittoHijack(state, log, applyDrinkEvent) {
 
   const hijacker = state.players[hijackerIndex];
   hijacker.dittoExtraTurn = true;
-  const message = `Hijacked Turn! Ditto steals your turn. ${hijacker.name} draws twice in a row.`;
+  const setup = `Ditto replaced ${nameAt(state, playerIndex)}’s card. ${hijacker.name} gets an extra turn.`;
+  const message = `Hijacked Turn! ${setup} Play one card per turn.`;
   logDitto(log, message);
   return {
     message,
-    setup: `Hijacked Turn! Ditto steals ${nameAt(state, playerIndex)}'s turn.`,
-    outcomes: [{ who: hijacker.name, text: 'Draws twice in a row' }]
+    title: 'Hijacked Turn',
+    variant: 'ditto-hijack',
+    setup,
+    outcomes: [
+      { condition: 'Regular turn', text: `${hijacker.name} picks one card and follows its instructions.` },
+      { condition: 'Bonus turn', text: `${hijacker.name} picks again from a fresh hand.` }
+    ]
   };
 }
 
@@ -390,10 +396,10 @@ export function activateDitto(state, cardElement, cardIndex, log, sourceCard = n
 }
 
 /** Ditto result: the plain-text message plus the same content as a structured popup card. */
-function dittoResult({ message, setup, outcomes, note, duration }) {
+function dittoResult({ message, setup, outcomes, note, duration, title = 'Ditto Effect', variant = 'ditto' }) {
   const card = { setup, outcomes, note, duration };
   Object.keys(card).forEach(key => card[key] == null && delete card[key]);
-  return { title: "Ditto Effect", message, card };
+  return { title, message, card, variant };
 }
 
 /**

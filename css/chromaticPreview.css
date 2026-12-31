@@ -21,7 +21,60 @@ html[data-theme="chromatic-preview"] {
   --preview-gold: #ffd25e;
   --preview-frost: linear-gradient(155deg, rgba(213, 192, 255, 0.12), rgba(213, 192, 255, 0.025));
   --preview-blur: none;
+  --boss-art-filter: hue-rotate(190deg) saturate(1.6);
+  --boss-glow: transparent;
+  --boss-idle-filter: none;
+  --boss-accent: var(--accent);
+  --boss-idle-accent: var(--accent2);
+  --boss-text: var(--text);
+  --boss-muted: var(--muted);
+  --boss-warning: var(--accent3);
+  --boss-surface: var(--panel-strong);
+  --boss-bar: var(--accent);
+  --boss-idle-bar: var(--accent2);
+  --boss-label-bg: var(--preview-ink);
+  --boss-label-text: var(--accent);
+  --boss-team-text: var(--preview-ink);
   scrollbar-color: var(--accent2) var(--panel-strong);
+}
+
+[data-theme="chromatic-preview"] .boss-meter:not([hidden]) {
+  border-color: var(--panel-border);
+  border-radius: 0.65rem;
+  box-shadow: none;
+}
+
+[data-theme="chromatic-preview"] .boss-meter.boss-meter--low {
+  --boss-color: var(--boss-warning);
+  --boss-bar: var(--boss-warning);
+  border-color: var(--boss-warning);
+}
+
+[data-theme="chromatic-preview"] .boss-track {
+  background: #46386b;
+  border-radius: 0.2rem;
+}
+
+[data-theme="chromatic-preview"] .boss-track::after {
+  content: none;
+}
+
+[data-theme="chromatic-preview"] .boss-fight .boss-track {
+  height: clamp(0.45rem, 1.4vw, 0.625rem);
+}
+
+[data-theme="chromatic-preview"] #boss-name {
+  letter-spacing: 0.025em;
+}
+
+[data-theme="chromatic-preview"] #boss-value {
+  color: var(--boss-color);
+  font-weight: 900;
+}
+
+[data-theme="chromatic-preview"] :is(#boss-turn, #boss-modifiers) {
+  color: var(--muted);
+  font-weight: 600;
 }
 
 [data-theme="chromatic-preview"] body {
@@ -672,7 +725,8 @@ html[data-theme="chromatic-preview"] {
 /* Card kinds set a tone. The shared finish also covers new kinds with the default tone. */
 [data-theme="chromatic-preview"] :is(.card, .penalty-deck) {
   --preview-card-tone: var(--card-face);
-  --front-bg:
+  --front-bg: var(--preview-card-bg);
+  --preview-card-bg:
     linear-gradient(155deg, rgba(255, 255, 255, 0.46), transparent 62%),
     linear-gradient(145deg, transparent 68%, rgba(37, 20, 71, 0.09) 68% 76%, rgba(37, 20, 71, 0.15) 76%),
     var(--preview-card-tone);
@@ -680,6 +734,11 @@ html[data-theme="chromatic-preview"] {
   --badge-bg: var(--preview-ink);
   --badge-fg: var(--text);
   --hover-ring: var(--preview-card-tone);
+}
+
+[data-theme="chromatic-preview"] .boss-fight .card[data-kind="normal"] {
+  --preview-card-tone: var(--accent);
+  --boss-team-bg: var(--preview-card-bg);
 }
 
 [data-theme="chromatic-preview"] .card[data-kind="drink"] {

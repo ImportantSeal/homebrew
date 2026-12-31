@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createInitialState, resetStateForNewGame } from '../js/state.js';
 import {
-  BOSS_HP, BOSS_TURNS, SUMMON_TARGET, beginBossFight, bossCardPlay,
-  chargeBoss, endBossFight, playBossCard, rollStrikes
+  BOSS_TURNS, SUMMON_TARGET, beginBossFight, bossCardPlay,
+  chargeBoss, endBossFight, playBossCard
 } from '../js/logic/bossFight.js';
 import { dealTurnCards } from '../js/logic/deck.js';
 import { createSeededRng } from '../js/utils/rng.js';
@@ -18,24 +18,24 @@ function encounter(seed = 42) {
   return state;
 }
 
-test('Boss Fight is opt-in, rolls 1–10 on picks and caps at 500 without another roll', () => {
+test('Boss Fight is opt-in, rolls 1–10 on picks and caps at the summon target without another roll', () => {
   const state = createInitialState();
   const rolls = [0, 0.99999, 0.5];
   state.rng = { nextFloat: () => rolls.shift() };
   assert.equal(state.bossEnabled, false);
-  chargeBoss(state);
+  chargeBoss(state, 1);
   assert.equal(state.boss.charge, 0);
   assert.equal(rolls.length, 3);
   state.bossEnabled = true;
-  chargeBoss(state);
+  chargeBoss(state, 1);
   assert.equal(state.boss.charge, 1);
-  chargeBoss(state);
+  chargeBoss(state, 1);
   assert.equal(state.boss.charge, 11);
-  state.boss.charge = 499;
+  state.boss.charge = SUMMON_TARGET - 1;
   assert.equal(beginBossFight(state), false);
-  chargeBoss(state);
-  chargeBoss(state);
-  assert.equal(state.boss.charge, 500);
+  chargeBoss(state, 1);
+  chargeBoss(state, 1);
+  assert.equal(state.boss.charge, SUMMON_TARGET);
   assert.equal(state.boss.gain, 6);
   assert.equal(rolls.length, 0);
 });
@@ -47,8 +47,32 @@ test('the dev charge multiplier fills the meter faster and ignores invalid value
   chargeBoss(state, 20);
   assert.equal(state.boss.gain, 120);
   assert.equal(state.boss.charge, 120);
-  for (const bad of [0, -5, NaN, undefined]) chargeBoss(state, bad);
+  for (const bad of [0, -5, NaN, null]) chargeBoss(state, bad);
   assert.equal(state.boss.charge, 120 + 6 * 3 + 6);
+});
+
+test('HP and Drink cards scale together and stay fixed after summoning', () => {
+  for (const [size, hp, limit] of [[2, 26, 3], [3, 36, 4], [4, 46, 6], [6, 50, 6]]) {
+    const state = createInitialState();
+    state.players = Array.from({ length: size }, (_, i) => ({ name: String(i) }));
+    state.bossEnabled = true;
+    state.boss.charge = SUMMON_TARGET;
+    state.rng = createSeededRng(42);
+    beginBossFight(state);
+    const fight = state.boss.fight;
+    assert.equal(fight.hp, hp);
+    assert.equal(fight.maxHP, hp);
+    state.players.push({ name: 'Late arrival' });
+    fight.powered = true;
+    const amounts = new Set();
+    for (let i = 0; i < 100; i++) {
+      dealTurnCards(state);
+      for (const card of state.currentCards) {
+        if (card.drink) amounts.add(card.drink.amount);
+      }
+    }
+    assert.equal(Math.max(...amounts), limit);
+  }
 });
 
 test('fight hands offer Drink, Give and Power Up, even with an edited deck', () => {
@@ -67,8 +91,31 @@ test('fight hands offer Drink, Give and Power Up, even with an edited deck', () 
     assert.deepEqual(state.revealed, [true, true, true]);
     // No Power Up while one is active or on the last turn.
     if (fight.powered || turn === BOSS_TURNS) assert.ok(Boolean(third.drink) !== Boolean(third.give));
-    else assert.equal(third.powerUp, true);
+    assert.equal(new Set(state.currentCards.map(card => card.id ?? card.name)).size, 3);
   }
+});
+
+test('third card varies and Power Up skips two turns after use', () => {
+  const state = encounter();
+  const fight = state.boss.fight;
+  function third(roll) {
+    dealTurnCards(state, { nextFloat: () => roll });
+    return state.currentCards[2];
+  }
+  assert.equal(third(0.29).drink.scope, 'all');
+  assert.equal(third(0.5).powerUp, undefined);
+  const power = third(0.75);
+  assert.ok(power.powerUp);
+  playBossCard(fight, power, 'A', 3);
+  fight.turn++;
+  assert.ok(!third(0.9).powerUp);
+  playBossCard(fight, third(0.1), 'B', 3);
+  fight.turn++;
+  assert.ok(!third(0.9).powerUp);
+  fight.turn++;
+  assert.ok(third(0.9).powerUp);
+  fight.turn = BOSS_TURNS;
+  assert.ok(!third(0.9).powerUp);
 });
 
 test('every drink taken or given is 1 damage, and Power Up doubles only the next hit', () => {
@@ -79,56 +126,23 @@ test('every drink taken or given is 1 damage, and Power Up doubles only the next
   assert.equal(bossCardPlay(fight, drink).damage, 3);
   assert.equal(bossCardPlay(fight, give).damage, 2);
   playBossCard(fight, drink, 'A');
-  assert.equal(fight.hp, BOSS_HP - 3);
+  assert.equal(fight.hp, fight.maxHP - 3);
 
   fight.turn = 2;
-  dealTurnCards(state);
+  dealTurnCards(state, { nextFloat: () => 0.9 });
   const power = playBossCard(fight, state.currentCards[2], 'B');
   assert.equal(power.play.damage, 0);
-  assert.equal(fight.hp, BOSS_HP - 3);
+  assert.equal(fight.hp, fight.maxHP - 3);
   assert.equal(fight.lastPlay, 'B powered up! Next hit ×2.');
 
   assert.equal(bossCardPlay(fight, give).damage, 4);
   playBossCard(fight, give, 'C');
-  assert.equal(fight.hp, BOSS_HP - 7);
+  assert.equal(fight.hp, fight.maxHP - 7);
   assert.equal(fight.lastPlay, 'C hit Krapula for 4 (×2)!');
   playBossCard(fight, give, 'A');
-  assert.equal(fight.hp, BOSS_HP - 9);
+  assert.equal(fight.hp, fight.maxHP - 9);
 });
 
-test('Krapula strikes 1–5 turns apart before the last turn, for 1–4 drinks to one player or everyone', () => {
-  // Each strike rolls its gap, target and drinks. Turns 1, 6, 9 and 14, then past the end.
-  const rolls = [0, 0.2, 0, 0.99, 0.7, 0.99, 0.5, 0.4, 0.5, 0.9, 0.9, 0.3, 0.99];
-  const state = encounter();
-  state.boss.fight = null;
-  state.rng = { nextFloat: () => rolls.shift() };
-  beginBossFight(state);
-  const fight = state.boss.fight;
-  assert.equal(rolls.length, 0);
-  assert.deepEqual(fight.strikes, [
-    { turn: 1, target: 'one', drinks: 1 }, { turn: 6, target: 'all', drinks: 4 },
-    { turn: 9, target: 'one', drinks: 3 }, { turn: 14, target: 'all', drinks: 2 }
-  ]);
-  const card = state.normalDeck.find(c => c.id === 'drink_1');
-  fight.turn = 6;
-  assert.deepEqual(playBossCard(fight, card, 'A').strike, { turn: 6, target: 'all', drinks: 4 });
-  fight.turn = 7;
-  assert.equal(playBossCard(fight, card, 'A').strike, null);
-  fight.turn = 9;
-  fight.hp = 1;
-  assert.equal(playBossCard(fight, card, 'A').strike, null);
-
-  for (let seed = 1; seed <= 50; seed++) {
-    const strikes = rollStrikes(createSeededRng(seed));
-    assert.ok(strikes.every(({ drinks }) => drinks >= 1 && drinks <= 4));
-    const turns = strikes.map(strike => strike.turn);
-    turns.forEach((turn, i) => {
-      const gap = turn - (turns[i - 1] ?? 0);
-      assert.ok(gap >= 1 && gap <= 5 && turn < BOSS_TURNS);
-    });
-    assert.ok(BOSS_TURNS - (turns.at(-1) ?? 0) <= 5);
-  }
-});
 
 test('a kill or the last turn ends the fight, and either result resets the meter', () => {
   for (const [turn, hp] of [[2, 1], [BOSS_TURNS, 1], [BOSS_TURNS, 3]]) {

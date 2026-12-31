@@ -270,7 +270,7 @@ export function createCardHandlers({
             ...dittoInfo.card,
             outcomes: [...(dittoInfo.card.outcomes || []), ...dittoNotes]
           };
-          openActionScreen(dittoInfo.title || "Ditto", dittoMessage, { variant: "ditto", card });
+          openActionScreen(dittoInfo.title || "Ditto", dittoMessage, { variant: dittoInfo.variant || "ditto", card });
         }
 
         state.dittoActive[index] = false;

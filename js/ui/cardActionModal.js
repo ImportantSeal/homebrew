@@ -24,9 +24,9 @@ let actionButtonUnbinds = [];
 let countdownInterval = null;
 let dismissible = true;
 const deferredDialogs = [];
-const VALID_VARIANTS = new Set(['normal', 'ditto', 'penalty', 'choice', 'savior', 'boss']);
+const VALID_VARIANTS = new Set(['normal', 'ditto', 'ditto-hijack', 'penalty', 'choice', 'savior', 'boss']);
 const VALID_ACTION_VARIANTS = new Set(['primary', 'secondary', 'danger']);
-const VARIANT_CATEGORIES = { ditto: 'Ditto', penalty: 'Penalty', savior: 'Savior' };
+const VARIANT_CATEGORIES = { ditto: 'Ditto', 'ditto-hijack': 'Ditto', penalty: 'Penalty', savior: 'Savior' };
 
 function escapeRegExp(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

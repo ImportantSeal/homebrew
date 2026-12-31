@@ -392,8 +392,47 @@
   --action-give: #99dbb3;
 }
 
-.modal--card-action[data-variant="ditto"] {
+.modal--card-action[data-variant|="ditto"] {
   --action-accent: var(--accent2);
+}
+
+.modal--card-action[data-variant="ditto-hijack"] .modal__header::before {
+  content: "";
+  flex: 0 0 3rem;
+  aspect-ratio: 1;
+  border-radius: 0.75rem;
+  background: url('../images/ditto.png') center / cover;
+}
+
+.modal--card-action[data-variant="ditto-hijack"] .card-action__outcomes {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.modal--card-action[data-variant="ditto-hijack"] .card-action__outcome:has(dt:not(:empty)) {
+  grid-template-columns: 1fr;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-left: 0.25rem solid var(--action-accent);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--action-accent) 10%, transparent);
+}
+
+.modal--card-action[data-variant="ditto-hijack"] .card-action__outcome:nth-child(2) {
+  --action-accent: var(--accent);
+}
+
+.modal--card-action[data-variant="ditto-hijack"] dt {
+  color: var(--action-accent);
+  font: 900 0.85rem var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.modal--card-action[data-variant="ditto-hijack"] .card-action__outcome-chip {
+  justify-self: start;
+  text-align: left;
 }
 
 .modal--card-action[data-variant="penalty"] {
