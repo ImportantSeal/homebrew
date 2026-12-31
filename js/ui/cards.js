@@ -317,7 +317,8 @@ export function computeKind(state, cardData) {
  * - once revealed, set to actual computed kind
  */
 export function setCardKind(state, cardEl, cardData, isHidden) {
-  const kind = isHidden ? 'normal' : computeKind(state, cardData);
+  const bossSpecial = state.boss?.fight && (cardData?.special || cardData?.powerUp);
+  const kind = isHidden ? 'normal' : bossSpecial ? 'special' : computeKind(state, cardData);
   cardEl.dataset.kind = kind;
   if (!isHidden && cardData?.custom && cardData.tint) cardEl.dataset.tint = cardData.tint;
   else delete cardEl.dataset.tint;

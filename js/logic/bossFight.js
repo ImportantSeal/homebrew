@@ -14,6 +14,23 @@ const drinks = gameData.normalDeck.filter(c => c.drink?.scope === 'self' && Numb
 const gives = gameData.normalDeck.filter(c => c.give && !c.drink);
 const powerUp = { name: 'Power Up', type: 'plain', powerUp: true };
 const everybody = gameData.normalDeck.find(card => card.id === 'everyone_drink_1');
+const risk = { type: 'plain', name: 'Risk It', special: 'risk', hint: '50% · 6 or 0 dmg' };
+const water = { type: 'plain', name: 'Water', special: 'water', hint: '2 damage' };
+const coffee = { type: 'plain', name: 'Coffee', special: 'coffee', hint: 'Play twice' };
+const food = { type: 'plain', name: 'Greasy Food', special: 'food', hint: '+2 · next 2 hits' };
+
+const weaknesses = [
+  { name: 'Dehydrated', type: 'Drink', effect: '×2' },
+  { name: 'Social Anxiety', type: 'Give', effect: '×2' },
+  { name: 'Misery Loves Company', type: 'Everybody Drinks', effect: '+2' }
+];
+
+// Each weakness appears once, on turns 4–5, 8–9 and 12–13.
+export function bossWeakness(fight) {
+  const phase = Math.floor(fight.turn / 4) - 1;
+  if (phase < 0 || fight.turn % 4 > 1) return null;
+  return weaknesses[(fight.firstWeakness + phase) % weaknesses.length];
+}
 
 export function createBossState() {
   return { charge: 0, gain: 0, fight: null, wins: 0, escapes: 0 };
@@ -34,8 +51,8 @@ export function beginBossFight(state) {
   // Scale the hand with HP so smaller tables still get a full rotation.
   // Freeze both at summon time, even if the roster changes mid-fight.
   const size = Math.max(2, state.players.length);
-  // Offset roughly one combo per fight, with a smaller adjustment for pairs.
-  const maxHP = Math.min(50, 6 + size * 10) + (size === 2 ? 1 : 2);
+  // Allow for bonus damage from weaknesses and combos while keeping pairs lighter.
+  const maxHP = size === 2 ? 32 : Math.min(57, 13 + size * 10);
   boss.fight = {
     maxHP,
     hp: maxHP,
@@ -44,6 +61,10 @@ export function beginBossFight(state) {
     resumePlayer: state.players[state.currentPlayerIndex].name,
     powered: false,
     nextPowerTurn: 1,
+    firstWeakness: Math.floor(state.rng.nextFloat() * weaknesses.length),
+    foodHits: 0,
+    coffeeUsed: false,
+    bonusPick: false,
     combo: [],
     lastPlay: ''
   };
@@ -59,40 +80,59 @@ export function drawBossHand(fight, rng) {
   let third;
   if (canPower && roll >= 0.75) third = powerUp;
   else if (roll < 0.3) third = everybody;
+  else if (roll < 0.42) third = risk;
+  else if (roll < 0.54) third = water;
+  else if (roll < 0.63 && !fight.coffeeUsed) third = coffee;
+  else if (roll >= 0.63 && roll < 0.75 && !fight.foodHits && fight.turn <= BOSS_TURNS - 2) third = food;
   else third = randomFromArray([...attacks, ...gives].filter(c => c !== drink && c !== give), rng);
   return { cards: [drink, give, third], hiddenIndexes: [] };
 }
 
 export function bossCardPlay(fight, card, playerCount) {
   if (card.powerUp) return { powerUp: true, drink: 0, give: 0, damage: 0, doubled: false };
+  if (card.special) return { special: card.special, drink: 0, give: 0, damage: card.special === 'water' ? 2 : 0 };
   const drink = card.drink?.amount ?? 0;
   const give = card.give?.amount ?? 0;
   const all = card.drink?.scope === 'all';
   const baseDamage = drink * (all ? playerCount : 1) + give;
-  const doubled = Boolean(fight.powered);
   const type = all ? 'Everybody Drinks' : give ? 'Give' : 'Drink';
+  const weak = bossWeakness(fight)?.type === type;
+  const doubled = fight.powered || (weak && !all);
   const chain = fight.combo.includes(type) ? [type] : [...fight.combo, type];
   const bonus = chain.length === COMBO_TYPES.length ? COMBO_BONUS : 0;
-  const damage = baseDamage * (doubled ? 2 : 1) + bonus;
-  return { powerUp: false, drink, give, all, damage, doubled, bonus, nextCombo: bonus ? [] : chain };
+  const damage = baseDamage * (doubled ? 2 : 1) + bonus + (weak && all ? 2 : 0) + (fight.foodHits ? 2 : 0);
+  return { powerUp: false, drink, give, all, damage, doubled, weak, bonus, nextCombo: bonus ? [] : chain };
 }
 
-export function playBossCard(fight, card, player, playerCount) {
+export function playBossCard(fight, card, player, playerCount, rng) {
   const play = bossCardPlay(fight, card, playerCount);
-  if (play.powerUp) {
+  // Coffee deals two hands for the same player. Only the second spends the turn.
+  const keepTurn = fight.bonusPick || play.special === 'coffee';
+  fight.bonusPick = play.special === 'coffee';
+  if (play.special === 'coffee') {
+    fight.coffeeUsed = true;
+    fight.lastPlay = `${player} used Coffee! Play two hands this turn.`;
+  } else if (play.special === 'food') {
+    fight.foodHits = 2;
+    fight.lastPlay = `${player} used Greasy Food! +2 on the next two team attacks.`;
+  } else if (play.special) {
+    if (play.special === 'risk') play.damage = rng.nextFloat() < 0.5 ? 6 : 0;
+    fight.lastPlay = `${player} used ${card.name}: ${play.damage} damage!`;
+  } else if (play.powerUp) {
     fight.powered = true;
     fight.nextPowerTurn = fight.turn + 3;
     fight.lastPlay = `${player} powered up! Next hit ×2.`;
   } else {
-    fight.hp = Math.max(0, fight.hp - play.damage);
+    if (fight.foodHits) fight.foodHits--;
     fight.combo = play.nextCombo;
     fight.powered = false;
     const attacker = play.all ? `Everybody drinks ${play.drink} · Team` : player;
-    const detail = play.bonus ? ` (includes +${play.bonus} combo)` : play.doubled ? ' (×2)' : '';
+    const detail = play.bonus ? ` (includes +${play.bonus} combo)` : play.weak ? ' (weakness)' : play.doubled ? ' (×2)' : '';
     fight.lastPlay = `${attacker} hit Krapula for ${play.damage}${detail}!`;
   }
-  const finished = fight.hp === 0 || fight.turn === BOSS_TURNS;
-  return { play, finished };
+  fight.hp = Math.max(0, fight.hp - play.damage);
+  const finished = fight.hp === 0 || (!keepTurn && fight.turn === BOSS_TURNS);
+  return { play, finished, keepTurn };
 }
 
 export function endBossFight(state) {

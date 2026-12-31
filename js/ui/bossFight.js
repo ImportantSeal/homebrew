@@ -1,5 +1,5 @@
 import {
-  BOSS_TURNS, FAIL_SHOTS, SUMMON_TARGET, COMBO_TYPES, COMBO_BONUS, bossCardPlay
+  BOSS_TURNS, FAIL_SHOTS, SUMMON_TARGET, COMBO_TYPES, COMBO_BONUS, bossCardPlay, bossWeakness
 } from '../logic/bossFight.js';
 import { restartClassAnimation } from '../utils/restartClassAnimation.js';
 
@@ -31,6 +31,12 @@ export function renderBoss(state) {
   const value = document.getElementById('boss-value');
   const move = document.getElementById('boss-move');
   const modifiers = document.getElementById('boss-modifiers');
+  const weakness = document.getElementById('boss-weakness');
+  const weak = active && bossWeakness(fight);
+  weakness.hidden = !weak;
+  weakness.textContent = weak
+    ? `${weak.name} · ${weak.type} ${weak.effect} · ${fight.turn % 4 === 0 ? '2 turns' : 'This turn'}`
+    : '';
   const progress = active ? fight.hp / fight.maxHP : charge / SUMMON_TARGET;
   document.getElementById('boss-fill').style.width = `${100 * progress}%`;
   meter.classList.toggle('boss-meter--low', active && progress <= 0.25);
@@ -64,14 +70,21 @@ export function renderBoss(state) {
     ? `${missing[0]} completes the combo (+${COMBO_BONUS}).`
     : `Use all three types for +${COMBO_BONUS} damage.`;
   modifiers.classList.toggle('is-due', left === 1);
-  modifiers.textContent = (fight.powered ? 'Base damage ×2. ' : '') +
-    (left === 1 ? `Beat Krapula or everyone drinks ${FAIL_SHOTS} shots.` : hint);
+  const effects = [];
+  if (fight.bonusPick) effects.push('Coffee: 2 picks');
+  if (fight.powered) effects.push('Power Up ×2');
+  if (fight.foodHits) effects.push(`Greasy Food +2 (${fight.foodHits} left)`);
+  if (left === 1) effects.push(`Beat Krapula or everyone drinks ${FAIL_SHOTS} shots.`);
+  else if (!effects.length || missing.length === 1) effects.push(hint);
+  modifiers.textContent = effects.join(' · ');
 }
 
 export function bossCardDisplay(fight, card, playerCount) {
+  if (card.special) return { label: card.name, hint: card.hint };
   const play = bossCardPlay(fight, card, playerCount);
   if (play.powerUp) return { label: 'Power Up', hint: 'Next hit ×2' };
   const label = play.all ? `Everybody drinks ${play.drink}` : play.drink ? `Drink ${play.drink}` : `Give ${play.give}`;
   if (play.bonus) return { label, hint: `Combo · ${play.damage} damage` };
+  if (play.weak) return { label, hint: `Weak · ${play.damage} damage` };
   return { label, hint: `${play.damage} damage${play.doubled ? ' (×2)' : ''}` };
 }

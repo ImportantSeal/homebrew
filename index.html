@@ -421,6 +421,7 @@
               <span id="boss-value"></span>
             </div>
             <div class="boss-track" aria-hidden="true"><div id="boss-fill"></div></div>
+            <p id="boss-weakness" hidden></p>
             <p id="boss-move"></p>
             <p id="boss-modifiers"></p>
           </div>
@@ -763,11 +764,15 @@
         <h3>Boss Fight (optional)</h3>
         <ul>
           <li>Turn it on in Settings or Tools. The boss meter fills as you play. When it is full, Krapula (tomorrow&rsquo;s hangover) shows up early.</li>
-          <li>Beat Krapula together in 15 turns. HP scales with group size (27–52 HP). Smaller groups also get smaller Drink cards.</li>
+          <li>Beat Krapula together in 15 turns. HP scales with group size (32–57 HP). Smaller groups also get smaller Drink cards.</li>
           <li>Pick a card: drink or give. Every drink = 1 damage to Krapula.</li>
           <li>The third card varies. Everybody Drinks means 1 each and 1 damage per player.</li>
           <li>Team combo: use Drink, Give and Everybody Drinks in any order across turns for +2 damage. A repeat starts a new combo with that card. A completed combo resets.</li>
-          <li>Power Up has a 25% chance when available. It keeps the combo and doubles only the next hit’s base damage. It cannot appear on the next two turns or the final turn.</li>
+          <li>Weaknesses last two turns each. Dehydrated doubles Drink, Social Anxiety doubles Give, and Misery Loves Company adds 2 damage to Everybody Drinks.</li>
+          <li>Power Up doubles the next regular attack’s base damage. Two multipliers never stack. It cannot appear on the next two turns after use or the final turn.</li>
+          <li>Special cards preserve your combo and attack bonuses. They cost no drinks.</li>
+          <li>Risk It has a 50% chance of 6 damage and otherwise misses. Water always deals 2 damage.</li>
+          <li>Coffee lets the same player play two fresh hands this turn, once per fight. Greasy Food adds 2 damage to each of the next two regular attacks.</li>
           <li>Krapula still here after 15 turns? Everyone drinks 2 shots.</li>
           <li>After the fight, the normal game goes on.</li>
         </ul>

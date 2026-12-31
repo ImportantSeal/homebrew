@@ -52,7 +52,7 @@ test('the dev charge multiplier fills the meter faster and ignores invalid value
 });
 
 test('HP and Drink cards scale together and stay fixed after summoning', () => {
-  for (const [size, hp, limit] of [[2, 27, 3], [3, 38, 4], [4, 48, 6], [6, 52, 6]]) {
+  for (const [size, hp, limit] of [[2, 32, 3], [3, 43, 4], [4, 53, 6], [6, 57, 6]]) {
     const state = createInitialState();
     state.players = Array.from({ length: size }, (_, i) => ({ name: String(i) }));
     state.bossEnabled = true;
@@ -90,7 +90,7 @@ test('fight hands offer Drink, Give and Power Up, even with an edited deck', () 
     assert.ok(give.give.amount >= 1 && give.give.amount <= 3 && !give.drink);
     assert.deepEqual(state.revealed, [true, true, true]);
     // No Power Up while one is active or on the last turn.
-    if (fight.powered || turn === BOSS_TURNS) assert.ok(Boolean(third.drink) !== Boolean(third.give));
+    if (fight.powered || turn === BOSS_TURNS) assert.ok(!third.powerUp);
     assert.equal(new Set(state.currentCards.map(card => card.id ?? card.name)).size, 3);
   }
 });
@@ -116,6 +116,47 @@ test('third card varies and Power Up skips two turns after use', () => {
   assert.ok(third(0.9).powerUp);
   fight.turn = BOSS_TURNS;
   assert.ok(!third(0.9).powerUp);
+});
+
+test('weakness windows boost only the matching type and never quadruple damage', () => {
+  const state = encounter();
+  const fight = state.boss.fight;
+  fight.firstWeakness = 0;
+  const damage = id => bossCardPlay(fight, state.normalDeck.find(c => c.id === id), 3).damage;
+  for (let turn = 1; turn <= BOSS_TURNS; turn++) {
+    fight.turn = turn;
+    assert.equal(damage('drink_3'), [4, 5].includes(turn) ? 6 : 3);
+    assert.equal(damage('give_2'), [8, 9].includes(turn) ? 4 : 2);
+    assert.equal(damage('everyone_drink_1'), [12, 13].includes(turn) ? 5 : 3);
+  }
+  fight.turn = 4;
+  fight.powered = true;
+  assert.equal(damage('drink_3'), 6);
+});
+
+test('specials preserve combo and attack bonuses, food lasts two attacks and Risk It is 50/50', () => {
+  const state = encounter();
+  const fight = state.boss.fight;
+  function third(roll) {
+    dealTurnCards(state, { nextFloat: () => roll });
+    return state.currentCards[2];
+  }
+  const hit = (card, roll) => playBossCard(fight, card, 'A', 3, { nextFloat: () => roll }).play;
+  const drink = state.normalDeck.find(c => c.id === 'drink_1');
+  hit(drink);
+  hit(third(0.8));
+  hit(third(0.7));
+  assert.equal(fight.foodHits, 2);
+  assert.notEqual(third(0.7).special, 'food');
+  assert.equal(hit(third(0.35), 0.499).damage, 6);
+  assert.equal(hit(third(0.35), 0.5).damage, 0);
+  assert.equal(hit(third(0.45)).damage, 2);
+  assert.deepEqual(fight.combo, ['Drink']);
+  assert.equal(hit(drink).damage, 4);
+  assert.equal(hit(drink).damage, 3);
+  assert.equal(hit(drink).damage, 1);
+  fight.turn = BOSS_TURNS - 1;
+  assert.notEqual(third(0.7).special, 'food');
 });
 
 test('all six combo orders pay once, a repeat restarts, and Power Up doubles only base damage', () => {

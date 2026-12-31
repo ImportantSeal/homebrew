@@ -30,6 +30,7 @@ async function setup(t) {
   const game = add('div', 'game-container');
   add('div', 'next-action-notification', game);
   const meter = add('div', 'boss-meter', game);
+  add('p', 'boss-weakness', meter);
   for (const id of ['name', 'turn', 'value', 'move', 'modifiers', 'fill', 'last-play']) {
     add('div', 'boss-' + id, meter);
   }
@@ -152,6 +153,46 @@ test('Everybody Drinks doubles only damage and only charges each player once', a
   assert.ok(!state.currentCards[2].powerUp);
 });
 
+test('Coffee grants two hands, Risk It replays on undo and Water costs no drinks', async t => {
+  const { dom, state, pick, cards, rolls, undo } = await setup(t);
+  state.boss.charge = SUMMON_TARGET - 1;
+  pick('drink_2');
+  closeCardActionModal();
+  const deal = third => rolls.push(0.1, 0.1, third);
+  deal(0.56);
+  dom.click(cards[0]);
+  const hp = state.boss.fight.hp;
+  const before = state.stats.players.map(p => p.drinksTaken);
+  assert.equal(cards[2].getAttribute('aria-label'), 'Coffee, Play twice');
+  assert.equal(cards[2].dataset.kind, 'special');
+  deal(0.35);
+  dom.click(cards[2]);
+  assert.equal(state.currentPlayerIndex, 2);
+  assert.equal(state.boss.fight.turn, 2);
+  assert.equal(cards[2].getAttribute('aria-label'), 'Risk It, 50% · 6 or 0 dmg');
+  rolls.push(0.3);
+  deal(0.45);
+  dom.click(cards[2]);
+  assert.equal(state.boss.fight.hp, hp - 6);
+  dom.click(undo);
+  assert.ok(state.boss.fight.bonusPick);
+  dom.document.activeElement?.blur();
+  dom.click(cards[2]);
+  assert.equal(state.boss.fight.hp, hp - 6);
+  assert.equal(state.currentPlayerIndex, 2);
+  assert.equal(state.boss.fight.turn, 2);
+  assert.equal(cards[2].getAttribute('aria-label'), 'Water, 2 damage');
+  deal(0.56);
+  dom.click(cards[2]);
+  assert.notEqual(state.currentCards[2].special, 'coffee');
+  assert.equal(state.boss.fight.hp, hp - 8);
+  assert.equal(state.currentPlayerIndex, 0);
+  assert.equal(state.boss.fight.turn, 3);
+  assert.deepEqual(state.stats.players.map(p => p.drinksTaken), before);
+  dom.click(cards[0]);
+  assert.equal(dom.document.getElementById('boss-weakness').hidden, false);
+});
+
 test('combo preview, hit and undo agree without extra drinks', async t => {
   const { dom, state, pick, cards, rolls, undo } = await setup(t);
   state.boss.charge = SUMMON_TARGET - 1;
@@ -189,7 +230,7 @@ test('boss turns deal damage, preserve the normal game and support undo through 
   closeCardActionModal();
   const fight = state.boss.fight;
   assert.equal(dom.document.getElementById('boss-fill').style.width, '100%');
-  assert.equal(dom.document.getElementById('boss-value').textContent, '38 HP');
+  assert.equal(dom.document.getElementById('boss-value').textContent, '43 HP');
   assert.equal(state.currentPlayerIndex, 1);
   assert.equal(state.effects[0].remainingTurns, 3);
   assert.ok(state.players[1].swappedHand);

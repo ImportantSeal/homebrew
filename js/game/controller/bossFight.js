@@ -24,16 +24,19 @@ export function createBossController({ state, log, openActionScreen, finishTurn 
         { text: `Drink 1–${maxDrink} or give 1–3. Every drink = 1 damage.` },
         { text: 'Everybody Drinks: 1 each, 1 damage per player.' },
         { text: `Team combo: use all three attack types in any order for +${COMBO_BONUS} damage. Repeating a type restarts the combo.` },
-        { text: 'Power Up keeps the combo and doubles the next hit’s base damage.' },
+        { text: 'Watch for two-turn weaknesses. Power Up and a matching ×2 weakness never stack.' },
+        { text: 'Special cards cost no drinks and keep your combo. Coffee gives you two picks this turn.' },
         { text: `Krapula still here after ${BOSS_TURNS} turns? Everyone drinks ${FAIL_SHOTS} shots.` }
       ]
     }, { deferIfOpen: true, closeLabel: 'Drink it away!' });
     return true;
   }
 
-  function advance() {
-    state.boss.fight.turn++;
-    state.currentPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
+  function advance(keepTurn) {
+    if (!keepTurn) {
+      state.boss.fight.turn++;
+      state.currentPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
+    }
     state.uiLocked = false;
     finishTurn();
   }
@@ -46,7 +49,7 @@ export function createBossController({ state, log, openActionScreen, finishTurn 
     write(result);
     endBossFight(state);
     show(won ? 'Hangover cured!' : 'Krapula wins!', {
-      setup: play.bonus ? [fight.lastPlay, result] : result,
+      setup: play.bonus || play.special ? [fight.lastPlay, result] : result,
       outcomes: won ? [] : [{ who: 'Everyone', kind: 'drink', text: `${FAIL_SHOTS} shots` }]
     }, { closeLabel: 'Back to the game' });
     state.uiLocked = false;
@@ -57,15 +60,16 @@ export function createBossController({ state, log, openActionScreen, finishTurn 
     const fight = state.boss.fight;
     const index = state.currentPlayerIndex;
     const player = state.players[index].name;
-    const { play, finished } = playBossCard(fight, card, player, state.players.length);
+    const { play, finished, keepTurn } = playBossCard(fight, card, player, state.players.length, state.rng);
     if (play.all) state.players.forEach((_, i) => recordDrinkTaken(state, i, play.drink));
     else if (play.drink) recordDrinkTaken(state, index, play.drink);
     if (play.give) recordGiveDrinks(state, index, play.give);
     const action = play.powerUp ? 'Power Up' : play.drink ? `Drink ${play.drink}` : `Give ${play.give}`;
-    write(play.all ? fight.lastPlay : `${action} — ${fight.lastPlay}`);
+    write(play.all || play.special ? fight.lastPlay : `${action} — ${fight.lastPlay}`);
     if (finished) return finishFight(fight, play);
     showBossHit(play.damage);
-    advance();
+    if (keepTurn && !fight.bonusPick) fight.lastPlay += ` Coffee: ${player} picks again!`;
+    advance(keepTurn);
   }
 
   return { summon, select };
