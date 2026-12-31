@@ -152,6 +152,30 @@ test('Everybody Drinks doubles only damage and only charges each player once', a
   assert.ok(!state.currentCards[2].powerUp);
 });
 
+test('combo preview, hit and undo agree without extra drinks', async t => {
+  const { dom, state, pick, cards, rolls, undo } = await setup(t);
+  state.boss.charge = SUMMON_TARGET - 1;
+  pick('drink_2');
+  closeCardActionModal();
+  dom.click(cards[0]);
+  rolls.push(0.1, 0.1, 0.1);
+  dom.click(cards[1]);
+  const meter = dom.document.getElementById('boss-move');
+  assert.match(meter.textContent, /Combo 2\/3/);
+  assert.match(dom.document.getElementById('boss-modifiers').textContent, /Everybody Drinks completes/);
+  assert.equal(cards[2].getAttribute('aria-label'), 'Everybody drinks 1, Combo · 5 damage');
+  const before = state.stats.players.map(p => p.drinksTaken);
+  const hp = state.boss.fight.hp;
+  dom.click(cards[2]);
+  assert.equal(state.boss.fight.hp, hp - 5);
+  assert.deepEqual(state.stats.players.map(p => p.drinksTaken), before.map(n => n + 1));
+  assert.match(meter.textContent, /Combo 0\/3/);
+  dom.click(undo);
+  assert.deepEqual(state.boss.fight.combo, ['Drink', 'Give']);
+  assert.equal(state.boss.fight.hp, hp);
+  assert.match(meter.textContent, /Combo 2\/3/);
+});
+
 test('boss turns deal damage, preserve the normal game and support undo through victory and defeat', async t => {
   const { dom, state, game, pick, cards, penalty, undo, title } = await setup(t);
   const { click } = dom;
@@ -165,7 +189,7 @@ test('boss turns deal damage, preserve the normal game and support undo through 
   closeCardActionModal();
   const fight = state.boss.fight;
   assert.equal(dom.document.getElementById('boss-fill').style.width, '100%');
-  assert.equal(dom.document.getElementById('boss-value').textContent, '36 HP');
+  assert.equal(dom.document.getElementById('boss-value').textContent, '38 HP');
   assert.equal(state.currentPlayerIndex, 1);
   assert.equal(state.effects[0].remainingTurns, 3);
   assert.ok(state.players[1].swappedHand);

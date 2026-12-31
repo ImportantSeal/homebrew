@@ -92,9 +92,31 @@
   margin: 0.35rem 0 0;
 }
 
-#boss-move.is-due {
+#boss-modifiers.is-due {
   font-weight: 800;
   color: var(--boss-warning, #ffba88);
+}
+
+.boss-combo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 800;
+  font-size: 0.9em;
+}
+
+.boss-combo span {
+  border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+  border-radius: 0.4rem;
+  padding: 0.1em 0.45em;
+  white-space: nowrap;
+}
+
+.boss-combo .is-used {
+  background: var(--boss-color);
+  border-color: var(--boss-color);
+  color: #141322;
 }
 
 .boss-fight :is(.left-panel, .effects-panel, #items-title, #items-board) {

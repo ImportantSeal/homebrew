@@ -5,6 +5,8 @@ import { testBossCharge } from '../dev/testCard.js';
 export const SUMMON_TARGET = 300;
 export const BOSS_TURNS = 15;
 export const FAIL_SHOTS = 2;
+export const COMBO_BONUS = 2;
+export const COMBO_TYPES = ['Drink', 'Give', 'Everybody Drinks'];
 
 // The fight uses its own hand so attacks are always on offer, even with a
 // custom deck or Lights Out. Every drink, taken or given, is 1 damage.
@@ -32,7 +34,8 @@ export function beginBossFight(state) {
   // Scale the hand with HP so smaller tables still get a full rotation.
   // Freeze both at summon time, even if the roster changes mid-fight.
   const size = Math.max(2, state.players.length);
-  const maxHP = Math.min(50, 6 + size * 10);
+  // Offset roughly one combo per fight, with a smaller adjustment for pairs.
+  const maxHP = Math.min(50, 6 + size * 10) + (size === 2 ? 1 : 2);
   boss.fight = {
     maxHP,
     hp: maxHP,
@@ -41,6 +44,7 @@ export function beginBossFight(state) {
     resumePlayer: state.players[state.currentPlayerIndex].name,
     powered: false,
     nextPowerTurn: 1,
+    combo: [],
     lastPlay: ''
   };
   return true;
@@ -64,9 +68,13 @@ export function bossCardPlay(fight, card, playerCount) {
   const drink = card.drink?.amount ?? 0;
   const give = card.give?.amount ?? 0;
   const all = card.drink?.scope === 'all';
-  const damage = drink * (all ? playerCount : 1) + give;
+  const baseDamage = drink * (all ? playerCount : 1) + give;
   const doubled = Boolean(fight.powered);
-  return { powerUp: false, drink, give, all, damage: damage * (doubled ? 2 : 1), doubled };
+  const type = all ? 'Everybody Drinks' : give ? 'Give' : 'Drink';
+  const chain = fight.combo.includes(type) ? [type] : [...fight.combo, type];
+  const bonus = chain.length === COMBO_TYPES.length ? COMBO_BONUS : 0;
+  const damage = baseDamage * (doubled ? 2 : 1) + bonus;
+  return { powerUp: false, drink, give, all, damage, doubled, bonus, nextCombo: bonus ? [] : chain };
 }
 
 export function playBossCard(fight, card, player, playerCount) {
@@ -77,9 +85,11 @@ export function playBossCard(fight, card, player, playerCount) {
     fight.lastPlay = `${player} powered up! Next hit ×2.`;
   } else {
     fight.hp = Math.max(0, fight.hp - play.damage);
+    fight.combo = play.nextCombo;
     fight.powered = false;
     const attacker = play.all ? `Everybody drinks ${play.drink} · Team` : player;
-    fight.lastPlay = `${attacker} hit Krapula for ${play.damage}${play.doubled ? ' (×2)' : ''}!`;
+    const detail = play.bonus ? ` (includes +${play.bonus} combo)` : play.doubled ? ' (×2)' : '';
+    fight.lastPlay = `${attacker} hit Krapula for ${play.damage}${detail}!`;
   }
   const finished = fight.hp === 0 || fight.turn === BOSS_TURNS;
   return { play, finished };

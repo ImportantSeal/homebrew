@@ -1,5 +1,5 @@
 import {
-  BOSS_TURNS, FAIL_SHOTS, SUMMON_TARGET, bossCardPlay
+  BOSS_TURNS, FAIL_SHOTS, SUMMON_TARGET, COMBO_TYPES, COMBO_BONUS, bossCardPlay
 } from '../logic/bossFight.js';
 import { restartClassAnimation } from '../utils/restartClassAnimation.js';
 
@@ -39,7 +39,8 @@ export function renderBoss(state) {
     name.textContent = 'Krapula';
     turn.textContent = gain ? `+${gain}` : '';
     value.textContent = `${charge} / ${SUMMON_TARGET}`;
-    move.classList.remove('is-due');
+    move.classList.remove('boss-combo');
+    modifiers.classList.remove('is-due');
     move.textContent = charge === SUMMON_TARGET ? 'Krapula arrives after this card!' : '';
     modifiers.textContent = wins || escapes ? `Cured ${wins} · Krapula won ${escapes}` : '';
     return;
@@ -49,18 +50,28 @@ export function renderBoss(state) {
   name.textContent = 'Krapula';
   turn.textContent = left === 1 ? 'Last turn!' : `${left} turns left`;
   value.textContent = `${fight.hp} HP`;
-  move.classList.toggle('is-due', left === 1);
-  move.textContent = left === 1
-    ? `Last turn! Beat Krapula or everyone drinks ${FAIL_SHOTS} shots.`
-    : 'Drink or give. Every drink = 1 damage.';
-  modifiers.textContent = fight.powered
-    ? 'Powered up! This hit does ×2.'
-    : `Krapula still here at the end? Everyone drinks ${FAIL_SHOTS} shots.`;
+  move.classList.add('boss-combo');
+  move.textContent = `Combo ${fight.combo.length}/${COMBO_TYPES.length}`;
+  for (const type of COMBO_TYPES) {
+    const chip = document.createElement('span');
+    const used = fight.combo.includes(type);
+    chip.classList.toggle('is-used', used);
+    chip.textContent = used ? `✓ ${type}` : type;
+    move.appendChild(chip);
+  }
+  const missing = COMBO_TYPES.filter(type => !fight.combo.includes(type));
+  const hint = missing.length === 1
+    ? `${missing[0]} completes the combo (+${COMBO_BONUS}).`
+    : `Use all three types for +${COMBO_BONUS} damage.`;
+  modifiers.classList.toggle('is-due', left === 1);
+  modifiers.textContent = (fight.powered ? 'Base damage ×2. ' : '') +
+    (left === 1 ? `Beat Krapula or everyone drinks ${FAIL_SHOTS} shots.` : hint);
 }
 
 export function bossCardDisplay(fight, card, playerCount) {
   const play = bossCardPlay(fight, card, playerCount);
   if (play.powerUp) return { label: 'Power Up', hint: 'Next hit ×2' };
   const label = play.all ? `Everybody drinks ${play.drink}` : play.drink ? `Drink ${play.drink}` : `Give ${play.give}`;
+  if (play.bonus) return { label, hint: `Combo · ${play.damage} damage` };
   return { label, hint: `${play.damage} damage${play.doubled ? ' (×2)' : ''}` };
 }

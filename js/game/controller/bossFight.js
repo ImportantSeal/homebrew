@@ -1,5 +1,5 @@
 import {
-  BOSS_TURNS, FAIL_SHOTS,
+  BOSS_TURNS, FAIL_SHOTS, COMBO_BONUS,
   beginBossFight, playBossCard, endBossFight
 } from '../../logic/bossFight.js';
 import { recordDrinkTaken, recordGiveDrinks } from '../../stats.js';
@@ -23,7 +23,8 @@ export function createBossController({ state, log, openActionScreen, finishTurn 
       outcomes: [
         { text: `Drink 1–${maxDrink} or give 1–3. Every drink = 1 damage.` },
         { text: 'Everybody Drinks: 1 each, 1 damage per player.' },
-        { text: 'Power Up sometimes appears. Double the next hit, then wait another turn before it can return.' },
+        { text: `Team combo: use all three attack types in any order for +${COMBO_BONUS} damage. Repeating a type restarts the combo.` },
+        { text: 'Power Up keeps the combo and doubles the next hit’s base damage.' },
         { text: `Krapula still here after ${BOSS_TURNS} turns? Everyone drinks ${FAIL_SHOTS} shots.` }
       ]
     }, { deferIfOpen: true, closeLabel: 'Drink it away!' });
@@ -37,7 +38,7 @@ export function createBossController({ state, log, openActionScreen, finishTurn 
     finishTurn();
   }
 
-  function finishFight(fight) {
+  function finishFight(fight, play) {
     const won = fight.hp === 0;
     const result = won
       ? `Krapula is gone! You drank it away in ${fight.turn} turns.`
@@ -45,7 +46,7 @@ export function createBossController({ state, log, openActionScreen, finishTurn 
     write(result);
     endBossFight(state);
     show(won ? 'Hangover cured!' : 'Krapula wins!', {
-      setup: result,
+      setup: play.bonus ? [fight.lastPlay, result] : result,
       outcomes: won ? [] : [{ who: 'Everyone', kind: 'drink', text: `${FAIL_SHOTS} shots` }]
     }, { closeLabel: 'Back to the game' });
     state.uiLocked = false;
@@ -62,7 +63,7 @@ export function createBossController({ state, log, openActionScreen, finishTurn 
     if (play.give) recordGiveDrinks(state, index, play.give);
     const action = play.powerUp ? 'Power Up' : play.drink ? `Drink ${play.drink}` : `Give ${play.give}`;
     write(play.all ? fight.lastPlay : `${action} — ${fight.lastPlay}`);
-    if (finished) return finishFight(fight);
+    if (finished) return finishFight(fight, play);
     showBossHit(play.damage);
     advance();
   }

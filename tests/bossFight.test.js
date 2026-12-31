@@ -52,7 +52,7 @@ test('the dev charge multiplier fills the meter faster and ignores invalid value
 });
 
 test('HP and Drink cards scale together and stay fixed after summoning', () => {
-  for (const [size, hp, limit] of [[2, 26, 3], [3, 36, 4], [4, 46, 6], [6, 50, 6]]) {
+  for (const [size, hp, limit] of [[2, 27, 3], [3, 38, 4], [4, 48, 6], [6, 52, 6]]) {
     const state = createInitialState();
     state.players = Array.from({ length: size }, (_, i) => ({ name: String(i) }));
     state.bossEnabled = true;
@@ -116,6 +116,39 @@ test('third card varies and Power Up skips two turns after use', () => {
   assert.ok(third(0.9).powerUp);
   fight.turn = BOSS_TURNS;
   assert.ok(!third(0.9).powerUp);
+});
+
+test('all six combo orders pay once, a repeat restarts, and Power Up doubles only base damage', () => {
+  const state = encounter();
+  const fight = state.boss.fight;
+  const cards = ['drink_1', 'give_2', 'everyone_drink_1'].map(id => state.normalDeck.find(c => c.id === id));
+  const hit = card => playBossCard(fight, card, 'A', 3).play;
+  for (const first of cards) {
+    for (const second of cards.filter(c => c !== first)) {
+      const last = cards.find(c => c !== first && c !== second);
+      fight.hp = fight.maxHP;
+      assert.equal(hit(first).bonus, 0);
+      assert.equal(hit(second).bonus, 0);
+      assert.equal(hit(last).bonus, 2);
+      assert.equal(fight.hp, fight.maxHP - 8);
+      assert.deepEqual(fight.combo, []);
+    }
+  }
+  hit(cards[0]);
+  hit(cards[1]);
+  hit(cards[0]);
+  assert.deepEqual(fight.combo, ['Drink']);
+  hit(cards[2]);
+  hit({ powerUp: true });
+  assert.deepEqual(fight.combo, ['Drink', 'Everybody Drinks']);
+  assert.equal(bossCardPlay(fight, cards[1], 3).damage, 6);
+  fight.hp = 6;
+  fight.turn = BOSS_TURNS;
+  const result = playBossCard(fight, cards[1], 'A', 3);
+  assert.equal(result.play.give, 2);
+  assert.equal(result.play.damage, 6);
+  assert.equal(fight.hp, 0);
+  assert.ok(result.finished);
 });
 
 test('every drink taken or given is 1 damage, and Power Up doubles only the next hit', () => {
