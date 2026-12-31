@@ -125,7 +125,7 @@ test('boss turns deal damage, preserve the normal game and support undo through 
   click(penalty);
   assert.equal(state.penaltyShown, false);
 
-  assert.deepEqual(fight.strikes, ['all', 'all', 'all', 'all']);
+  fight.strikes = [{ turn: 3, target: 'all' }];
   const give = state.currentCards[1].give.amount;
   click(cards[1]);
   assert.equal(fight.turn, 2);

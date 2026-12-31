@@ -6,7 +6,8 @@ export const SUMMON_TARGET = 500;
 export const BOSS_HP = 45;
 export const BOSS_TURNS = 15;
 export const FAIL_SHOTS = 2;
-export const STRIKE_EVERY = 3;
+export const STRIKE_GAP_MIN = 1;
+export const STRIKE_GAP_MAX = 5;
 export const STRIKE_DRINKS = 2;
 
 // The fight uses its own hand so attacks are always on offer, even with a
@@ -31,23 +32,33 @@ export function beginBossFight(state) {
   const boss = state.boss;
   if (!state.bossEnabled || boss.fight || boss.charge < SUMMON_TARGET) return false;
 
-  // The boss strikes on every third turn before the last one. Each strike hits
-  // either the player on that turn or everyone, rolled now so it can be shown in advance.
-  const strikeCount = Math.floor((BOSS_TURNS - 1) / STRIKE_EVERY);
   boss.fight = {
     hp: BOSS_HP,
     turn: 1,
     resumePlayer: state.players[state.currentPlayerIndex].name,
-    strikes: Array.from({ length: strikeCount }, () => state.rng.nextFloat() < 0.5 ? 'one' : 'all'),
+    strikes: rollStrikes(state.rng),
     powered: false,
     lastPlay: ''
   };
   return true;
 }
 
+// The boss strikes 1–5 turns after its previous strike, never on the last
+// turn. Each strike hits either the player on that turn or everyone. All are
+// rolled when the fight starts so the top bar can warn a turn ahead.
+export function rollStrikes(rng) {
+  const strikes = [];
+  const gaps = STRIKE_GAP_MAX - STRIKE_GAP_MIN + 1;
+  for (let turn = 0; ;) {
+    turn += STRIKE_GAP_MIN + Math.floor(rng.nextFloat() * gaps);
+    if (turn >= BOSS_TURNS) return strikes;
+    strikes.push({ turn, target: rng.nextFloat() < 0.5 ? 'one' : 'all' });
+  }
+}
+
 // 'one', 'all' or null for the given turn.
 export function strikeOn(fight, turn) {
-  return turn % STRIKE_EVERY === 0 ? fight.strikes[turn / STRIKE_EVERY - 1] ?? null : null;
+  return fight.strikes.find(strike => strike.turn === turn)?.target ?? null;
 }
 
 export function drawBossHand(fight, rng) {

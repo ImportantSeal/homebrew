@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createInitialState, resetStateForNewGame } from '../js/state.js';
 import {
   BOSS_HP, BOSS_TURNS, SUMMON_TARGET, beginBossFight, bossCardPlay,
-  chargeBoss, endBossFight, playBossCard, strikeOn
+  chargeBoss, endBossFight, playBossCard, rollStrikes
 } from '../js/logic/bossFight.js';
 import { dealTurnCards } from '../js/logic/deck.js';
 import { createSeededRng } from '../js/utils/rng.js';
@@ -96,24 +96,36 @@ test('every drink taken or given is 1 damage, and Power Up doubles only the next
   assert.equal(fight.hp, BOSS_HP - 9);
 });
 
-test('Varkhos strikes on every 3rd turn before the last, hitting one player or everyone', () => {
-  const rolls = [0.2, 0.7, 0.4, 0.9];
+test('Varkhos strikes 1–5 turns apart before the last turn, hitting one player or everyone', () => {
+  // Gap 1 (turn 1), gap 5 (turn 6), gap 3 (turn 9), gap 5 (turn 14), then past the end.
+  const rolls = [0, 0.2, 0.99, 0.7, 0.5, 0.4, 0.9, 0.9, 0.99];
   const state = encounter();
   state.boss.fight = null;
   state.rng = { nextFloat: () => rolls.shift() };
   beginBossFight(state);
   const fight = state.boss.fight;
-  assert.deepEqual(fight.strikes, ['one', 'all', 'one', 'all']);
-  const turns = Array.from({ length: BOSS_TURNS }, (_, i) => strikeOn(fight, i + 1));
-  assert.deepEqual(turns.map((s, i) => s && i + 1).filter(Boolean), [3, 6, 9, 12]);
+  assert.equal(rolls.length, 0);
+  assert.deepEqual(fight.strikes, [
+    { turn: 1, target: 'one' }, { turn: 6, target: 'all' },
+    { turn: 9, target: 'one' }, { turn: 14, target: 'all' }
+  ]);
   const card = state.normalDeck.find(c => c.id === 'drink_1');
-  fight.turn = 3;
-  assert.equal(playBossCard(fight, card, 'A').strike, 'one');
-  fight.turn = 4;
-  assert.equal(playBossCard(fight, card, 'A').strike, null);
   fight.turn = 6;
+  assert.equal(playBossCard(fight, card, 'A').strike, 'all');
+  fight.turn = 7;
+  assert.equal(playBossCard(fight, card, 'A').strike, null);
+  fight.turn = 9;
   fight.hp = 1;
   assert.equal(playBossCard(fight, card, 'A').strike, null);
+
+  for (let seed = 1; seed <= 50; seed++) {
+    const turns = rollStrikes(createSeededRng(seed)).map(strike => strike.turn);
+    turns.forEach((turn, i) => {
+      const gap = turn - (turns[i - 1] ?? 0);
+      assert.ok(gap >= 1 && gap <= 5 && turn < BOSS_TURNS);
+    });
+    assert.ok(BOSS_TURNS - (turns.at(-1) ?? 0) <= 5);
+  }
 });
 
 test('a kill or the last turn ends the fight, and either result resets the meter', () => {

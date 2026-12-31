@@ -22,7 +22,7 @@ export function createBossController({ state, log, openActionScreen, finishTurn 
       outcomes: [
         { text: 'Drink or give. Every drink = 1 damage.' },
         { text: 'Power Up: no damage now, but the next hit does ×2.' },
-        { text: `Every 3rd turn Varkhos hits back: one player or everyone drinks ${STRIKE_DRINKS}.` },
+        { text: `Varkhos hits back every 1–5 turns: one player or everyone drinks ${STRIKE_DRINKS}. The top bar warns you a turn early.` },
         { text: `Boss still alive after ${BOSS_TURNS} turns? Everyone drinks ${FAIL_SHOTS} shots.` }
       ]
     }, { deferIfOpen: true, closeLabel: 'Fight!' });
