@@ -3,7 +3,7 @@ import { randomFromArray } from '../utils/random.js';
 import { testBossCharge } from '../dev/testCard.js';
 
 export const SUMMON_TARGET = 300;
-export const BOSS_TURNS = 15;
+export const BOSS_TURNS = 14;
 export const FAIL_SHOTS = 2;
 export const COMBO_BONUS = 2;
 export const COMBO_TYPES = ['Drink', 'Give', 'Everybody Drinks'];
@@ -20,9 +20,9 @@ const coffee = { type: 'plain', name: 'Coffee', special: 'coffee', hint: 'Play t
 const food = { type: 'plain', name: 'Greasy Food', special: 'food', hint: '+2 · next 2 hits' };
 
 const weaknesses = [
-  { name: 'Dehydrated', type: 'Drink', effect: '×2' },
-  { name: 'Social Anxiety', type: 'Give', effect: '×2' },
-  { name: 'Misery Loves Company', type: 'Everybody Drinks', effect: '+2' }
+  { name: 'Dehydrated', type: 'Drink', effect: '×2', reaction: '“My mouth feels like sandpaper.”' },
+  { name: 'Social Anxiety', type: 'Give', effect: '×2', reaction: '“Did I really say that last night?”' },
+  { name: 'Misery Loves Company', type: 'Everybody Drinks', effect: '+2', reaction: '“Why is everyone so LOUD?”' }
 ];
 
 // Each weakness appears once, on turns 4–5, 8–9 and 12–13.
@@ -51,8 +51,8 @@ export function beginBossFight(state) {
   // Scale the hand with HP so smaller tables still get a full rotation.
   // Freeze both at summon time, even if the roster changes mid-fight.
   const size = Math.max(2, state.players.length);
-  // Allow for bonus damage from weaknesses and combos while keeping pairs lighter.
-  const maxHP = size === 2 ? 32 : Math.min(57, 13 + size * 10);
+  // Above four players only Everybody Drinks keeps scaling with the group.
+  const maxHP = size === 2 ? 37 : size === 3 ? 45 : Math.min(73, 55 + (size - 4) * 3);
   boss.fight = {
     maxHP,
     hp: maxHP,
@@ -98,10 +98,13 @@ export function bossCardPlay(fight, card, playerCount) {
   const type = all ? 'Everybody Drinks' : give ? 'Give' : 'Drink';
   const weak = bossWeakness(fight)?.type === type;
   const doubled = fight.powered || (weak && !all);
-  const chain = fight.combo.includes(type) ? [type] : [...fight.combo, type];
+  const repeat = fight.combo.includes(type);
+  const chain = repeat ? [type] : [...fight.combo, type];
   const bonus = chain.length === COMBO_TYPES.length ? COMBO_BONUS : 0;
-  const damage = baseDamage * (doubled ? 2 : 1) + bonus + (weak && all ? 2 : 0) + (fight.foodHits ? 2 : 0);
-  return { powerUp: false, drink, give, all, damage, doubled, weak, bonus, nextCombo: bonus ? [] : chain };
+  const total = baseDamage * (doubled ? 2 : 1) + bonus + (weak && all ? 2 : 0) + (fight.foodHits ? 2 : 0);
+  const resisted = repeat && total > 1;
+  const damage = resisted ? total - 1 : total;
+  return { powerUp: false, drink, give, all, damage, doubled, weak, resisted, bonus, nextCombo: bonus ? [] : chain };
 }
 
 export function playBossCard(fight, card, player, playerCount, rng) {
@@ -127,8 +130,13 @@ export function playBossCard(fight, card, player, playerCount, rng) {
     fight.combo = play.nextCombo;
     fight.powered = false;
     const attacker = play.all ? `Everybody drinks ${play.drink} · Team` : player;
-    const detail = play.bonus ? ` (includes +${play.bonus} combo)` : play.weak ? ' (weakness)' : play.doubled ? ' (×2)' : '';
+    const details = [];
+    if (play.doubled) details.push('×2');
+    if (play.bonus) details.push(`+${play.bonus} combo`);
+    if (play.resisted) details.push('Krapula blocked 1');
+    const detail = details.length ? ` (${details.join(' · ')})` : '';
     fight.lastPlay = `${attacker} hit Krapula for ${play.damage}${detail}!`;
+    if (play.weak) fight.lastPlay += ` ${bossWeakness(fight).reaction}`;
   }
   fight.hp = Math.max(0, fight.hp - play.damage);
   const finished = fight.hp === 0 || (!keepTurn && fight.turn === BOSS_TURNS);

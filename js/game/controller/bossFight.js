@@ -1,5 +1,5 @@
 import {
-  BOSS_TURNS, FAIL_SHOTS, COMBO_BONUS,
+  BOSS_TURNS, FAIL_SHOTS,
   beginBossFight, playBossCard, endBossFight
 } from '../../logic/bossFight.js';
 import { recordDrinkTaken, recordGiveDrinks } from '../../stats.js';
@@ -16,19 +16,12 @@ export function createBossController({ state, log, openActionScreen, finishTurn 
 
   function summon() {
     if (!beginBossFight(state)) return false;
-    const { maxHP, maxDrink } = state.boss.fight;
+    const { maxHP } = state.boss.fight;
     write(`Krapula is here! Drink it away (${maxHP} HP) in ${BOSS_TURNS} turns.`);
     show('Krapula is here!', {
-      setup: `Tomorrow's hangover showed up early. Krapula has ${maxHP} HP. Drink it away together in ${BOSS_TURNS} turns.`,
-      outcomes: [
-        { text: `Drink 1–${maxDrink} or give 1–3. Every drink = 1 damage.` },
-        { text: 'Everybody Drinks: 1 each, 1 damage per player.' },
-        { text: `Team combo: use all three attack types in any order for +${COMBO_BONUS} damage. Repeating a type restarts the combo.` },
-        { text: 'Watch for two-turn weaknesses. Power Up and a matching ×2 weakness never stack.' },
-        { text: 'Special cards cost no drinks and keep your combo. Coffee gives you two picks this turn.' },
-        { text: `Krapula still here after ${BOSS_TURNS} turns? Everyone drinks ${FAIL_SHOTS} shots.` }
-      ]
-    }, { deferIfOpen: true, closeLabel: 'Drink it away!' });
+      setup: `Deal ${maxHP} damage together in ${BOSS_TURNS} turns. Mix up your attacks or Krapula learns to block them.`,
+      note: `If Krapula survives, everyone takes ${FAIL_SHOTS} shots.`
+    }, { deferIfOpen: true, closeLabel: 'Start fight' });
     return true;
   }
 

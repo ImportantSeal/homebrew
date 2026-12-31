@@ -1,5 +1,5 @@
 import test from 'node:test';
-import { SUMMON_TARGET } from '../js/logic/bossFight.js';
+import { BOSS_TURNS, SUMMON_TARGET } from '../js/logic/bossFight.js';
 import assert from 'node:assert/strict';
 import { installDom, importFresh } from './domHarness.js';
 import { createInitialState } from '../js/state.js';
@@ -106,6 +106,10 @@ test('reveal, Ditto confirmation and a pending penalty cannot double-charge or i
   click(penalty);
   assert.equal(state.boss.fight.turn, 1);
   assert.equal(title.textContent, 'Krapula is here!');
+  const intro = dom.document.getElementById('card-action-message').textContent;
+  assert.match(intro, /45 damage.*14 turns.*2 shots/);
+  assert.doesNotMatch(intro, /combo|Power Up|Coffee/i);
+  assert.equal(dom.document.getElementById('boss-last-play').hidden, true);
   assert.equal(switches[1].disabled, true);
   click(cards[1]);
   assert.equal(state.boss.fight.turn, 1);
@@ -190,7 +194,9 @@ test('Coffee grants two hands, Risk It replays on undo and Water costs no drinks
   assert.equal(state.boss.fight.turn, 3);
   assert.deepEqual(state.stats.players.map(p => p.drinksTaken), before);
   dom.click(cards[0]);
-  assert.equal(dom.document.getElementById('boss-weakness').hidden, false);
+  const weakness = dom.document.getElementById('boss-weakness');
+  assert.equal(weakness.hidden, false);
+  assert.match(weakness.textContent, /Misery Loves Company.*Everybody Drinks \+2.*2 turns/);
 });
 
 test('combo preview, hit and undo agree without extra drinks', async t => {
@@ -203,7 +209,8 @@ test('combo preview, hit and undo agree without extra drinks', async t => {
   dom.click(cards[1]);
   const meter = dom.document.getElementById('boss-move');
   assert.match(meter.textContent, /Combo 2\/3/);
-  assert.match(dom.document.getElementById('boss-modifiers').textContent, /Everybody Drinks completes/);
+  assert.match(meter.textContent, /✓ Drink.*✓ Give.*Everybody.*\+2/);
+  assert.equal(dom.document.getElementById('boss-modifiers').textContent, '');
   assert.equal(cards[2].getAttribute('aria-label'), 'Everybody drinks 1, Combo · 5 damage');
   const before = state.stats.players.map(p => p.drinksTaken);
   const hp = state.boss.fight.hp;
@@ -230,7 +237,7 @@ test('boss turns deal damage, preserve the normal game and support undo through 
   closeCardActionModal();
   const fight = state.boss.fight;
   assert.equal(dom.document.getElementById('boss-fill').style.width, '100%');
-  assert.equal(dom.document.getElementById('boss-value').textContent, '43 HP');
+  assert.equal(dom.document.getElementById('boss-value').textContent, '45 HP');
   assert.equal(state.currentPlayerIndex, 1);
   assert.equal(state.effects[0].remainingTurns, 3);
   assert.ok(state.players[1].swappedHand);
@@ -292,7 +299,7 @@ test('boss turns deal damage, preserve the normal game and support undo through 
   assert.ok(state.players[1].swappedHand);
 
   dom.document.activeElement?.blur();
-  state.boss.fight.turn = 15;
+  state.boss.fight.turn = BOSS_TURNS;
   state.boss.fight.hp = fight.maxHP;
   click(cards[0]);
   assert.equal(title.textContent, 'Krapula wins!');

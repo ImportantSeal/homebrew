@@ -88,55 +88,105 @@
   background: var(--boss-idle-bar, linear-gradient(90deg, #5f8a2e, var(--boss-color)));
 }
 
-#boss-move:not(:empty), #boss-modifiers:not(:empty) {
-  margin: 0.35rem 0 0;
+#boss-move, .boss-effects {
+  margin: 0;
 }
 
-#boss-modifiers.is-due {
+.boss-fight #boss-turn.is-due {
   font-weight: 800;
   color: var(--boss-warning, #ffba88);
 }
 
+.boss-effects:has(#boss-weakness[hidden] + #boss-modifiers:empty) {
+  display: none;
+}
+
+.boss-effects {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  margin-top: 0.25rem;
+}
+
+.boss-fight .boss-effects {
+  border-top: 1px solid var(--panel-border);
+  padding-top: 0.5rem;
+  font-size: 0.86em;
+  font-weight: 650;
+}
+
+.boss-fight #boss-modifiers {
+  display: contents;
+}
+
 #boss-weakness:not([hidden]) {
-  margin: 0.5rem 0 0;
-  padding: 0.25rem 0.55rem;
-  background: color-mix(in srgb, var(--boss-color) 12%, transparent);
-  border-left: 3px solid var(--boss-color);
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.55rem;
+}
+
+#boss-weakness strong {
   color: var(--boss-color);
-  font-weight: 800;
+  font-weight: 900;
+}
+
+#boss-modifiers span {
+  white-space: nowrap;
 }
 
 .boss-combo {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.3rem;
+  justify-content: space-between;
+  gap: 0.3em;
+  font-size: 0.83em;
+  font-weight: 650;
+  flex-wrap: wrap;
+}
+
+.boss-combo strong {
   font-weight: 800;
-  font-size: 0.9em;
+}
+
+.boss-combo strong:last-child {
+  color: var(--boss-color);
 }
 
 .boss-combo span {
-  border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
-  border-radius: 0.4rem;
-  padding: 0.1em 0.45em;
+  color: var(--muted);
   white-space: nowrap;
 }
 
+.boss-combo span:not(.is-used)::before {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  margin-right: 0.35em;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
 .boss-combo .is-used {
-  background: var(--boss-color);
-  border-color: var(--boss-color);
-  color: #141322;
+  color: var(--boss-color);
+  font-weight: 800;
 }
 
 .boss-fight :is(.left-panel, .effects-panel, #items-title, #items-board) {
   display: none;
 }
 
-.boss-fight .boss-meter {
+.boss-fight .boss-meter:not([hidden]) {
   --boss-color: var(--boss-accent);
-  gap: 1rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.4rem 0.9rem;
   width: min(100%, 40rem);
-  padding: 0.9rem 1rem;
+  padding: 0.8rem 1rem;
   background: var(--boss-surface,
     radial-gradient(ellipse at 10% 70%, #8fb34a40, transparent 60%),
     linear-gradient(125deg, #2c3a1f, #1a1726));
@@ -144,34 +194,45 @@
   font-size: 0.95rem;
 }
 
+.boss-fight .boss-info {
+  display: contents;
+}
+
 .boss-fight .boss-heading {
   font-size: 1rem;
 }
 
+.boss-fight #boss-turn {
+  font-size: 0.83em;
+  font-weight: 650;
+}
+
 .boss-fight .boss-portrait {
   position: relative;
-  width: clamp(4.5rem, 11vh, 7rem);
+  grid-row: 1 / 4;
+  width: 4.65rem;
   filter: drop-shadow(0 0 0.65rem color-mix(in srgb, var(--boss-glow, var(--boss-accent)) 33%, transparent));
 }
 
 .boss-fight .boss-track {
-  height: 0.85rem;
-  margin-top: 0.55rem;
+  height: 0.62rem;
+  margin: 0;
 }
 
 .boss-fight #boss-fill {
   background: var(--boss-bar);
 }
 
-.boss-fight .boss-meter--low {
+.boss-fight .boss-meter--low:not([hidden]) {
   border-color: #ff6060;
   box-shadow: inset 0 0 2.5rem #ff592932;
 }
 
 #boss-last-play {
-  margin: 0.25rem 0;
-  font-weight: 700;
-  font-size: 0.96rem;
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.86rem;
   text-align: center;
   overflow-wrap: anywhere;
 }
@@ -237,8 +298,8 @@
 }
 
 @media (max-width: 600px) {
-  .boss-fight .boss-meter {
-    gap: 0.5rem;
+  .boss-fight .boss-meter:not([hidden]) {
+    gap: 0.3rem 0.6rem;
     padding: 0.65rem;
     font-size: 0.8rem;
   }
@@ -249,7 +310,18 @@
   }
 
   .boss-fight .boss-portrait {
-    width: 2.75rem;
+    grid-row: 1 / 3;
+    width: 2.65rem;
+  }
+
+  .boss-combo {
+    grid-column: 1 / -1;
+    font-size: 0.9em;
+  }
+
+  .boss-fight .boss-effects {
+    font-size: 0.93em;
+    column-gap: 0.75rem;
   }
 
   .boss-fight .boss-track {

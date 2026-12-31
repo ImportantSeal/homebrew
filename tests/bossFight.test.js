@@ -52,7 +52,7 @@ test('the dev charge multiplier fills the meter faster and ignores invalid value
 });
 
 test('HP and Drink cards scale together and stay fixed after summoning', () => {
-  for (const [size, hp, limit] of [[2, 32, 3], [3, 43, 4], [4, 53, 6], [6, 57, 6]]) {
+  for (const [size, hp, limit] of [[2, 37, 3], [3, 45, 4], [4, 55, 6], [6, 61, 6], [12, 73, 6]]) {
     const state = createInitialState();
     state.players = Array.from({ length: size }, (_, i) => ({ name: String(i) }));
     state.bossEnabled = true;
@@ -152,8 +152,8 @@ test('specials preserve combo and attack bonuses, food lasts two attacks and Ris
   assert.equal(hit(third(0.35), 0.5).damage, 0);
   assert.equal(hit(third(0.45)).damage, 2);
   assert.deepEqual(fight.combo, ['Drink']);
-  assert.equal(hit(drink).damage, 4);
   assert.equal(hit(drink).damage, 3);
+  assert.equal(hit(drink).damage, 2);
   assert.equal(hit(drink).damage, 1);
   fight.turn = BOSS_TURNS - 1;
   assert.notEqual(third(0.7).special, 'food');
@@ -192,7 +192,25 @@ test('all six combo orders pay once, a repeat restarts, and Power Up doubles onl
   assert.ok(result.finished);
 });
 
-test('every drink taken or given is 1 damage, and Power Up doubles only the next hit', () => {
+test('Krapula blocks one point after bonuses for checked attacks, never the entire hit', () => {
+  const state = encounter();
+  const fight = state.boss.fight;
+  const card = id => state.normalDeck.find(c => c.id === id);
+  fight.combo = ['Drink', 'Give'];
+  assert.equal(bossCardPlay(fight, card('drink_1'), 3).damage, 1);
+  fight.turn = 4;
+  fight.firstWeakness = 0;
+  const preview = bossCardPlay(fight, card('drink_3'), 3);
+  assert.equal(preview.damage, 5);
+  assert.equal(preview.resisted, true);
+  const { play } = playBossCard(fight, card('drink_3'), 'A', 3);
+  assert.deepEqual(play, preview);
+  assert.equal(play.drink, 3);
+  assert.deepEqual(fight.combo, ['Drink']);
+  assert.match(fight.lastPlay, /blocked 1.*sandpaper/);
+});
+
+test('every drink taken or given is 1 base damage, and Power Up doubles only the next hit', () => {
   const state = encounter();
   const fight = state.boss.fight;
   const drink = state.normalDeck.find(c => c.id === 'drink_3');
@@ -214,7 +232,7 @@ test('every drink taken or given is 1 damage, and Power Up doubles only the next
   assert.equal(fight.hp, fight.maxHP - 7);
   assert.equal(fight.lastPlay, 'C hit Krapula for 4 (×2)!');
   playBossCard(fight, give, 'A');
-  assert.equal(fight.hp, fight.maxHP - 9);
+  assert.equal(fight.hp, fight.maxHP - 8);
 });
 
 
