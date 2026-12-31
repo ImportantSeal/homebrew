@@ -606,6 +606,12 @@
               <span class="settings-tool-button__label">Russian Roulette</span>
             </button>
 
+            <button id="awards-toggle" class="settings-tool-button" type="button"
+              aria-haspopup="dialog" aria-controls="stats-modal" aria-expanded="false" data-settings-tool>
+              <span class="settings-tool-button__icon" aria-hidden="true">🏆</span>
+              <span class="settings-tool-button__label">Game Awards</span>
+            </button>
+
             <button
               id="stats-toggle"
               class="settings-tool-button"
@@ -1177,15 +1183,15 @@
   </div>
 
   <!-- Stats Modal -->
-  <div id="stats-modal" class="modal modal--stats" aria-hidden="true" role="dialog" aria-modal="true">
+  <div id="stats-modal" class="modal modal--stats" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="stats-title">
     <div class="modal__backdrop" data-close-stats></div>
 
     <div class="modal__panel" role="document" tabindex="-1">
       <div class="modal__header">
-        <h2>Stats</h2>
+        <h2 id="stats-title">Stats</h2>
         <div class="modal__header-actions">
           <button class="modal__back" type="button" data-back-menu aria-label="Back to tools" title="Back to tools">&#x232B;</button>
-          <button class="modal__close" type="button" data-close-stats aria-label="Close stats">&times;</button>
+          <button class="modal__close" type="button" data-close-stats aria-label="Close">&times;</button>
         </div>
       </div>
 

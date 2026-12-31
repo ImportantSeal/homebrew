@@ -833,6 +833,69 @@ ul.card-action__outcomes .card-action__outcome {
   padding: 0.68rem 0.72rem;
 }
 
+.modal__body .awards-heading {
+  margin: 0;
+  font: 850 1rem var(--font-display);
+}
+
+.modal__body .awards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.awards .award {
+  display: flex;
+  margin: 0;
+  gap: 0.65rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--panel-border);
+  border-radius: 0.8rem;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  line-height: 1.3;
+}
+
+.award:first-child {
+  grid-column: 1 / -1;
+  border-color: #ffd26b77;
+  background: linear-gradient(110deg, #ffd26b20, #ffd26b04);
+}
+
+.award__icon {
+  font-size: 1.55rem;
+}
+
+.award__copy {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  gap: 0.14rem;
+}
+
+.award__title {
+  color: var(--accent2);
+  font: 850 0.73rem var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.award:first-child .award__title {
+  color: #ffda84;
+}
+
+.award__winner {
+  color: var(--text);
+  font: 900 1.16rem var(--font-display);
+}
+
+.award__reason {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
 .stats-board {
   display: grid;
   gap: 0.95rem;

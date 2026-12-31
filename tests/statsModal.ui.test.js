@@ -50,6 +50,37 @@ function createState() {
   };
 }
 
+test('Game Awards shares ties, omits empty categories and leaves Stats accessible', async () => {
+  const dom = installDom();
+  try {
+    const { initStatsModal } = await importFresh('../js/ui/statsModal.js', import.meta.url);
+    const refs = buildStatsModalDom(dom.document);
+    const button = dom.document.createElement('button');
+    button.id = 'awards-toggle';
+    dom.document.body.appendChild(button);
+    const state = createState();
+    initStatsModal({ state });
+    dom.click(button);
+    assert.equal(refs.empty.hidden, false);
+    recordDrinkTaken(state, 0, 3);
+    recordDrinkTaken(state, 1, 3);
+    assert.equal(refs.empty.hidden, true);
+    assert.equal(refs.board.querySelectorAll('.award').length, 1);
+    assert.match(refs.board.textContent, /The Tank.*Alice & Bob/);
+    recordGiveDrinks(state, 1, 2);
+    assert.match(refs.board.textContent, /The Bartender.*Bob/);
+    assert.doesNotMatch(refs.board.textContent, /Damage Dealer|Game Overview/);
+    dom.click(refs.closeBtn);
+    assert.equal(button.getAttribute('aria-expanded'), 'false');
+    dom.click(refs.toggleBtn);
+    assert.match(refs.board.textContent, /Game Overview/);
+    assert.equal(refs.board.querySelectorAll('.award').length, 0);
+    dom.click(refs.closeBtn);
+  } finally {
+    dom.cleanup();
+  }
+});
+
 test('stats modal opens, renders overview, and closes through modal controls', async () => {
   const dom = installDom();
 

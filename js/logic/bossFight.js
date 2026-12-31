@@ -66,6 +66,7 @@ export function beginBossFight(state) {
     coffeeUsed: false,
     bonusPick: false,
     combo: [],
+    scores: [],
     lastPlay: ''
   };
   return true;

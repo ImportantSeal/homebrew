@@ -2,7 +2,7 @@ import {
   BOSS_TURNS, FAIL_SHOTS,
   beginBossFight, playBossCard, endBossFight
 } from '../../logic/bossFight.js';
-import { recordDrinkTaken, recordGiveDrinks } from '../../stats.js';
+import { recordBossPlay, recordDrinkTaken, recordGiveDrinks } from '../../stats.js';
 import { showBossHit } from '../../ui/bossFight.js';
 
 export function createBossController({ state, log, openActionScreen, finishTurn }) {
@@ -34,7 +34,7 @@ export function createBossController({ state, log, openActionScreen, finishTurn 
     finishTurn();
   }
 
-  function finishFight(fight, play) {
+  function finishFight(fight) {
     const won = fight.hp === 0;
     const result = won
       ? `Krapula is gone! You drank it away in ${fight.turn} turns.`
@@ -42,7 +42,8 @@ export function createBossController({ state, log, openActionScreen, finishTurn 
     write(result);
     endBossFight(state);
     show(won ? 'Hangover cured!' : 'Krapula wins!', {
-      setup: play.bonus || play.special ? [fight.lastPlay, result] : result,
+      setup: won ? result : `Krapula survived with ${fight.hp} HP.`,
+      awards: fight.scores,
       outcomes: won ? [] : [{ who: 'Everyone', kind: 'drink', text: `${FAIL_SHOTS} shots` }]
     }, { closeLabel: 'Back to the game' });
     state.uiLocked = false;
@@ -53,13 +54,15 @@ export function createBossController({ state, log, openActionScreen, finishTurn 
     const fight = state.boss.fight;
     const index = state.currentPlayerIndex;
     const player = state.players[index].name;
+    const hpBefore = fight.hp;
     const { play, finished, keepTurn } = playBossCard(fight, card, player, state.players.length, state.rng);
+    recordBossPlay(state, play, hpBefore - fight.hp);
     if (play.all) state.players.forEach((_, i) => recordDrinkTaken(state, i, play.drink));
     else if (play.drink) recordDrinkTaken(state, index, play.drink);
     if (play.give) recordGiveDrinks(state, index, play.give);
     const action = play.powerUp ? 'Power Up' : play.drink ? `Drink ${play.drink}` : `Give ${play.give}`;
     write(play.all || play.special ? fight.lastPlay : `${action} — ${fight.lastPlay}`);
-    if (finished) return finishFight(fight, play);
+    if (finished) return finishFight(fight);
     showBossHit(play.damage);
     if (keepTurn && !fight.bonusPick) fight.lastPlay += ` Coffee: ${player} picks again!`;
     advance(keepTurn);

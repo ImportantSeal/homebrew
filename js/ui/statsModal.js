@@ -1,3 +1,4 @@
+import { createAwards, resolveLeader } from './awards.js';
 import { CARD_KIND_LABELS, CARD_KIND_ORDER, STATS_UPDATED_EVENT, getStatsSnapshot } from '../stats.js';
 import { bindTap } from '../utils/tap.js';
 import { lockModalScroll, unlockModalScroll } from './modalScrollLock.js';
@@ -19,6 +20,8 @@ function refs() {
   const modal = document.getElementById(IDS.modal);
   return {
     toggleBtn: document.getElementById(IDS.toggle),
+    awardsBtn: document.getElementById('awards-toggle'),
+    title: document.getElementById('stats-title'),
     modal,
     panel: modal?.querySelector(IDS.panel) || null,
     backBtn: modal?.querySelector('[data-back-menu]') || null,
@@ -78,33 +81,6 @@ function topKinds(kindCounts, limit = 4) {
     .filter((entry) => entry.count > 0)
     .sort((a, b) => b.count - a.count)
     .slice(0, limit);
-}
-
-function resolveLeader(snapshot, key) {
-  const leaders = [];
-  let bestValue = 0;
-
-  snapshot.forEach((entry) => {
-    const value = Number(entry?.[key] || 0);
-    if (value <= 0) return;
-
-    if (value > bestValue) {
-      bestValue = value;
-      leaders.length = 0;
-      leaders.push(String(entry.playerName || ''));
-      return;
-    }
-
-    if (value === bestValue) {
-      leaders.push(String(entry.playerName || ''));
-    }
-  });
-
-  if (!leaders.length || bestValue <= 0) return null;
-  return {
-    playerNames: leaders,
-    value: bestValue
-  };
 }
 
 function resolveTopGlobalKind(snapshot) {
@@ -282,12 +258,22 @@ function createPlayerCard(state, entry, playerIndex = 0) {
 }
 
 function renderStats(state) {
-  const { board, empty } = refs();
+  const { board, empty, modal, title } = refs();
   if (!board || !empty) return;
 
   ensurePlayerColors(state.players);
   const snapshot = getStatsSnapshot(state);
-  board.innerHTML = '';
+  board.replaceChildren();
+  const awardsView = modal.dataset.view === 'awards';
+  if (title) title.textContent = awardsView ? 'Game Awards' : 'Stats';
+  if (awardsView) {
+    const awards = createAwards(snapshot, 'game');
+    empty.hidden = awards.childNodes.length > 0;
+    empty.textContent = 'No awards yet. Play a few cards to get the night started.';
+    board.appendChild(awards);
+    return;
+  }
+  empty.textContent = 'No stats yet. Start drawing cards to populate this view.';
 
   if (!snapshot.length) {
     empty.hidden = false;
@@ -305,21 +291,22 @@ function renderStats(state) {
   });
 }
 
-function openModal(state) {
-  const { modal, panel, toggleBtn } = refs();
+function openModal(state, view = 'stats') {
+  const { modal, panel, toggleBtn, awardsBtn } = refs();
   if (!modal) return;
 
   returnFocusEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  setModalOpen(modal, toggleBtn, true);
+  modal.dataset.view = view;
+  setModalOpen(modal, view === 'awards' ? awardsBtn : toggleBtn, true);
   renderStats(state);
   panel?.focus?.();
 }
 
 function closeModal(restoreFocus = true) {
-  const { modal, toggleBtn } = refs();
+  const { modal, toggleBtn, awardsBtn } = refs();
   if (!modal) return;
 
-  setModalOpen(modal, toggleBtn, false);
+  setModalOpen(modal, modal.dataset.view === 'awards' ? awardsBtn : toggleBtn, false);
 
   if (restoreFocus && returnFocusEl && typeof returnFocusEl.focus === 'function') {
     returnFocusEl.focus();
@@ -339,9 +326,10 @@ export function initStatsModal({ state } = {}) {
   if (!state || typeof state !== 'object') return;
   if (initialized) return;
 
-  const { modal, toggleBtn, backBtn } = refs();
+  const { modal, toggleBtn, awardsBtn, backBtn } = refs();
   if (!modal || !toggleBtn) return;
 
+  bindTap(awardsBtn, () => openModal(state, 'awards'));
   bindTap(toggleBtn, () => {
     if (isModalOpen(modal)) {
       closeModal(true);

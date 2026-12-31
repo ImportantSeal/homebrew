@@ -48,6 +48,7 @@ function createPlayerStats(name = '', index = 0) {
     mysteryCardsSelected: 0,
     drinksTaken: 0,
     drinksGiven: 0,
+    bossDamage: 0,
     penaltiesTaken: 0,
     kindCounts: createKindCounter()
   };
@@ -252,6 +253,29 @@ export function recordPenaltyTaken(stateObj, playerIndex) {
   markUpdated(stateObj);
 }
 
+export function recordBossPlay(state, play, damage) {
+  const { players, currentPlayerIndex, boss } = state;
+  const attacker = ensurePlayerStats(state, currentPlayerIndex);
+  attacker.bossDamage = (attacker.bossDamage || 0) + damage;
+
+  // Keep the fight's awards independent from previous rounds and roster ordering.
+  const scores = boss.fight.scores;
+  players.forEach(({ name }, index) => {
+    let score = scores.find(entry => entry.playerName === name);
+    if (!score) {
+      score = { playerName: name, bossDamage: 0, drinksTaken: 0, drinksGiven: 0, combos: 0, assists: 0 };
+      scores.push(score);
+    }
+    if (play.all || index === currentPlayerIndex) score.drinksTaken += play.drink;
+    if (index !== currentPlayerIndex) return;
+    score.bossDamage += damage;
+    score.drinksGiven += play.give;
+    if (play.bonus) score.combos++;
+    if (play.powerUp || play.special === 'food') score.assists++;
+  });
+  markUpdated(state);
+}
+
 export function getStatsSnapshot(stateObj) {
   const statsRoot = ensureStatsRoot(stateObj);
   if (!statsRoot) return [];
@@ -270,6 +294,7 @@ export function getStatsSnapshot(stateObj) {
       mysteryCardsSelected: Number(playerStats.mysteryCardsSelected || 0),
       drinksTaken: Number(playerStats.drinksTaken || 0),
       drinksGiven: Number(playerStats.drinksGiven || 0),
+      bossDamage: Number(playerStats.bossDamage || 0),
       penaltiesTaken: Number(playerStats.penaltiesTaken || 0),
       kindCounts,
       topKind: getTopKind(kindCounts)

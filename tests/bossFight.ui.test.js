@@ -282,8 +282,15 @@ test('boss turns deal damage, preserve the normal game and support undo through 
   dom.document.activeElement?.blur();
 
   state.boss.fight.hp = 1;
+  const damageBefore = state.stats.players.map(p => p.bossDamage);
   click(cards[0]);
   assert.equal(title.textContent, 'Hangover cured!');
+  const results = dom.document.getElementById('card-action-message');
+  assert.match(results.textContent, /Fight awards.*Damage Dealer.*Aino/);
+  assert.match(results.textContent, /The Tank.*Aino/);
+  assert.match(results.textContent, /The Bartender.*Bob/);
+  assert.match(results.textContent, /Backstage Hero.*Cleo/);
+  assert.deepEqual(state.stats.players.map(p => p.bossDamage), damageBefore.map((n, i) => n + (i === 1 ? 1 : 0)));
   assert.equal(state.boss.wins, 1);
   assert.equal(state.boss.charge, 0);
   assert.equal(state.currentPlayerIndex, 1);
@@ -294,6 +301,7 @@ test('boss turns deal damage, preserve the normal game and support undo through 
   closeCardActionModal();
   click(undo);
   assert.equal(state.boss.wins, 0);
+  assert.deepEqual(state.stats.players.map(p => p.bossDamage), damageBefore);
   assert.equal(state.boss.fight.turn, 4);
   assert.ok(game.classList.contains('boss-fight'));
   assert.ok(state.players[1].swappedHand);
@@ -303,6 +311,7 @@ test('boss turns deal damage, preserve the normal game and support undo through 
   state.boss.fight.hp = fight.maxHP;
   click(cards[0]);
   assert.equal(title.textContent, 'Krapula wins!');
+  assert.match(results.textContent, /Fight awards.*Damage Dealer/);
   assert.match(dom.document.getElementById('card-action-message').textContent, /Everyone · 2 shots/);
   assert.equal(state.boss.escapes, 1);
   assert.equal(state.boss.fight, null);

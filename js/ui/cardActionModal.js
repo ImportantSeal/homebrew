@@ -1,3 +1,4 @@
+import { createAwards } from './awards.js';
 import { getLastHistoryEntry } from '../cardHistory.js';
 import { lockModalScroll, unlockModalScroll } from './modalScrollLock.js';
 import { bindTap } from '../utils/tap.js';
@@ -141,6 +142,13 @@ function renderCardMessage(messageEl, card, fallbackMessage, hasActions = false)
   }
 
   if (note) addTextElement(messageEl, 'p', 'card-action__note', note);
+  if (card.awards) {
+    const awards = createAwards(card.awards, 'fight');
+    if (awards.childNodes.length) {
+      addTextElement(messageEl, 'h3', 'awards-heading', 'Fight awards');
+      messageEl.appendChild(awards);
+    }
+  }
   return true;
 }
 
