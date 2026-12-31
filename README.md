@@ -228,7 +228,7 @@ Always reset both exports to `null` before committing normal gameplay changes.
 
 ### Test Boss Fight faster
 
-Normally the boss meter needs about 90 card picks to reach 500. To summon the boss after about 5 picks, set the multiplier in `js/dev/testCard.js`:
+Normally the boss meter needs about 90 card picks to reach 500. To summon Krapula, the hangover boss, after about 5 picks, set the multiplier in `js/dev/testCard.js`:
 
 ```js
 export const testBossCharge = 20;

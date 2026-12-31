@@ -101,7 +101,7 @@ test('reveal, Ditto confirmation and a pending penalty cannot double-charge or i
   await new Promise(resolve => setTimeout(resolve, 380));
   click(penalty);
   assert.equal(state.boss.fight.turn, 1);
-  assert.equal(title.textContent, 'Boss fight!');
+  assert.equal(title.textContent, 'Krapula is here!');
   assert.equal(switches[1].disabled, true);
   click(cards[1]);
   assert.equal(state.boss.fight.turn, 1);
@@ -125,11 +125,11 @@ test('boss turns deal damage, preserve the normal game and support undo through 
   click(penalty);
   assert.equal(state.penaltyShown, false);
 
-  fight.strikes = [{ turn: 3, target: 'all' }];
+  fight.strikes = [{ turn: 3, target: 'all', drinks: 3 }];
   const give = state.currentCards[1].give.amount;
   click(cards[1]);
   assert.equal(fight.turn, 2);
-  assert.equal(fight.hp, 45 - give);
+  assert.equal(fight.hp, 50 - give);
   assert.equal(state.stats.players[1].drinksGiven, give);
   assert.equal(isCardActionModalOpen(), false);
 
@@ -138,7 +138,7 @@ test('boss turns deal damage, preserve the normal game and support undo through 
   const drink = state.currentCards[0].drink.amount;
   click(cards[0]);
   assert.equal(fight.turn, 3);
-  assert.equal(fight.hp, 45 - give - drink);
+  assert.equal(fight.hp, 50 - give - drink);
   assert.equal(state.stats.players[2].drinksTaken, drink);
   click(undo);
   assert.equal(state.boss.fight.turn, 2);
@@ -147,26 +147,26 @@ test('boss turns deal damage, preserve the normal game and support undo through 
   dom.document.activeElement?.blur();
   assert.equal(state.effects[0].remainingTurns, 3);
 
-  // Turn 2: Power Up. Turn 3: a doubled hit, then Varkhos hits everyone.
+  // Turn 2: Power Up. Turn 3: a doubled hit, then Krapula hits everyone.
   assert.equal(state.currentCards[2].powerUp, true);
-  assert.match(dom.document.getElementById('boss-move').textContent, /Next turn: Varkhos hits everyone – drink 2/);
+  assert.match(dom.document.getElementById('boss-move').textContent, /Next turn: Krapula hits everyone – drink 3/);
   click(cards[2]);
   assert.equal(state.boss.fight.powered, true);
-  assert.equal(state.boss.fight.hp, 45 - give);
+  assert.equal(state.boss.fight.hp, 50 - give);
   assert.equal(cards[0].getAttribute('aria-label'), `Drink ${state.currentCards[0].drink.amount}, ${state.currentCards[0].drink.amount * 2} damage (×2)`);
   const taken = state.stats.players.map(p => p.drinksTaken);
   const doubled = state.currentCards[0].drink.amount * 2;
   click(cards[0]);
-  assert.equal(title.textContent, 'Varkhos hits back!');
-  assert.equal(state.boss.fight.hp, 45 - give - doubled);
+  assert.equal(title.textContent, 'Krapula hits back!');
+  assert.equal(state.boss.fight.hp, 50 - give - doubled);
   assert.equal(state.boss.fight.turn, 4);
-  assert.deepEqual(state.stats.players.map(p => p.drinksTaken), taken.map((n, i) => n + 2 + (i === 0 ? doubled / 2 : 0)));
+  assert.deepEqual(state.stats.players.map(p => p.drinksTaken), taken.map((n, i) => n + 3 + (i === 0 ? doubled / 2 : 0)));
   closeCardActionModal();
   dom.document.activeElement?.blur();
 
   state.boss.fight.hp = 1;
   click(cards[0]);
-  assert.equal(title.textContent, 'You won!');
+  assert.equal(title.textContent, 'Hangover cured!');
   assert.equal(state.boss.wins, 1);
   assert.equal(state.boss.charge, 0);
   assert.equal(state.currentPlayerIndex, 1);
@@ -185,7 +185,7 @@ test('boss turns deal damage, preserve the normal game and support undo through 
   state.boss.fight.turn = 15;
   state.boss.fight.hp = 40;
   click(cards[0]);
-  assert.equal(title.textContent, 'You lost!');
+  assert.equal(title.textContent, 'Krapula wins!');
   assert.match(dom.document.getElementById('card-action-message').textContent, /Everyone · 2 shots/);
   assert.equal(state.boss.escapes, 1);
   assert.equal(state.boss.fight, null);

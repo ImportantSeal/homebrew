@@ -3,12 +3,13 @@ import { randomFromArray } from '../utils/random.js';
 import { testBossCharge } from '../dev/testCard.js';
 
 export const SUMMON_TARGET = 500;
-export const BOSS_HP = 45;
+export const BOSS_HP = 50;
 export const BOSS_TURNS = 15;
 export const FAIL_SHOTS = 2;
 export const STRIKE_GAP_MIN = 1;
 export const STRIKE_GAP_MAX = 5;
-export const STRIKE_DRINKS = 2;
+export const STRIKE_MIN = 1;
+export const STRIKE_MAX = 4;
 
 // The fight uses its own hand so attacks are always on offer, even with a
 // custom deck or Lights Out. Every drink, taken or given, is 1 damage.
@@ -44,21 +45,23 @@ export function beginBossFight(state) {
 }
 
 // The boss strikes 1–5 turns after its previous strike, never on the last
-// turn. Each strike hits either the player on that turn or everyone. All are
-// rolled when the fight starts so the top bar can warn a turn ahead.
+// turn. Each strike makes either the player on that turn or everyone drink
+// 1–4. All are rolled when the fight starts so the top bar can warn a turn ahead.
 export function rollStrikes(rng) {
   const strikes = [];
   const gaps = STRIKE_GAP_MAX - STRIKE_GAP_MIN + 1;
   for (let turn = 0; ;) {
     turn += STRIKE_GAP_MIN + Math.floor(rng.nextFloat() * gaps);
     if (turn >= BOSS_TURNS) return strikes;
-    strikes.push({ turn, target: rng.nextFloat() < 0.5 ? 'one' : 'all' });
+    const target = rng.nextFloat() < 0.5 ? 'one' : 'all';
+    const drinks = STRIKE_MIN + Math.floor(rng.nextFloat() * (STRIKE_MAX - STRIKE_MIN + 1));
+    strikes.push({ turn, target, drinks });
   }
 }
 
-// 'one', 'all' or null for the given turn.
+// The strike ({ turn, target: 'one' | 'all', drinks }) on the given turn, or null.
 export function strikeOn(fight, turn) {
-  return fight.strikes.find(strike => strike.turn === turn)?.target ?? null;
+  return fight.strikes.find(strike => strike.turn === turn) ?? null;
 }
 
 export function drawBossHand(fight, rng) {
@@ -88,7 +91,7 @@ export function playBossCard(fight, card, player) {
   } else {
     fight.hp = Math.max(0, fight.hp - play.damage);
     fight.powered = false;
-    fight.lastPlay = `${player} hit Varkhos for ${play.damage}${play.doubled ? ' (×2)' : ''}!`;
+    fight.lastPlay = `${player} hit Krapula for ${play.damage}${play.doubled ? ' (×2)' : ''}!`;
   }
   const finished = fight.hp === 0 || fight.turn === BOSS_TURNS;
   return { play, finished, strike: finished ? null : strikeOn(fight, fight.turn) };

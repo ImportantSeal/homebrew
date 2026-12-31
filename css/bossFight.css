@@ -1,6 +1,6 @@
 /* Summon meter and the shared combat board */
 .boss-meter:not([hidden]) {
-  --boss-color: #b19dff;
+  --boss-color: #b9d86a;
   display: flex;
   align-items: center;
   gap: 0.65rem;
@@ -10,7 +10,7 @@
   padding: 0.4rem 0.8rem;
   border: 1px solid color-mix(in srgb, var(--boss-color) 45%, transparent);
   border-radius: 0.9rem;
-  background: linear-gradient(110deg, #30204b, #131529 55%);
+  background: linear-gradient(110deg, #26331f, #141a1d 55%);
   color: #fff3e5;
   font-size: 0.86rem;
   line-height: 1.4;
@@ -21,7 +21,7 @@
   flex: none;
   width: 2rem;
   aspect-ratio: 160/148;
-  background: url('../images/varkhos.svg?no-inline') center/contain no-repeat;
+  background: url('../images/krapula.svg?no-inline') center/contain no-repeat;
   filter: grayscale(1) brightness(1.3);
 }
 
@@ -71,7 +71,7 @@
 
 #boss-fill {
   height: 100%;
-  background: linear-gradient(90deg, #774afb, var(--boss-color));
+  background: linear-gradient(90deg, #5f8a2e, var(--boss-color));
 }
 
 #boss-move:not(:empty), #boss-modifiers:not(:empty) {
@@ -88,14 +88,14 @@
 }
 
 .boss-fight .boss-meter {
-  --boss-color: #ffd58a;
+  --boss-color: #d7ef8a;
   gap: 1rem;
   width: min(100%, 40rem);
   padding: 0.9rem 1rem;
   background:
-    radial-gradient(ellipse at 10% 70%, #b02c474f, transparent 60%),
-    linear-gradient(125deg, #3e152f, #18132a);
-  box-shadow: inset 0 0 2rem #f5603b10, 0 0.7rem 2rem #13031c30;
+    radial-gradient(ellipse at 10% 70%, #8fb34a40, transparent 60%),
+    linear-gradient(125deg, #2c3a1f, #1a1726);
+  box-shadow: inset 0 0 2rem #b9d86a12, 0 0.7rem 2rem #0b120630;
   font-size: 0.95rem;
 }
 
@@ -106,7 +106,7 @@
 .boss-fight .boss-portrait {
   position: relative;
   width: clamp(4.5rem, 11vh, 7rem);
-  filter: drop-shadow(0 0 0.65rem #ff5b3855);
+  filter: drop-shadow(0 0 0.65rem #b9e25a55);
 }
 
 .boss-fight .boss-track {
@@ -115,7 +115,7 @@
 }
 
 .boss-fight #boss-fill {
-  background: linear-gradient(90deg, #e02954, #ff673e 65%, #ffc052);
+  background: linear-gradient(90deg, #5f8a2e, #9fcb48 65%, #e3f28c);
 }
 
 .boss-fight .boss-meter--low {
@@ -152,15 +152,15 @@
 }
 
 .modal--card-action[data-variant="boss"] {
-  --action-accent: #ffd58a;
+  --action-accent: #d7ef8a;
 }
 
 .modal--card-action[data-variant="boss"] .modal__panel {
-  border-color: #eb865eaa;
-  background: radial-gradient(ellipse at top left, #55203c, #19152d 70%);
+  border-color: #a6c95caa;
+  background: radial-gradient(ellipse at top left, #34461f, #18172a 70%);
   color: #fff6ec;
   --text: #fff6ec;
-  --muted: #e7cdcf;
+  --muted: #d6e2c4;
 }
 
 .modal--card-action[data-variant="boss"] .modal__header::before {
@@ -168,7 +168,7 @@
   width: 3.2rem;
   aspect-ratio: 1;
   flex: none;
-  background: url('../images/varkhos.svg?no-inline') center/contain no-repeat;
+  background: url('../images/krapula.svg?no-inline') center/contain no-repeat;
 }
 
 .modal--card-action[data-variant="boss"] .card-action__heading {
@@ -180,9 +180,9 @@
 }
 
 .history-entry[data-kind="boss"] {
-  --history-active-strip: linear-gradient(90deg, #ff5a47, #ffce77);
-  --history-active-border: #ffac6277;
-  --history-active-glow: #ff684d33;
+  --history-active-strip: linear-gradient(90deg, #6f9a34, #d7ef8a);
+  --history-active-border: #b9d86a77;
+  --history-active-glow: #9fcb4833;
 }
 
 @media (min-width: 901px) {
@@ -219,7 +219,7 @@
   }
 
   body:not([data-reduced-effects="true"]) .boss-fight .boss-portrait {
-    animation: wyrm-breathe 3s ease-in-out infinite alternate;
+    animation: krapula-sway 2.6s ease-in-out infinite alternate;
   }
 
   body:not([data-reduced-effects="true"]) .boss-fight .boss-portrait--hit::after {
@@ -230,16 +230,18 @@
     color: #fff5b0;
     text-shadow: 0 2px 3px #340d1f, 0 0 8px #ea2734;
     font: 900 1.8rem var(--font-display);
-    animation: wyrm-hit 800ms ease-out both;
+    animation: krapula-hit 800ms ease-out both;
   }
 }
 
-@keyframes wyrm-hit {
+@keyframes krapula-hit {
   from { transform: scale(0.65); }
   25% { transform: scale(1.15); }
   to { transform: translateY(-2rem); opacity: 0; }
 }
 
-@keyframes wyrm-breathe {
-  to { transform: translateY(-4px) scale(1.05); filter: drop-shadow(0 0 1rem #ff6938aa); }
+/* A slow, queasy sway: Krapula can barely stay upright. */
+@keyframes krapula-sway {
+  from { transform: rotate(-4deg) translateX(-2px); }
+  to { transform: rotate(4deg) translate(2px, 3px) scale(1.03, 0.97); filter: drop-shadow(0 0 1rem #b9e25a88); }
 }

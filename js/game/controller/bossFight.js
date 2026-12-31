@@ -1,9 +1,11 @@
 import {
-  BOSS_HP, BOSS_TURNS, FAIL_SHOTS, STRIKE_DRINKS,
+  BOSS_HP, BOSS_TURNS, FAIL_SHOTS, STRIKE_MIN, STRIKE_MAX,
   beginBossFight, playBossCard, endBossFight
 } from '../../logic/bossFight.js';
 import { recordDrinkTaken, recordGiveDrinks } from '../../stats.js';
 import { showBossHit } from '../../ui/bossFight.js';
+
+const HEADACHES = ['Pounding headache!', 'The room is spinning!', 'Who turned the lights on?!', 'Ugh, the sun!'];
 
 export function createBossController({ state, log, openActionScreen, finishTurn }) {
   const write = message => log(message, { kind: 'boss' });
@@ -16,16 +18,16 @@ export function createBossController({ state, log, openActionScreen, finishTurn 
 
   function summon() {
     if (!beginBossFight(state)) return false;
-    write(`Boss fight! Kill Varkhos (${BOSS_HP} HP) in ${BOSS_TURNS} turns.`);
-    show('Boss fight!', {
-      setup: `Varkhos has ${BOSS_HP} HP. Kill it together in ${BOSS_TURNS} turns.`,
+    write(`Krapula is here! Drink it away (${BOSS_HP} HP) in ${BOSS_TURNS} turns.`);
+    show('Krapula is here!', {
+      setup: `Tomorrow's hangover showed up early. Krapula has ${BOSS_HP} HP. Drink it away together in ${BOSS_TURNS} turns.`,
       outcomes: [
         { text: 'Drink or give. Every drink = 1 damage.' },
         { text: 'Power Up: no damage now, but the next hit does ×2.' },
-        { text: `Varkhos hits back every 1–5 turns: one player or everyone drinks ${STRIKE_DRINKS}. The top bar warns you a turn early.` },
-        { text: `Boss still alive after ${BOSS_TURNS} turns? Everyone drinks ${FAIL_SHOTS} shots.` }
+        { text: `Krapula hits back every 1–5 turns: one player or everyone drinks ${STRIKE_MIN}–${STRIKE_MAX}. The top bar warns you a turn early.` },
+        { text: `Krapula still here after ${BOSS_TURNS} turns? Everyone drinks ${FAIL_SHOTS} shots.` }
       ]
-    }, { deferIfOpen: true, closeLabel: 'Fight!' });
+    }, { deferIfOpen: true, closeLabel: 'Drink it away!' });
     return true;
   }
 
@@ -39,11 +41,11 @@ export function createBossController({ state, log, openActionScreen, finishTurn 
   function finishFight(fight) {
     const won = fight.hp === 0;
     const result = won
-      ? `Varkhos is dead! You won in ${fight.turn} turns.`
-      : `Varkhos survived with ${fight.hp} HP. Everyone drinks ${FAIL_SHOTS} shots!`;
+      ? `Krapula is gone! You drank it away in ${fight.turn} turns.`
+      : `Krapula is still here with ${fight.hp} HP. Everyone drinks ${FAIL_SHOTS} shots!`;
     write(result);
     endBossFight(state);
-    show(won ? 'You won!' : 'You lost!', {
+    show(won ? 'Hangover cured!' : 'Krapula wins!', {
       setup: result,
       outcomes: won ? [] : [{ who: 'Everyone', kind: 'drink', text: `${FAIL_SHOTS} shots` }]
     }, { closeLabel: 'Back to the game' });
@@ -51,14 +53,15 @@ export function createBossController({ state, log, openActionScreen, finishTurn 
     finishTurn();
   }
 
-  function strikeBack(target, index) {
+  function strikeBack({ target, drinks }, index) {
     const hits = target === 'all' ? state.players.map((_, i) => i) : [index];
-    hits.forEach(i => recordDrinkTaken(state, i, STRIKE_DRINKS));
+    hits.forEach(i => recordDrinkTaken(state, i, drinks));
     const who = target === 'all' ? 'Everyone' : state.players[index].name;
-    write(`Varkhos hits back! ${who} drinks ${STRIKE_DRINKS}.`);
-    show('Varkhos hits back!', {
-      setup: `${who} drinks ${STRIKE_DRINKS}.`,
-      outcomes: [{ who, kind: 'drink', amount: STRIKE_DRINKS }]
+    const headache = HEADACHES[state.boss.fight.turn % HEADACHES.length];
+    write(`Krapula hits back! ${headache} ${who} drinks ${drinks}.`);
+    show('Krapula hits back!', {
+      setup: `${headache} ${who} drinks ${drinks}.`,
+      outcomes: [{ who, kind: 'drink', amount: drinks }]
     });
   }
 

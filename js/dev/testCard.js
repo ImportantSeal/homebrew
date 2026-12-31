@@ -56,7 +56,7 @@ export const testDrawTwist = null;
 
 // Multiplies how fast the Boss Fight meter fills. Set to 20 to summon the
 // boss after about 5 picks instead of about 90. Keep 1 for normal games.
-export const testBossCharge = 1;
+export const testBossCharge = 100;
 
 export const testCardHelpers = Object.freeze({
   ACTION_CODES,
