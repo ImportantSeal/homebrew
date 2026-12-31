@@ -2,7 +2,7 @@ import { gameData } from '../gameData.js';
 import { randomFromArray } from '../utils/random.js';
 import { testBossCharge } from '../dev/testCard.js';
 
-export const SUMMON_TARGET = 500;
+export const SUMMON_TARGET = 300;
 export const BOSS_HP = 50;
 export const BOSS_TURNS = 15;
 export const FAIL_SHOTS = 2;
